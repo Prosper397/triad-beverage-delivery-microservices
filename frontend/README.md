@@ -28,25 +28,30 @@ L'application démarre sur http://127.0.0.1:5173.
 
 ```text
 src/
-  api/            client HTTP par microservice (axios)
-  auth/           contexte JWT, décodage, stockage, garde de routes
-  components/     coquille d'espace (en-tête, déconnexion)
+  api/            clients HTTP, endpoints auth, normalisation des erreurs
+  auth/           contexte JWT, décodage, stockage, garde de routes, défi 2FA
+  components/     coquille d'espace, alertes de formulaire
   config/         lecture des URLs d'API
-  pages/          login, placeholders par rôle, 403, 404
+  pages/          login, 2FA, placeholders par rôle, 403, 404
   routes/         table de routage
 ```
 
 ## État actuel
 
-- Squelette uniquement : les pages métier sont des placeholders, aucun écran
-  n'appelle encore l'API (pas de produits, pas de dashboard, pas de WebSocket).
+- Authentification branchée sur les 3 APIs : le sélecteur d'espace de `/login`
+  choisit le microservice (client, agent, gestionnaire).
+- Si le backend répond `requires_2fa`, le jeton temporaire est conservé en
+  `sessionStorage` et la page `/2fa` appelle `/auth/2fa/verify`.
+- Les erreurs API (401, 403, service injoignable) sont affichées dans le
+  formulaire.
 - `AuthProvider` restaure un JWT depuis `localStorage`, vérifie `sub`, `role` et
   `exp`, et expose `signIn` / `signOut`.
 - `RequireRole` protège `/client`, `/agent` et `/manager` par rôle.
 - Les trois clients axios injectent le JWT et déconnectent sur `401` hors
   routes `/auth/`.
-- La page de connexion affiche un message explicite : l'appel à
-  `/auth/login` puis `/auth/2fa/verify` arrive à l'étape suivante.
+- Les pages métier restent des placeholders : aucune requête métier (produits,
+  dashboard, WebSocket) n'est encore effectuée.
+- Comptes de démonstration : voir `database/seed.py` (client, agent, manager).
 
 ## Scripts
 
