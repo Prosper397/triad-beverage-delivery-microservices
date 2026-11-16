@@ -8,6 +8,7 @@ import { ClientHomePage } from '../pages/ClientHomePage'
 import { LoginPage } from '../pages/LoginPage'
 import { ManagerHomePage } from '../pages/ManagerHomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
+import { TwoFactorPage } from '../pages/TwoFactorPage'
 import { UnauthorizedPage } from '../pages/UnauthorizedPage'
 
 function HomeRedirect() {
@@ -25,6 +26,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<HomeRedirect />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/2fa" element={<TwoFactorPage />} />
 
       <Route element={<RequireRole roles={['client']} />}>
         <Route path="/client" element={<ClientHomePage />} />
