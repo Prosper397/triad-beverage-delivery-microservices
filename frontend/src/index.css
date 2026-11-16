@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #eef7f3;
+  --color-brand-100: #d6ece2;
+  --color-brand-200: #aed9c6;
+  --color-brand-500: #1d7a5c;
+  --color-brand-600: #145c45;
+  --color-brand-700: #0f4735;
+  --color-accent-400: #f7a64b;
+  --color-accent-500: #f28c28;
+  --color-accent-600: #d97706;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+
+  button {
+    @apply cursor-pointer;
+  }
+}
