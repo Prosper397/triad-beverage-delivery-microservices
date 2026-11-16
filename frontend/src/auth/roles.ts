@@ -11,3 +11,6 @@ export const ROLE_LABEL: Record<Role, string> = {
   agent: 'Agent',
   manager: 'Gestionnaire',
 }
+
+/** Ordre d'affichage du sélecteur de rôle sur /login. */
+export const SELECTABLE_ROLES: readonly Role[] = ['client', 'agent', 'manager']
