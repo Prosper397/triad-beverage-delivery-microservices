@@ -1,15 +1,24 @@
+import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 
 import { RequireRole } from '../auth/RequireRole'
 import { ROLE_HOME } from '../auth/roles'
 import { useAuth } from '../auth/useAuth'
+import { PageLoader } from '../components/PageLoader'
 import { AgentHomePage } from '../pages/AgentHomePage'
 import { ClientHomePage } from '../pages/ClientHomePage'
 import { LoginPage } from '../pages/LoginPage'
-import { ManagerHomePage } from '../pages/ManagerHomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { TwoFactorPage } from '../pages/TwoFactorPage'
 import { UnauthorizedPage } from '../pages/UnauthorizedPage'
+
+// recharts est lourd : le dashboard gestionnaire est chargé à la demande
+// pour ne pas alourdir /login et les autres espaces.
+const ManagerHomePage = lazy(() =>
+  import('../pages/ManagerHomePage').then((module) => ({
+    default: module.ManagerHomePage,
+  })),
+)
 
 function HomeRedirect() {
   const { status, user } = useAuth()
@@ -37,7 +46,14 @@ export function AppRoutes() {
       </Route>
 
       <Route element={<RequireRole roles={['manager']} />}>
-        <Route path="/manager" element={<ManagerHomePage />} />
+        <Route
+          path="/manager"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <ManagerHomePage />
+            </Suspense>
+          }
+        />
       </Route>
 
       <Route path="/unauthorized" element={<UnauthorizedPage />} />

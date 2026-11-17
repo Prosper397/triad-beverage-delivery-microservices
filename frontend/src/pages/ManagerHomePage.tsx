@@ -1,23 +1,120 @@
-import { API_URLS } from '../config/env'
-import { PlaceholderPage } from '../components/PlaceholderPage'
+import { useCallback, useState } from 'react'
+
+import { managerApiRoutes } from '../api/manager'
+import { useAuth } from '../auth/useAuth'
+import { BestDepotCard } from '../components/dashboard/BestDepotCard'
+import { BeverageDonutCard } from '../components/dashboard/BeverageDonutCard'
+import { DashboardShell } from '../components/dashboard/DashboardShell'
+import { KpiCards } from '../components/dashboard/KpiCards'
+import { RecentSalesTable } from '../components/dashboard/RecentSalesTable'
+import { SalesChartCard } from '../components/dashboard/SalesChartCard'
+import { useManagerDashboardSocket } from '../hooks/useManagerDashboardSocket'
+import { useManagerResource } from '../hooks/useManagerResource'
 
 export function ManagerHomePage() {
+  const { token } = useAuth()
+
+  const summary = useManagerResource(managerApiRoutes.summary)
+  const sales7d = useManagerResource(managerApiRoutes.salesLast7Days)
+  const drinks = useManagerResource(managerApiRoutes.beverageSplit)
+  const depots = useManagerResource(managerApiRoutes.profitableDepots)
+  const sales = useManagerResource(managerApiRoutes.sales)
+
+  const { reload: reloadSummary } = summary
+  const { reload: reloadSales7d } = sales7d
+  const { reload: reloadDrinks } = drinks
+  const { reload: reloadDepots } = depots
+  const { reload: reloadSales } = sales
+
+  const [refreshing, setRefreshing] = useState(false)
+
+  const reloadAll = useCallback(() => {
+    void reloadSummary()
+    void reloadSales7d()
+    void reloadDrinks()
+    void reloadDepots()
+    void reloadSales()
+  }, [reloadSummary, reloadSales7d, reloadDrinks, reloadDepots, reloadSales])
+
+  const socketStatus = useManagerDashboardSocket(token, (message) => {
+    // Le backend envoie « connected » à l'ouverture ; toute autre trame
+    // (vente créée, livraison mise à jour) déclenche un rafraîchissement.
+    if (message.type === 'connected') return
+    reloadAll()
+  })
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true)
+    try {
+      await Promise.all([
+        reloadSummary(),
+        reloadSales7d(),
+        reloadDrinks(),
+        reloadDepots(),
+        reloadSales(),
+      ])
+    } finally {
+      setRefreshing(false)
+    }
+  }, [reloadSummary, reloadSales7d, reloadDrinks, reloadDepots, reloadSales])
+
   return (
-    <PlaceholderPage
-      role="manager"
-      title="Espace gestionnaire"
-      description="Tableau de bord, ventes, performance des agents et points de dépôt rentables."
-      apiUrl={API_URLS.manager}
-      upcoming={[
-        'Tableau de bord (GET /dashboard/summary)',
-        'Ventes de la semaine (GET /ventes/7jours)',
-        'Répartition des boissons (GET /repartition-boissons)',
-        'Points de dépôt rentables (GET /points-depot/rentables)',
-        'Performance des agents (GET /agents)',
-        'Journal des ventes (GET /ventes)',
-        'Temps réel via /ws/dashboard (JWT en query)',
-        'Écrans Clients / Stocks / Paramètres : routes backend à créer',
-      ]}
-    />
+    <DashboardShell
+      socketStatus={socketStatus}
+      refreshing={refreshing}
+      onRefresh={() => {
+        void handleRefresh()
+      }}
+    >
+      <div className="mx-auto max-w-6xl space-y-4">
+        <KpiCards
+          summary={summary.data}
+          loading={summary.loading}
+          error={summary.error}
+          onRetry={() => {
+            void reloadSummary()
+          }}
+        />
+
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <SalesChartCard
+              data={sales7d.data}
+              loading={sales7d.loading}
+              error={sales7d.error}
+              onRetry={() => {
+                void reloadSales7d()
+              }}
+            />
+          </div>
+          <BeverageDonutCard
+            data={drinks.data}
+            loading={drinks.loading}
+            error={drinks.error}
+            onRetry={() => {
+              void reloadDrinks()
+            }}
+          />
+        </div>
+
+        <BestDepotCard
+          depot={depots.data?.[0] ?? null}
+          loading={depots.loading}
+          error={depots.error}
+          onRetry={() => {
+            void reloadDepots()
+          }}
+        />
+
+        <RecentSalesTable
+          sales={sales.data}
+          loading={sales.loading}
+          error={sales.error}
+          onRetry={() => {
+            void reloadSales()
+          }}
+        />
+      </div>
+    </DashboardShell>
   )
 }
