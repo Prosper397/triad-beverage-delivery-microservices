@@ -28,11 +28,14 @@ L'application démarre sur http://127.0.0.1:5173.
 
 ```text
 src/
-  api/            clients HTTP, endpoints auth, normalisation des erreurs
+  api/            clients HTTP, endpoints auth et manager, erreurs normalisées
   auth/           contexte JWT, décodage, stockage, garde de routes, défi 2FA
-  components/     coquille d'espace, alertes de formulaire
+  components/     coquille d'espace, alertes, états de chargement
+  components/dashboard/  cartes KPI, graphiques, tableau et statut WebSocket
   config/         lecture des URLs d'API
-  pages/          login, 2FA, placeholders par rôle, 403, 404
+  hooks/          chargement des ressources manager, socket temps réel
+  utils/          formats FCFA / dates, export CSV
+  pages/          login, 2FA, dashboard manager, placeholders, 403, 404
   routes/         table de routage
 ```
 
@@ -49,8 +52,16 @@ src/
 - `RequireRole` protège `/client`, `/agent` et `/manager` par rôle.
 - Les trois clients axios injectent le JWT et déconnectent sur `401` hors
   routes `/auth/`.
-- Les pages métier restent des placeholders : aucune requête métier (produits,
-  dashboard, WebSocket) n'est encore effectuée.
+- Le **dashboard gestionnaire** (`/manager`) consomme `/dashboard/summary`,
+  `/ventes/7jours`, `/repartition-boissons`, `/points-depot/rentables` et
+  `/ventes` : cartes KPI, histogramme (recharts), donut, meilleur point de
+  dépôt, tableau des dernières livraisons et export CSV.
+- Chaque bloc gère son squelette de chargement et son erreur avec bouton
+  « Réessayer » ; un rafraîchissement manuel recharge les cinq ressources.
+- Le dashboard ouvre `/ws/dashboard?token=…` : badge d'état temps réel et
+  rechargement automatique à chaque trame métier. Le backend n'émet pour
+  l'instant que la trame `connected`.
+- Les espaces client et agent restent des placeholders.
 - Comptes de démonstration : voir `database/seed.py` (client, agent, manager).
 
 ## Scripts
