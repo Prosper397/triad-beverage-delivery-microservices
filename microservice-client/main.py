@@ -149,6 +149,19 @@ def enable_2fa(payload: TwoFASetupVerify, user: Utilisateur = Depends(require_ro
     return {"deux_fa_actif": True}
 
 
+# -------- Profil --------
+@app.get("/me")
+def mon_profil(user: Utilisateur = Depends(require_role("client"))):
+    return {
+        "id": user.id,
+        "nom": user.nom,
+        "telephone": user.telephone,
+        "role": user.role,
+        "deux_fa_actif": bool(user.deux_fa_actif),
+        "visite_3d_debloquee": bool(user.visite_3d_debloquee),
+    }
+
+
 # -------- Catalogue --------
 @app.get("/produits")
 def list_produits(db: Session = Depends(get_db)):

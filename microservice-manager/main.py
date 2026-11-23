@@ -140,6 +140,60 @@ def enable_2fa(payload: TwoFASetupVerify, user: Utilisateur = Depends(get_curren
     return {"deux_fa_actif": True}
 
 
+# -------- Profil --------
+@app.get("/me")
+def mon_profil(user: Utilisateur = Depends(get_current_user)):
+    return {
+        "id": user.id,
+        "nom": user.nom,
+        "telephone": user.telephone,
+        "role": user.role,
+        "deux_fa_actif": bool(user.deux_fa_actif),
+    }
+
+
+# -------- Listes de gestion --------
+@app.get("/clients")
+def list_clients(user: Utilisateur = Depends(require_role("manager")), db: Session = Depends(get_db)):
+    clients = db.scalars(
+        select(Utilisateur).where(Utilisateur.role == "client").order_by(Utilisateur.nom)
+    ).all()
+    return [
+        {
+            "id": c.id,
+            "nom": c.nom,
+            "telephone": c.telephone,
+            "visite_3d_debloquee": bool(c.visite_3d_debloquee),
+            "cree_le": c.cree_le.isoformat() if c.cree_le else None,
+        }
+        for c in clients
+    ]
+
+
+@app.get("/produits")
+def list_produits(user: Utilisateur = Depends(require_role("manager")), db: Session = Depends(get_db)):
+    produits = db.scalars(select(Produit).order_by(Produit.nom)).all()
+    return [
+        {"id": p.id, "nom": p.nom, "type": p.type, "prix": float(p.prix)}
+        for p in produits
+    ]
+
+
+@app.get("/points-depot")
+def list_points_depot(user: Utilisateur = Depends(require_role("manager")), db: Session = Depends(get_db)):
+    depots = db.scalars(select(PointDepot).order_by(PointDepot.nom)).all()
+    return [
+        {
+            "id": d.id,
+            "nom": d.nom,
+            "adresse": d.adresse,
+            "latitude": d.latitude,
+            "longitude": d.longitude,
+        }
+        for d in depots
+    ]
+
+
 # -------- Dashboard / Gestion --------
 @app.get("/dashboard/summary")
 def dashboard_summary(user: Utilisateur = Depends(require_role("manager")), db: Session = Depends(get_db)):

@@ -147,6 +147,18 @@ def enable_2fa(payload: TwoFASetupVerify, user: Utilisateur = Depends(require_ro
     return {"deux_fa_actif": True}
 
 
+# -------- Profil --------
+@app.get("/me")
+def mon_profil(user: Utilisateur = Depends(require_role("agent"))):
+    return {
+        "id": user.id,
+        "nom": user.nom,
+        "telephone": user.telephone,
+        "role": user.role,
+        "deux_fa_actif": bool(user.deux_fa_actif),
+    }
+
+
 # -------- Objectifs du jour --------
 @app.get("/objectifs")
 def objectifs_du_jour(user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
