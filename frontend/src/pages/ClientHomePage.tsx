@@ -5,7 +5,9 @@ import { getErrorMessage } from '../api/errors'
 import { ROLE_LABEL } from '../auth/roles'
 import { useAuth } from '../auth/useAuth'
 import { FormAlert } from '../components/FormAlert'
+import { RetryError } from '../components/RetryError'
 import { useApiResource } from '../hooks/useApiResource'
+import { lirePosition } from '../utils/geolocation'
 import {
   formatDateTime,
   formatFcfa,
@@ -23,53 +25,6 @@ interface PositionVerifiee {
 }
 
 const CARD = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm'
-
-function messagePosition(code: number): string {
-  if (code === 1) {
-    return 'Autorisation de géolocalisation refusée : autorisez l’accès dans votre navigateur.'
-  }
-  if (code === 2) return 'Position indisponible pour le moment.'
-  if (code === 3) return 'La géolocalisation a mis trop de temps à répondre.'
-  return 'Impossible de lire votre position.'
-}
-
-async function lirePosition(): Promise<{ latitude: number; longitude: number }> {
-  if (!navigator.geolocation) {
-    throw new Error('Géolocalisation indisponible sur ce navigateur.')
-  }
-  return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(
-      (position) =>
-        resolve({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        }),
-      (error) => reject(new Error(messagePosition(error.code))),
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
-    )
-  })
-}
-
-function RetryError({
-  message,
-  onRetry,
-}: {
-  message: string
-  onRetry: () => void
-}) {
-  return (
-    <div className="space-y-2">
-      <FormAlert variant="error">{message}</FormAlert>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="text-xs font-semibold text-brand-600 underline"
-      >
-        Réessayer
-      </button>
-    </div>
-  )
-}
 
 export function ClientHomePage() {
   const { signOut } = useAuth()
