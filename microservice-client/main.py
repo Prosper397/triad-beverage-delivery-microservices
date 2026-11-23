@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from common.database import get_db
 from common.haversine import distance_km
+from common.internal_client import publish_event
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
 from common.security import (
     create_access_token,
@@ -177,7 +178,7 @@ def check_distance(payload: DistanceCheckRequest, db: Session = Depends(get_db))
 
 # -------- Commande / Panier --------
 @app.post("/commandes", status_code=201)
-def creer_commande(payload: CommandeRequest, user: Utilisateur = Depends(require_role("client")), db: Session = Depends(get_db)):
+async def creer_commande(payload: CommandeRequest, user: Utilisateur = Depends(require_role("client")), db: Session = Depends(get_db)):
     depot = db.get(PointDepot, payload.point_depot_id)
     if not depot:
         raise HTTPException(status_code=404, detail="Point de dépôt introuvable")
@@ -218,6 +219,18 @@ def creer_commande(payload: CommandeRequest, user: Utilisateur = Depends(require
         db.add(LigneLivraison(livraison_id=livraison.id, produit_id=produit_id, quantite=quantite, prix_unitaire=prix_u))
     db.commit()
     db.refresh(livraison)
+
+    await publish_event(
+        {
+            "type": "commande_creee",
+            "livraison_id": livraison.id,
+            "message": f"Nouvelle commande #{livraison.id}",
+            "data": {
+                "montant_total": float(total),
+                "point_depot_id": payload.point_depot_id,
+            },
+        }
+    )
     return {"id": livraison.id, "statut": livraison.statut, "montant_total": float(total)}
 
 

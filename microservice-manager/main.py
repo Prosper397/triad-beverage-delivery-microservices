@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,6 +8,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from common.database import get_db
+from common.internal import verify_internal_request
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
 from common.security import (
     create_access_token,
@@ -69,6 +71,15 @@ class TwoFARequest(BaseModel):
 
 class TwoFASetupVerify(BaseModel):
     code: str
+
+
+class InternalEvent(BaseModel):
+    """Trame émise par le service client ou agent via le canal signé."""
+
+    type: Literal["commande_creee", "vente_creee", "livraison_statut"]
+    livraison_id: int
+    message: str | None = None
+    data: dict[str, Any] = {}
 
 
 # -------- Health --------
@@ -261,6 +272,23 @@ def repartition_boissons(user: Utilisateur = Depends(require_role("manager")), d
         .order_by(func.sum(LigneLivraison.quantite).desc())
     ).all()
     return [{"produit": r[0], "quantite": int(r.quantite or 0)} for r in rows]
+
+
+# -------- Canal interne signé (client / agent -> manager) --------
+@app.post("/internal/events", status_code=202)
+async def recevoir_evenement_interne(
+    payload: InternalEvent,
+    _: None = Depends(verify_internal_request),
+):
+    message = {
+        "type": payload.type,
+        "livraison_id": payload.livraison_id,
+        "message": payload.message or f"Événement {payload.type} #{payload.livraison_id}",
+    }
+    if payload.data:
+        message["data"] = payload.data
+    await ws_manager.broadcast(message)
+    return {"diffuse_a": len(ws_manager.active)}
 
 
 # -------- Temps réel (WebSocket) --------

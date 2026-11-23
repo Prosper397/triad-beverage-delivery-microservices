@@ -8,6 +8,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from common.database import get_db
+from common.internal_client import publish_event
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
 from common.security import (
     create_access_token,
@@ -162,7 +163,7 @@ def livraisons_disponibles(user: Utilisateur = Depends(require_role("agent")), d
 
 
 @app.post("/livraisons/{livraison_id}/prendre")
-def prendre_livraison(livraison_id: int, user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
+async def prendre_livraison(livraison_id: int, user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
     livraison = db.get(Livraison, livraison_id)
     if not livraison:
         raise HTTPException(status_code=404, detail="Livraison introuvable")
@@ -172,11 +173,20 @@ def prendre_livraison(livraison_id: int, user: Utilisateur = Depends(require_rol
     livraison.statut = "en_cours"
     db.commit()
     db.refresh(livraison)
+
+    await publish_event(
+        {
+            "type": "livraison_statut",
+            "livraison_id": livraison.id,
+            "message": f"Livraison #{livraison.id} prise en charge",
+            "data": {"statut": "en_cours", "agent_id": user.id},
+        }
+    )
     return _serialize_livraison(livraison, db)
 
 
 @app.post("/livraisons/{livraison_id}/livrer")
-def livrer(livraison_id: int, latitude: float | None = None, longitude: float | None = None,
+async def livrer(livraison_id: int, latitude: float | None = None, longitude: float | None = None,
            user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
     livraison = db.get(Livraison, livraison_id)
     if not livraison or livraison.agent_id != user.id:
@@ -188,12 +198,21 @@ def livrer(livraison_id: int, latitude: float | None = None, longitude: float | 
         livraison.longitude = longitude
     db.commit()
     db.refresh(livraison)
+
+    await publish_event(
+        {
+            "type": "livraison_statut",
+            "livraison_id": livraison.id,
+            "message": f"Livraison #{livraison.id} terminée",
+            "data": {"statut": "livree", "agent_id": user.id},
+        }
+    )
     return _serialize_livraison(livraison, db)
 
 
 # -------- Saisie de vente avec GPS --------
 @app.post("/ventes", status_code=201)
-def saisir_vente(payload: SaisieVenteRequest, user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
+async def saisir_vente(payload: SaisieVenteRequest, user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
     if payload.point_depot_id is not None and not db.get(PointDepot, payload.point_depot_id):
         raise HTTPException(status_code=400, detail="Point de dépôt introuvable")
 
@@ -226,6 +245,15 @@ def saisir_vente(payload: SaisieVenteRequest, user: Utilisateur = Depends(requir
         db.add(LigneLivraison(livraison_id=livraison.id, produit_id=produit_id, quantite=quantite, prix_unitaire=prix_u))
     db.commit()
     db.refresh(livraison)
+
+    await publish_event(
+        {
+            "type": "vente_creee",
+            "livraison_id": livraison.id,
+            "message": f"Vente #{livraison.id} enregistrée",
+            "data": {"montant_percu": float(montant), "agent_id": user.id},
+        }
+    )
     return _serialize_livraison(livraison, db)
 
 
