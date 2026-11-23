@@ -9,7 +9,10 @@ import { KpiCards } from '../components/dashboard/KpiCards'
 import { RecentSalesTable } from '../components/dashboard/RecentSalesTable'
 import { SalesChartCard } from '../components/dashboard/SalesChartCard'
 import { useManagerDashboardSocket } from '../hooks/useManagerDashboardSocket'
+import { usePeriodicRefresh } from '../hooks/usePeriodicRefresh'
 import { useManagerResource } from '../hooks/useManagerResource'
+
+const REFRESH_INTERVAL_MS = 30_000
 
 export function ManagerHomePage() {
   const { token } = useAuth()
@@ -36,12 +39,17 @@ export function ManagerHomePage() {
     void reloadSales()
   }, [reloadSummary, reloadSales7d, reloadDrinks, reloadDepots, reloadSales])
 
-  const socketStatus = useManagerDashboardSocket(token, (message) => {
-    // Le backend envoie « connected » à l'ouverture ; toute autre trame
-    // (vente créée, livraison mise à jour) déclenche un rafraîchissement.
-    if (message.type === 'connected') return
-    reloadAll()
-  })
+  const { status: socketStatus, hasBusinessEvent } = useManagerDashboardSocket(
+    token,
+    (message) => {
+      // Le backend envoie « connected » à l'ouverture ; toute autre trame
+      // (vente créée, livraison mise à jour) déclenche un rafraîchissement.
+      if (message.type === 'connected') return
+      reloadAll()
+    },
+  )
+
+  usePeriodicRefresh(reloadAll, REFRESH_INTERVAL_MS)
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true)
@@ -61,6 +69,7 @@ export function ManagerHomePage() {
   return (
     <DashboardShell
       socketStatus={socketStatus}
+      hasBusinessEvent={hasBusinessEvent}
       refreshing={refreshing}
       onRefresh={() => {
         void handleRefresh()

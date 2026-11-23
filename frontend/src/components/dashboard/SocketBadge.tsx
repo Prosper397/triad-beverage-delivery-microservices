@@ -30,19 +30,32 @@ const STATUS_CONFIG: Record<
   },
 }
 
-export function SocketBadge({ status }: { status: DashboardSocketStatus }) {
+interface SocketBadgeProps {
+  status: DashboardSocketStatus
+  hasBusinessEvent: boolean
+}
+
+export function SocketBadge({ status, hasBusinessEvent }: SocketBadgeProps) {
   const config = STATUS_CONFIG[status]
+  const autoOnly = status === 'connected' && !hasBusinessEvent
+  const label = autoOnly ? 'Actualisation auto 30 s' : config.label
+  const shortLabel = autoOnly ? '30 s' : config.shortLabel
+  const dot = autoOnly ? 'bg-sky-500' : config.dot
+  const classes = autoOnly ? 'bg-sky-50 text-sky-700' : config.classes
+  const title = autoOnly
+    ? 'WebSocket connecté, aucun événement métier reçu : rafraîchissement automatique toutes les 30 s'
+    : `WebSocket : ${label}`
 
   return (
     <span
       role="status"
       aria-live="polite"
-      title={`WebSocket : ${config.label}`}
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${config.classes}`}
+      title={title}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${classes}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${config.dot}`} />
-      <span className="hidden sm:inline">{config.label}</span>
-      <span className="sm:hidden">{config.shortLabel}</span>
+      <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+      <span className="hidden sm:inline">{label}</span>
+      <span className="sm:hidden">{shortLabel}</span>
     </span>
   )
 }

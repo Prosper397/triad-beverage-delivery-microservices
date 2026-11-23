@@ -14,6 +14,12 @@ export interface DashboardSocketMessage {
   [key: string]: unknown
 }
 
+export interface DashboardSocketState {
+  status: DashboardSocketStatus
+  /** Vrai dès qu'une trame métier (vente, livraison) a été reçue. */
+  hasBusinessEvent: boolean
+}
+
 function buildSocketUrl(token: string): string {
   const url = new URL('/ws/dashboard', API_URLS.manager)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
@@ -28,19 +34,24 @@ function buildSocketUrl(token: string): string {
 export function useManagerDashboardSocket(
   token: string | null,
   onMessage: (message: DashboardSocketMessage) => void,
-): DashboardSocketStatus {
+): DashboardSocketState {
   const [status, setStatus] = useState<DashboardSocketStatus>('connecting')
+  const [hasBusinessEvent, setHasBusinessEvent] = useState(false)
+  const [previousToken, setPreviousToken] = useState(token)
   const onMessageRef = useRef(onMessage)
+
+  if (previousToken !== token) {
+    setPreviousToken(token)
+    setHasBusinessEvent(false)
+    setStatus(token ? 'connecting' : 'disconnected')
+  }
 
   useEffect(() => {
     onMessageRef.current = onMessage
   }, [onMessage])
 
   useEffect(() => {
-    if (!token) {
-      setStatus('disconnected')
-      return
-    }
+    if (!token) return
 
     let socket: WebSocket | null = null
     let retryTimer: number | undefined
@@ -59,6 +70,9 @@ export function useManagerDashboardSocket(
       socket.onmessage = (event) => {
         try {
           const message = JSON.parse(String(event.data)) as DashboardSocketMessage
+          if (message.type !== 'connected') {
+            setHasBusinessEvent(true)
+          }
           onMessageRef.current(message)
         } catch {
           // Message non JSON : ignoré.
@@ -89,5 +103,5 @@ export function useManagerDashboardSocket(
     }
   }, [token])
 
-  return status
+  return { status, hasBusinessEvent }
 }

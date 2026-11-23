@@ -58,9 +58,12 @@ src/
   dépôt, tableau des dernières livraisons et export CSV.
 - Chaque bloc gère son squelette de chargement et son erreur avec bouton
   « Réessayer » ; un rafraîchissement manuel recharge les cinq ressources.
-- Le dashboard ouvre `/ws/dashboard?token=…` : badge d'état temps réel et
-  rechargement automatique à chaque trame métier. Le backend n'émet pour
-  l'instant que la trame `connected`.
+- Le dashboard ouvre `/ws/dashboard?token=…` et recharge à chaque trame métier.
+  En complément, les 5 ressources sont rafraîchies toutes les 30 s, avec pause
+  quand l'onglet est caché et rattrapage au retour au premier plan.
+- Tant qu'aucune trame métier n'est reçue, le badge affiche
+  « Actualisation auto 30 s » ; il passe à « Temps réel » après la première.
+  Le backend n'émet pour l'instant que la trame `connected`.
 - Les espaces client et agent restent des placeholders.
 - Comptes de démonstration : voir `database/seed.py` (client, agent, manager).
 

@@ -16,6 +16,7 @@ const NAV_ITEMS = [
 
 interface DashboardShellProps {
   socketStatus: DashboardSocketStatus
+  hasBusinessEvent: boolean
   refreshing: boolean
   onRefresh: () => void
   children: ReactNode
@@ -23,6 +24,7 @@ interface DashboardShellProps {
 
 export function DashboardShell({
   socketStatus,
+  hasBusinessEvent,
   refreshing,
   onRefresh,
   children,
@@ -91,7 +93,10 @@ export function DashboardShell({
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-              <SocketBadge status={socketStatus} />
+              <SocketBadge
+                status={socketStatus}
+                hasBusinessEvent={hasBusinessEvent}
+              />
 
               <button
                 type="button"
