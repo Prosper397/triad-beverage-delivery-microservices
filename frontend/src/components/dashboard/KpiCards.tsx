@@ -12,6 +12,24 @@ interface KpiCardsProps {
 const CARD_CLASSES =
   'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm'
 
+const EMPTY_SUMMARY: DashboardSummary = {
+  chiffre_affaires_jour: 0,
+  chiffre_affaires_7j: 0,
+  evolution_7j_pct: null,
+  livraisons_jour: 0,
+  livraisons_7j: 0,
+  livraisons_en_cours: 0,
+  meilleur_agent: null,
+  nombre_agents: 0,
+  nombre_clients: 0,
+}
+
+function formatEvolution(value: number | null): string {
+  if (value === null) return 'Première semaine d’activité'
+  const sign = value > 0 ? '+' : ''
+  return `${sign}${value.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} % sur la semaine précédente`
+}
+
 export function KpiCards({
   summary,
   loading,
@@ -24,8 +42,8 @@ export function KpiCards({
 
   if (loading && !summary) {
     return (
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((index) => (
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        {[0, 1, 2, 3, 4].map((index) => (
           <div key={index} className={CARD_CLASSES}>
             <Skeleton className="h-3 w-24" />
             <Skeleton className="mt-3 h-7 w-28" />
@@ -36,28 +54,31 @@ export function KpiCards({
     )
   }
 
-  const data = summary ?? {
-    chiffre_affaires_jour: 0,
-    livraisons_jour: 0,
-    nombre_agents: 0,
-    nombre_clients: 0,
-  }
+  const data = summary ?? EMPTY_SUMMARY
+  const meilleur = data.meilleur_agent
 
   const cards = [
     {
-      label: 'Chiffre d’affaires du jour',
-      value: formatFcfa(data.chiffre_affaires_jour),
-      hint: 'Livraisons livrées aujourd’hui',
+      label: 'Chiffre d’affaires, 7 jours',
+      value: formatFcfa(data.chiffre_affaires_7j),
+      hint: formatEvolution(data.evolution_7j_pct),
     },
     {
-      label: 'Livraisons du jour',
-      value: String(data.livraisons_jour),
-      hint: 'Tous statuts confondus',
+      label: 'Livraisons, 7 jours',
+      value: String(data.livraisons_7j),
+      hint: `dont ${data.livraisons_en_cours} en cours actuellement`,
+    },
+    {
+      label: 'Meilleur agent',
+      value: meilleur?.nom ?? '—',
+      hint: meilleur
+        ? `${meilleur.livraisons} livraisons · ${formatFcfa(meilleur.chiffre_affaires)}`
+        : 'Aucune vente livrée sur la période',
     },
     {
       label: 'Agents',
       value: String(data.nombre_agents),
-      hint: 'Comptes agent actifs',
+      hint: 'Comptes agent enregistrés',
     },
     {
       label: 'Clients',
@@ -67,7 +88,7 @@ export function KpiCards({
   ]
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
       {cards.map((card) => (
         <div key={card.label} className={CARD_CLASSES}>
           <p className="text-[11px] font-medium text-slate-500 sm:text-xs">

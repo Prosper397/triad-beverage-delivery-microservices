@@ -185,10 +185,15 @@ def create_ligne(session, livraison_id: int, produit_id: int, **kwargs) -> Ligne
     return ligne
 
 
+def auth_headers_for(user_id: int, role: str) -> dict[str, str]:
+    """Jwt complet à partir d'un identifiant et d'un rôle."""
+    token = create_access_token(SimpleNamespace(id=user_id, role=role))
+    return {"Authorization": f"Bearer {token}"}
+
+
 def auth_headers(user) -> dict[str, str]:
     """Jwt complet pour un utilisateur fictif."""
-    token = create_access_token(SimpleNamespace(id=user.id, role=user.role))
-    return {"Authorization": f"Bearer {token}"}
+    return auth_headers_for(user.id, user.role)
 
 
 def pending_2fa_token(user) -> str:

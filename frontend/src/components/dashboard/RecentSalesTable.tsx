@@ -62,13 +62,14 @@ export function RecentSalesTable({
       ) : (
         <>
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+            <table className="w-full min-w-[860px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-[10px] uppercase tracking-wide text-slate-400">
                   <th className="py-2 pr-3 font-semibold">Agent</th>
                   <th className="py-2 pr-3 font-semibold">Téléphone client</th>
-                  <th className="py-2 pr-3 font-semibold">Point de dépôt</th>
+                  <th className="py-2 pr-3 font-semibold">Adresse / dépôt</th>
                   <th className="py-2 pr-3 font-semibold">GPS (lat / long)</th>
+                  <th className="py-2 pr-3 text-right font-semibold">Qté</th>
                   <th className="py-2 pr-3 text-right font-semibold">Montant</th>
                   <th className="py-2 pr-3 font-semibold">Heure</th>
                   <th className="py-2 font-semibold">Statut</th>
@@ -86,13 +87,21 @@ export function RecentSalesTable({
                     <td className="py-2.5 pr-3 text-slate-600">
                       {sale.client_telephone}
                     </td>
-                    <td className="max-w-40 truncate py-2.5 pr-3 text-slate-600">
-                      {sale.point_depot ?? '—'}
+                    <td className="max-w-52 py-2.5 pr-3 text-slate-600">
+                      <span className="block font-medium text-slate-700">
+                        {sale.point_depot ?? '—'}
+                      </span>
+                      <span className="block truncate text-[10px] text-slate-400">
+                        {sale.adresse ?? ''}
+                      </span>
                     </td>
                     <td className="py-2.5 pr-3 font-mono text-[10px] text-slate-500">
                       {sale.latitude !== null && sale.longitude !== null
                         ? `${sale.latitude.toFixed(4)} / ${sale.longitude.toFixed(4)}`
                         : '—'}
+                    </td>
+                    <td className="py-2.5 pr-3 text-right text-slate-600">
+                      {sale.quantite}
                     </td>
                     <td className="py-2.5 pr-3 text-right font-semibold text-slate-800">
                       {formatFcfa(sale.montant_percu)}

@@ -1,8 +1,20 @@
 import { managerApi } from './index'
 
+export interface BestAgent {
+  id: number
+  nom: string
+  livraisons: number
+  chiffre_affaires: number
+}
+
 export interface DashboardSummary {
   chiffre_affaires_jour: number
+  chiffre_affaires_7j: number
+  evolution_7j_pct: number | null
   livraisons_jour: number
+  livraisons_7j: number
+  livraisons_en_cours: number
+  meilleur_agent: BestAgent | null
   nombre_agents: number
   nombre_clients: number
 }
@@ -33,6 +45,8 @@ export interface Sale {
   client_telephone: string
   agent: string | null
   point_depot: string | null
+  adresse: string | null
+  quantite: number
   latitude: number | null
   longitude: number | null
 }

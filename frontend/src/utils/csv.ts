@@ -14,8 +14,10 @@ export function downloadSalesCsv(sales: Sale[]): void {
     'Agent',
     'Téléphone client',
     'Point de dépôt',
+    'Adresse',
     'Latitude',
     'Longitude',
+    'Quantité',
     'Montant (FCFA)',
     'Statut',
   ]
@@ -25,8 +27,10 @@ export function downloadSalesCsv(sales: Sale[]): void {
     sale.agent,
     sale.client_telephone,
     sale.point_depot,
+    sale.adresse,
     sale.latitude,
     sale.longitude,
+    sale.quantite,
     sale.montant_percu,
     SALE_STATUS_LABELS[sale.statut] ?? sale.statut,
   ])
