@@ -1,0 +1,19 @@
+.git
+.gitignore
+.env
+.venv
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Le frontend a son propre contexte de build et son .dockerignore.
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+database/
+docs/
+index.html
+tests/
