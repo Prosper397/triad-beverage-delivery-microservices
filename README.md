@@ -58,7 +58,7 @@ Chaque service a ses propres routes et son propre port. Les trois partagent une 
 | Base de données | PostgreSQL hébergée sur Supabase | Nos données sont relationnelles et le dashboard repose sur des agrégations (SUM, GROUP BY) |
 | Accès aux données | SQLAlchemy | Les modèles sont écrits une fois et partagés entre les services |
 | Authentification | JWT et 2FA par code à 6 chiffres (TOTP, via pyotp) | Compatible avec les applications d'authentification, sans dépendre d'un service SMS payant |
-| Vérification de distance | Formule de Haversine côté serveur, carte schématique côté interface | Le calcul reste fiable et testable ; Google Maps n'est pas encore intégré |
+| Vérification de distance | Formule de Haversine côté serveur, carte Google Maps avec repli schématique | Le calcul reste fiable et testable ; l’interface affiche le dépôt et la position réelle, même sans clé Google |
 | Communication inter-services | HTTP interne signé en HMAC avec horodatage | Les événements du client et de l'agent atteignent le manager sans dépendre d'un courtier de messages |
 | Administration gestionnaire | CRUD produits et points de dépôt, paramètres métier stockés en base | Le gestionnaire pilote le catalogue, les dépôts et les règles (distance, objectif) sans redéploiement |
 | Temps réel | WebSocket | Les nouvelles ventes apparaissent sur le dashboard sans recharger la page |
@@ -117,6 +117,7 @@ cd triad-beverage-delivery-microservices
 2. Copier `.env.example` en `.env` et renseigner `DATABASE_URL` avec la chaîne de connexion (préfixe `postgresql+psycopg2://` obligatoire).
 3. Générer deux secrets distincts avec `python -c "import secrets; print(secrets.token_hex(32))"`, puis les reporter dans `JWT_SECRET` et `INTERNAL_API_SECRET`. Ces valeurs doivent être **identiques dans les trois API**.
 4. Facultatif : charger des données de démonstration avec `PYTHONPATH=. python database/seed.py`, puis `PYTHONPATH=. python database/seed_demo.py` pour le dashboard. Ces scripts refusent de tourner si `ENV=production`.
+5. Facultatif : renseigner `GOOGLE_MAPS_API_KEY` avec une clé Google Maps JavaScript API restreinte à vos domaines. Sans clé, les interfaces utilisent une carte schématique de secours.
 
 Le fichier `.env` contient des secrets : il ne doit jamais être commité.
 
@@ -133,7 +134,7 @@ docker compose up --build
 | Documentation API client | http://localhost:8001/docs |
 | Documentation API agent | http://localhost:8002/docs |
 
-Compose force `MANAGER_URL=http://manager:8000` dans les conteneurs, quelle que soit la valeur du `.env` : `127.0.0.1` désignerait le conteneur lui-même. Les URL des API sont injectées dans le bundle React au build via les arguments `VITE_API_URL_*` : ce sont des URL vues par le navigateur (`localhost`), pas des noms de services Docker.
+Compose force `MANAGER_URL=http://manager:8000` dans les conteneurs, quelle que soit la valeur du `.env` : `127.0.0.1` désignerait le conteneur lui-même. Les URL des API sont injectées dans le bundle React au build via les arguments `VITE_API_URL_*` : ce sont des URL vues par le navigateur (`localhost`), pas des noms de services Docker. La clé `GOOGLE_MAPS_API_KEY` du `.env` est transmise au build frontend sous le nom `VITE_GOOGLE_MAPS_API_KEY`.
 
 Pour arrêter : `docker compose down`.
 
@@ -157,7 +158,7 @@ cp .env.example .env
 npm run dev
 ```
 
-L'interface est alors disponible sur http://localhost:5173. La maquette statique reste consultable en ouvrant directement `index.html`.
+L'interface est alors disponible sur http://localhost:5173. La maquette statique reste consultable en ouvrant directement `index.html`. Pour activer Google Maps en développement, renseignez `VITE_GOOGLE_MAPS_API_KEY` dans `frontend/.env` ou `GOOGLE_MAPS_API_KEY` dans le `.env` racine : Vite lit les deux.
 
 ### 4. Tests et contrôles
 
@@ -183,7 +184,7 @@ La suite pytest utilise une base SQLite isolée : elle n'a donc pas besoin de Su
 - Aucun linter Python n'est installé dans l'environnement (`ruff` absent) : `compileall` sert de contrôle syntaxique.
 - Le compilateur TypeScript 7 est natif (Go) : sous Windows, sans `GOMAXPROCS=1`, le build peut échouer avec `VirtualAlloc ... failed with errno=1455` / `out of memory`. `GOMAXPROCS=1` est déjà positionné dans le Dockerfile du frontend.
 - `oxlint` signale un avertissement non bloquant `react(set-state-in-effect)` dans `frontend/src/hooks/useApiResource.ts`.
-- Google Maps n'est pas intégré : la carte est schématique et `GOOGLE_MAPS_API_KEY` n'est pas encore utilisée. Le paiement de la visite 360° est simulé.
+- Google Maps est optionnel : sans clé `GOOGLE_MAPS_API_KEY`, les interfaces client et agent affichent une carte schématique. Les itinéraires et la visite Street View reposent sur de simples liens Google Maps, sans appel aux API Directions/Street View. Le paiement de la visite 360° est simulé.
 - `DATABASE_URL` doit être joignable depuis les conteneurs : utilisez l'hôte public Supabase (`db.xxxxxxxx.supabase.co`), jamais `localhost`.
 
 ## <img src="docs/icons/users.svg" height="24" align="top"> Équipe
@@ -208,7 +209,7 @@ La branche `main` reste stable. Chaque fonctionnalité se développe sur sa prop
 - [x] Routes de l'agent (saisie de vente avec GPS)
 - [x] Routes du client (catalogue, panier, vérification de distance)
 - [x] Authentification et 2FA (JWT, TOTP/pyotp)
-- [ ] Intégration de Google Maps
+- [x] Intégration de Google Maps (carte client et agent, repli schématique)
 - [x] Dashboard en temps réel (WebSocket, endpoint `/ws/dashboard` côté gestionnaire)
 - [x] Connexion des interfaces React aux API
 - [x] Administration gestionnaire (livraisons, agents, clients, produits, paramètres, dépôts)
