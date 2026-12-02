@@ -54,6 +54,13 @@ create table if not exists ligne_livraison (
     prix_unitaire numeric(12, 2)   not null check (prix_unitaire >= 0)
 );
 
+-- Paramètres métier modifiables depuis l'espace gestionnaire.
+-- Une ligne absente est remplacée par la valeur par défaut du service.
+create table if not exists parametre (
+    cle    text primary key,
+    valeur text not null
+);
+
 create index if not exists idx_livraison_agent  on livraison(agent_id);
 create index if not exists idx_livraison_client on livraison(client_id);
 create index if not exists idx_livraison_depot  on livraison(point_depot_id);

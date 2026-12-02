@@ -56,6 +56,15 @@ class Produit(Base):
     prix: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
 
 
+class Parametre(Base):
+    """Paramètres métier modifiables par le gestionnaire (clé / valeur)."""
+
+    __tablename__ = "parametre"
+
+    cle: Mapped[str] = mapped_column(String, primary_key=True)
+    valeur: Mapped[str] = mapped_column(String, nullable=False)
+
+
 class Livraison(Base):
     __tablename__ = "livraison"
     __table_args__ = (

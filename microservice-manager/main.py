@@ -1,15 +1,22 @@
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from common.database import get_db
 from common.internal import verify_internal_request
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
+from common.parametres import (
+    DISTANCE_MAX_KM_KEY,
+    OBJECTIF_LIVRAISONS_JOUR_KEY,
+    enregistrer_parametres,
+    lire_parametres,
+)
 from common.security import (
     create_access_token,
     decode_token,
@@ -71,6 +78,48 @@ class TwoFARequest(BaseModel):
 
 class TwoFASetupVerify(BaseModel):
     code: str
+
+
+class ProduitPayload(BaseModel):
+    nom: str = Field(min_length=1, max_length=120)
+    type: str = Field(min_length=1, max_length=60)
+    prix: float = Field(ge=0, le=1_000_000)
+
+    @field_validator("nom", "type")
+    @classmethod
+    def _not_blank(cls, valeur: str) -> str:
+        valeur = valeur.strip()
+        if not valeur:
+            raise ValueError("Le champ ne peut pas être vide.")
+        return valeur
+
+
+class DepotPayload(BaseModel):
+    nom: str = Field(min_length=1, max_length=120)
+    adresse: str | None = Field(default=None, max_length=255)
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+
+    @field_validator("nom")
+    @classmethod
+    def _nom_not_blank(cls, valeur: str) -> str:
+        valeur = valeur.strip()
+        if not valeur:
+            raise ValueError("Le nom du dépôt ne peut pas être vide.")
+        return valeur
+
+    @field_validator("adresse")
+    @classmethod
+    def _clean_adresse(cls, valeur: str | None) -> str | None:
+        if valeur is None:
+            return None
+        valeur = valeur.strip()
+        return valeur or None
+
+
+class ParametresPayload(BaseModel):
+    distance_max_km: float = Field(gt=0, le=1000)
+    objectif_livraisons_jour: int = Field(gt=0, le=1000)
 
 
 class InternalEvent(BaseModel):
@@ -153,45 +202,225 @@ def mon_profil(user: Utilisateur = Depends(get_current_user)):
 
 
 # -------- Listes de gestion --------
+def _iso(value) -> str | None:
+    if value is None:
+        return None
+    return value.isoformat() if hasattr(value, "isoformat") else str(value)
+
+
+def _produit_out(produit: Produit) -> dict:
+    return {
+        "id": produit.id,
+        "nom": produit.nom,
+        "type": produit.type,
+        "prix": float(produit.prix),
+    }
+
+
+def _depot_out(depot: PointDepot) -> dict:
+    return {
+        "id": depot.id,
+        "nom": depot.nom,
+        "adresse": depot.adresse,
+        "latitude": depot.latitude,
+        "longitude": depot.longitude,
+    }
+
+
+def _parametres_out(db: Session) -> dict:
+    valeurs = lire_parametres(db)
+    return {
+        DISTANCE_MAX_KM_KEY: valeurs[DISTANCE_MAX_KM_KEY],
+        OBJECTIF_LIVRAISONS_JOUR_KEY: int(valeurs[OBJECTIF_LIVRAISONS_JOUR_KEY]),
+    }
+
+
 @app.get("/clients")
 def list_clients(user: Utilisateur = Depends(require_role("manager")), db: Session = Depends(get_db)):
     clients = db.scalars(
         select(Utilisateur).where(Utilisateur.role == "client").order_by(Utilisateur.nom)
     ).all()
-    return [
-        {
-            "id": c.id,
-            "nom": c.nom,
-            "telephone": c.telephone,
-            "visite_3d_debloquee": bool(c.visite_3d_debloquee),
-            "cree_le": c.cree_le.isoformat() if c.cree_le else None,
-        }
-        for c in clients
-    ]
+    out = []
+    for c in clients:
+        nb_commandes = db.scalar(
+            select(func.count(Livraison.id)).where(Livraison.client_id == c.id)
+        )
+        chiffre_affaires = db.scalar(
+            select(func.coalesce(func.sum(Livraison.montant_percu), 0)).where(
+                Livraison.client_id == c.id, Livraison.statut == "livree"
+            )
+        )
+        derniere = db.scalar(
+            select(func.max(Livraison.date_heure)).where(Livraison.client_id == c.id)
+        )
+        out.append(
+            {
+                "id": c.id,
+                "nom": c.nom,
+                "telephone": c.telephone,
+                "visite_3d_debloquee": bool(c.visite_3d_debloquee),
+                "cree_le": _iso(c.cree_le),
+                "nb_commandes": int(nb_commandes or 0),
+                "chiffre_affaires": float(chiffre_affaires or 0),
+                "derniere_commande": _iso(derniere),
+            }
+        )
+    return out
 
 
 @app.get("/produits")
 def list_produits(user: Utilisateur = Depends(require_role("manager")), db: Session = Depends(get_db)):
     produits = db.scalars(select(Produit).order_by(Produit.nom)).all()
-    return [
-        {"id": p.id, "nom": p.nom, "type": p.type, "prix": float(p.prix)}
-        for p in produits
-    ]
+    return [_produit_out(p) for p in produits]
+
+
+@app.post("/produits", status_code=201)
+def creer_produit(
+    payload: ProduitPayload,
+    user: Utilisateur = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
+    produit = Produit(
+        nom=payload.nom,
+        type=payload.type,
+        prix=Decimal(str(payload.prix)),
+    )
+    db.add(produit)
+    db.commit()
+    db.refresh(produit)
+    return _produit_out(produit)
+
+
+@app.put("/produits/{produit_id}")
+def modifier_produit(
+    produit_id: int,
+    payload: ProduitPayload,
+    user: Utilisateur = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
+    produit = db.get(Produit, produit_id)
+    if produit is None:
+        raise HTTPException(status_code=404, detail="Produit introuvable")
+    produit.nom = payload.nom
+    produit.type = payload.type
+    produit.prix = Decimal(str(payload.prix))
+    db.commit()
+    db.refresh(produit)
+    return _produit_out(produit)
+
+
+@app.delete("/produits/{produit_id}", status_code=204)
+def supprimer_produit(
+    produit_id: int,
+    user: Utilisateur = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
+    produit = db.get(Produit, produit_id)
+    if produit is None:
+        raise HTTPException(status_code=404, detail="Produit introuvable")
+    utilisations = db.scalar(
+        select(func.count(LigneLivraison.id)).where(
+            LigneLivraison.produit_id == produit_id
+        )
+    )
+    if utilisations:
+        raise HTTPException(
+            status_code=409,
+            detail="Produit utilisé dans des livraisons : suppression impossible.",
+        )
+    db.delete(produit)
+    db.commit()
+    return None
 
 
 @app.get("/points-depot")
 def list_points_depot(user: Utilisateur = Depends(require_role("manager")), db: Session = Depends(get_db)):
     depots = db.scalars(select(PointDepot).order_by(PointDepot.nom)).all()
-    return [
+    return [_depot_out(d) for d in depots]
+
+
+@app.post("/points-depot", status_code=201)
+def creer_point_depot(
+    payload: DepotPayload,
+    user: Utilisateur = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
+    depot = PointDepot(
+        nom=payload.nom,
+        adresse=payload.adresse,
+        latitude=payload.latitude,
+        longitude=payload.longitude,
+    )
+    db.add(depot)
+    db.commit()
+    db.refresh(depot)
+    return _depot_out(depot)
+
+
+@app.put("/points-depot/{depot_id}")
+def modifier_point_depot(
+    depot_id: int,
+    payload: DepotPayload,
+    user: Utilisateur = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
+    depot = db.get(PointDepot, depot_id)
+    if depot is None:
+        raise HTTPException(status_code=404, detail="Point de dépôt introuvable")
+    depot.nom = payload.nom
+    depot.adresse = payload.adresse
+    depot.latitude = payload.latitude
+    depot.longitude = payload.longitude
+    db.commit()
+    db.refresh(depot)
+    return _depot_out(depot)
+
+
+@app.delete("/points-depot/{depot_id}", status_code=204)
+def supprimer_point_depot(
+    depot_id: int,
+    user: Utilisateur = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
+    depot = db.get(PointDepot, depot_id)
+    if depot is None:
+        raise HTTPException(status_code=404, detail="Point de dépôt introuvable")
+    utilisations = db.scalar(
+        select(func.count(Livraison.id)).where(Livraison.point_depot_id == depot_id)
+    )
+    if utilisations:
+        raise HTTPException(
+            status_code=409,
+            detail="Dépôt utilisé dans des livraisons : suppression impossible.",
+        )
+    db.delete(depot)
+    db.commit()
+    return None
+
+
+# -------- Paramètres métier --------
+@app.get("/parametres")
+def get_parametres(
+    user: Utilisateur = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
+    return _parametres_out(db)
+
+
+@app.put("/parametres")
+def update_parametres(
+    payload: ParametresPayload,
+    user: Utilisateur = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
+    enregistrer_parametres(
+        db,
         {
-            "id": d.id,
-            "nom": d.nom,
-            "adresse": d.adresse,
-            "latitude": d.latitude,
-            "longitude": d.longitude,
-        }
-        for d in depots
-    ]
+            DISTANCE_MAX_KM_KEY: payload.distance_max_km,
+            OBJECTIF_LIVRAISONS_JOUR_KEY: float(payload.objectif_livraisons_jour),
+        },
+    )
+    return _parametres_out(db)
 
 
 # -------- Dashboard / Gestion --------
@@ -315,12 +544,22 @@ def list_agents(user: Utilisateur = Depends(require_role("manager")), db: Sessio
     out = []
     for a in agents:
         ventes_count = db.scalar(
-            select(func.count(Livraison.id)).where(Livraison.agent_id == a.id, Livraison.statut == "livree")
+            select(func.count(Livraison.id)).where(
+                Livraison.agent_id == a.id, Livraison.statut == "livree"
+            )
+        )
+        en_cours = db.scalar(
+            select(func.count(Livraison.id)).where(
+                Livraison.agent_id == a.id, Livraison.statut == "en_cours"
+            )
         )
         ca = db.scalar(
             select(func.coalesce(func.sum(Livraison.montant_percu), 0)).where(
                 Livraison.agent_id == a.id, Livraison.statut == "livree"
             )
+        )
+        derniere = db.scalar(
+            select(func.max(Livraison.date_heure)).where(Livraison.agent_id == a.id)
         )
         out.append(
             {
@@ -328,9 +567,12 @@ def list_agents(user: Utilisateur = Depends(require_role("manager")), db: Sessio
                 "nom": a.nom,
                 "telephone": a.telephone,
                 "ventes_livrees": int(ventes_count or 0),
+                "livraisons_en_cours": int(en_cours or 0),
                 "chiffre_affaires": float(ca or 0),
+                "derniere_livraison": _iso(derniere),
             }
         )
+    out.sort(key=lambda row: row["chiffre_affaires"], reverse=True)
     return out
 
 

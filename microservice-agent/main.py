@@ -1,4 +1,3 @@
-import os
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -12,6 +11,7 @@ from common.database import get_db
 from common.haversine import distance_km
 from common.internal_client import publish_event
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
+from common.parametres import distance_max_km, objectif_livraisons_jour
 from common.security import (
     create_access_token,
     decode_token,
@@ -32,10 +32,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-DISTANCE_MAX_KM = float(os.getenv("DISTANCE_MAX_KM", "1"))
-OBJECTIF_LIVRAISONS_JOUR = int(os.getenv("OBJECTIF_LIVRAISONS_JOUR", "12"))
-
 
 # -------- Schemas --------
 class RegisterRequest(BaseModel):
@@ -188,10 +184,11 @@ def objectifs_du_jour(user: Utilisateur = Depends(require_role("agent")), db: Se
         )
     )
     faites = int(livrees or 0)
-    if OBJECTIF_LIVRAISONS_JOUR <= 0:
+    objectif = objectif_livraisons_jour(db)
+    if objectif <= 0:
         pourcentage = 0
     else:
-        pourcentage = min(100, round(faites / OBJECTIF_LIVRAISONS_JOUR * 100))
+        pourcentage = min(100, round(faites / objectif * 100))
 
     return {
         "date": aujourd_hui.isoformat(),
@@ -199,7 +196,7 @@ def objectifs_du_jour(user: Utilisateur = Depends(require_role("agent")), db: Se
         "chiffre_affaires_jour": float(ca or 0),
         "livraisons_faites_jour": faites,
         "livraisons_en_cours": int(en_cours or 0),
-        "objectif_livraisons": OBJECTIF_LIVRAISONS_JOUR,
+        "objectif_livraisons": objectif,
         "pourcentage_objectif": pourcentage,
     }
 
@@ -267,10 +264,11 @@ async def livrer(livraison_id: int, latitude: float | None = None, longitude: fl
         depot = db.get(PointDepot, livraison.point_depot_id)
         if depot:
             dist = distance_km(latitude, longitude, depot.latitude, depot.longitude)
-            if dist > DISTANCE_MAX_KM:
+            limite = distance_max_km(db)
+            if dist > limite:
                 raise HTTPException(
                     status_code=400,
-                    detail=f"Position trop éloignée du dépôt ({dist:.2f} km > {DISTANCE_MAX_KM} km)",
+                    detail=f"Position trop éloignée du dépôt ({dist:.2f} km > {limite:g} km)",
                 )
     livraison.statut = "livree"
     if latitude is not None:

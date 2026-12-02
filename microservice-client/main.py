@@ -1,4 +1,3 @@
-import os
 from decimal import Decimal
 
 from fastapi import Depends, FastAPI, HTTPException, status
@@ -11,6 +10,7 @@ from common.database import get_db
 from common.haversine import distance_km
 from common.internal_client import publish_event
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
+from common.parametres import distance_max_km
 from common.security import (
     create_access_token,
     decode_token,
@@ -31,9 +31,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-DISTANCE_MAX_KM = float(os.getenv("DISTANCE_MAX_KM", "1"))
-
 
 # -------- Schemas --------
 class RegisterRequest(BaseModel):
@@ -182,10 +179,11 @@ def check_distance(payload: DistanceCheckRequest, db: Session = Depends(get_db))
     if not depot:
         raise HTTPException(status_code=404, detail="Point de dépôt introuvable")
     dist = distance_km(payload.latitude, payload.longitude, depot.latitude, depot.longitude)
+    limite = distance_max_km(db)
     return {
         "distance_km": round(dist, 3),
-        "distance_max_km": DISTANCE_MAX_KM,
-        "autorise": dist <= DISTANCE_MAX_KM,
+        "distance_max_km": limite,
+        "autorise": dist <= limite,
     }
 
 
@@ -197,10 +195,11 @@ async def creer_commande(payload: CommandeRequest, user: Utilisateur = Depends(r
         raise HTTPException(status_code=404, detail="Point de dépôt introuvable")
     if payload.latitude is not None and payload.longitude is not None:
         dist = distance_km(payload.latitude, payload.longitude, depot.latitude, depot.longitude)
-        if dist > DISTANCE_MAX_KM:
+        limite = distance_max_km(db)
+        if dist > limite:
             raise HTTPException(
                 status_code=400,
-                detail=f"Trop éloigné du point de dépôt ({dist:.2f} km > {DISTANCE_MAX_KM} km)",
+                detail=f"Trop éloigné du point de dépôt ({dist:.2f} km > {limite:g} km)",
             )
     if not payload.lignes:
         raise HTTPException(status_code=400, detail="Panier vide")
