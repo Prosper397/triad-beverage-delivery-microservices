@@ -19,6 +19,9 @@ export interface Livraison {
   client_telephone: string
   point_depot: string | null
   point_depot_id: number | null
+  depot_adresse: string | null
+  depot_latitude: number | null
+  depot_longitude: number | null
   latitude: number | null
   longitude: number | null
   montant_percu: number
