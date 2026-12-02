@@ -1,5 +1,6 @@
 import type { Livraison } from '../../api/agent'
 import { formatDateTime, formatFcfa } from '../../utils/format'
+import { lienItineraire } from '../../utils/googleMaps'
 
 interface LivraisonCardProps {
   livraison: Livraison
@@ -7,6 +8,7 @@ interface LivraisonCardProps {
   busy: boolean
   onAction: (livraison: Livraison) => void
   variant?: 'primary' | 'outline'
+  positionAgent?: { latitude: number; longitude: number } | null
 }
 
 const BUTTON_CLASSES = {
@@ -23,11 +25,22 @@ export function LivraisonCard({
   busy,
   onAction,
   variant = 'primary',
+  positionAgent = null,
 }: LivraisonCardProps) {
   const articles = livraison.lignes.reduce(
     (total, ligne) => total + ligne.quantite,
     0,
   )
+  const itineraire =
+    livraison.depot_latitude !== null && livraison.depot_longitude !== null
+      ? lienItineraire(
+          {
+            latitude: livraison.depot_latitude,
+            longitude: livraison.depot_longitude,
+          },
+          positionAgent,
+        )
+      : null
 
   return (
     <article className="rounded-xl border border-slate-200 p-3">
@@ -51,6 +64,17 @@ export function LivraisonCard({
           ? ` · GPS ${livraison.latitude.toFixed(4)} / ${livraison.longitude.toFixed(4)}`
           : ''}
       </p>
+
+      {itineraire ? (
+        <a
+          href={itineraire}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-2 inline-block text-[11px] font-semibold text-brand-700 underline"
+        >
+          Itinéraire vers {livraison.point_depot ?? 'le dépôt'} ↗
+        </a>
+      ) : null}
 
       <button
         type="button"

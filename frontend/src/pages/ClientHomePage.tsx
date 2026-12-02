@@ -5,9 +5,15 @@ import { getErrorMessage } from '../api/errors'
 import { ROLE_LABEL } from '../auth/roles'
 import { useAuth } from '../auth/useAuth'
 import { FormAlert } from '../components/FormAlert'
+import { GoogleMap, type MapMarker } from '../components/maps/GoogleMap'
 import { RetryError } from '../components/RetryError'
 import { useApiResource } from '../hooks/useApiResource'
 import { lirePosition } from '../utils/geolocation'
+import {
+  googleMapsConfigure,
+  lienItineraire,
+  lienStreetView,
+} from '../utils/googleMaps'
 import {
   formatDateTime,
   formatFcfa,
@@ -77,6 +83,40 @@ export function ClientHomePage() {
   const positionValide = Boolean(
     depot && position && position.depotId === depot.id && position.autorise,
   )
+
+  const positionCourante =
+    depot && position && position.depotId === depot.id ? position : null
+
+  const reperesCarte = useMemo<MapMarker[]>(() => {
+    if (!depot) return []
+    const reperes: MapMarker[] = [
+      {
+        id: `depot-${depot.id}`,
+        position: { lat: depot.latitude, lng: depot.longitude },
+        title: depot.adresse ? `${depot.nom} — ${depot.adresse}` : depot.nom,
+        couleur: '#145c45',
+      },
+    ]
+    if (positionCourante) {
+      reperes.push({
+        id: 'ma-position',
+        position: {
+          lat: positionCourante.latitude,
+          lng: positionCourante.longitude,
+        },
+        title: 'Ma position',
+        couleur: '#2563eb',
+      })
+    }
+    return reperes
+  }, [depot, positionCourante])
+
+  const itineraire = depot
+    ? lienItineraire(
+        { latitude: depot.latitude, longitude: depot.longitude },
+        positionCourante,
+      )
+    : undefined
 
   function ajusterQuantite(produitId: number, delta: number): void {
     setQuantites((courantes) => {
@@ -365,14 +405,24 @@ export function ClientHomePage() {
                 </select>
               </label>
 
-              <div className="relative mt-3 flex h-28 items-center justify-center overflow-hidden rounded-xl border border-emerald-100 bg-gradient-to-br from-brand-50 to-emerald-100">
-                <span className="absolute left-3 top-3 rounded bg-white/90 px-2 py-1 text-[11px] text-brand-700">
-                  {depot.nom}
-                </span>
-                <span aria-hidden="true" className="text-3xl text-brand-600">
-                  ⚑
-                </span>
-              </div>
+              <GoogleMap
+                markers={reperesCarte}
+                center={{ lat: depot.latitude, lng: depot.longitude }}
+                zoom={15}
+                heightClassName="h-44"
+                directionsUrl={itineraire}
+                directionsLabel="Itinéraire vers le dépôt"
+                fallback={
+                  <div className="relative flex h-28 items-center justify-center overflow-hidden rounded-xl border border-emerald-100 bg-gradient-to-br from-brand-50 to-emerald-100">
+                    <span className="absolute left-3 top-3 rounded bg-white/90 px-2 py-1 text-[11px] text-brand-700">
+                      {depot.nom}
+                    </span>
+                    <span aria-hidden="true" className="text-3xl text-brand-600">
+                      ⚑
+                    </span>
+                  </div>
+                }
+              />
 
               <button
                 type="button"
@@ -464,10 +514,27 @@ export function ClientHomePage() {
           ) : (
             <>
               {visite.data?.visite_3d_debloquee ? (
-                <p className="mt-3 text-[11px] text-slate-300">
-                  Accès débloqué. L’affichage 360° nécessite une clé Google Maps
-                  (non configurée dans cette version).
-                </p>
+                <div className="mt-3 space-y-2">
+                  <p className="text-[11px] text-slate-300">
+                    Accès débloqué.{' '}
+                    {googleMapsConfigure()
+                      ? 'Explorez le dépôt et ses environs en vue panoramique.'
+                      : 'La visite panoramique nécessite une clé Google Maps.'}
+                  </p>
+                  {googleMapsConfigure() && depot ? (
+                    <a
+                      href={lienStreetView({
+                        latitude: depot.latitude,
+                        longitude: depot.longitude,
+                      })}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex rounded-lg bg-white px-3 py-2 text-[11px] font-semibold text-slate-900 transition hover:bg-slate-100"
+                    >
+                      Ouvrir la visite Street View ↗
+                    </a>
+                  ) : null}
+                </div>
               ) : (
                 <button
                   type="button"

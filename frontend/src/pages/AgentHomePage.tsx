@@ -8,9 +8,10 @@ import { AgentObjectifsCard } from '../components/agent/AgentObjectifsCard'
 import { LivraisonCard } from '../components/agent/LivraisonCard'
 import { VenteForm } from '../components/agent/VenteForm'
 import { FormAlert } from '../components/FormAlert'
+import { GoogleMap, type MapMarker } from '../components/maps/GoogleMap'
 import { RetryError } from '../components/RetryError'
 import { useApiResource } from '../hooks/useApiResource'
-import { lirePosition } from '../utils/geolocation'
+import { lirePosition, type Coordonnees } from '../utils/geolocation'
 import { formatDateTime, formatFcfa } from '../utils/format'
 
 const CARD = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm'
@@ -27,19 +28,67 @@ export function AgentHomePage() {
 
   const [actionEnCours, setActionEnCours] = useState<number | null>(null)
   const [actionErreur, setActionErreur] = useState<string | null>(null)
+  const [maPosition, setMaPosition] = useState<Coordonnees | null>(null)
+  const [localisationEnCours, setLocalisationEnCours] = useState(false)
+  const [localisationErreur, setLocalisationErreur] = useState<string | null>(
+    null,
+  )
 
-  const depots = useMemo(() => {
-    const connus = new Map<number, string>()
+  const pointsDepot = useMemo(() => {
+    const connus = new Map<
+      number,
+      {
+        id: number
+        nom: string
+        adresse: string | null
+        latitude: number
+        longitude: number
+      }
+    >()
     for (const livraison of [
       ...(disponibles.data ?? []),
       ...(tournee.data ?? []),
     ]) {
-      if (livraison.point_depot_id && livraison.point_depot) {
-        connus.set(livraison.point_depot_id, livraison.point_depot)
+      if (
+        livraison.point_depot_id &&
+        livraison.point_depot &&
+        livraison.depot_latitude !== null &&
+        livraison.depot_longitude !== null
+      ) {
+        connus.set(livraison.point_depot_id, {
+          id: livraison.point_depot_id,
+          nom: livraison.point_depot,
+          adresse: livraison.depot_adresse,
+          latitude: livraison.depot_latitude,
+          longitude: livraison.depot_longitude,
+        })
       }
     }
-    return Array.from(connus, ([id, nom]) => ({ id, nom }))
+    return Array.from(connus.values())
   }, [disponibles.data, tournee.data])
+
+  const depots = useMemo(
+    () => pointsDepot.map(({ id, nom }) => ({ id, nom })),
+    [pointsDepot],
+  )
+
+  const reperesCarte = useMemo<MapMarker[]>(() => {
+    const reperes: MapMarker[] = pointsDepot.map((point) => ({
+      id: `depot-${point.id}`,
+      position: { lat: point.latitude, lng: point.longitude },
+      title: point.adresse ? `${point.nom} — ${point.adresse}` : point.nom,
+      couleur: '#145c45',
+    }))
+    if (maPosition) {
+      reperes.push({
+        id: 'ma-position',
+        position: { lat: maPosition.latitude, lng: maPosition.longitude },
+        title: 'Ma position',
+        couleur: '#2563eb',
+      })
+    }
+    return reperes
+  }, [pointsDepot, maPosition])
 
   const { reload: reloadObjectifs } = objectifs
   const { reload: reloadTournee } = tournee
@@ -81,6 +130,18 @@ export function AgentHomePage() {
       setActionErreur(getErrorMessage(erreur, 'Livraison impossible.'))
     } finally {
       setActionEnCours(null)
+    }
+  }
+
+  async function meLocaliser(): Promise<void> {
+    setLocalisationEnCours(true)
+    setLocalisationErreur(null)
+    try {
+      setMaPosition(await lirePosition())
+    } catch (erreur) {
+      setLocalisationErreur(getErrorMessage(erreur, 'Localisation impossible.'))
+    } finally {
+      setLocalisationEnCours(false)
     }
   }
 
@@ -154,6 +215,61 @@ export function AgentHomePage() {
         ) : null}
 
         <section className={CARD}>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-slate-900">
+              Carte des dépôts
+            </h2>
+            <button
+              type="button"
+              onClick={() => {
+                void meLocaliser()
+              }}
+              disabled={localisationEnCours}
+              className="rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-[11px] font-semibold text-brand-700 transition hover:bg-brand-100 disabled:opacity-50"
+            >
+              {localisationEnCours ? 'Localisation…' : 'Me localiser'}
+            </button>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Repères verts : dépôts de vos livraisons. Repère bleu : votre
+            position. Chaque livraison propose un lien d’itinéraire.
+          </p>
+          {localisationErreur ? (
+            <div className="mt-3">
+              <FormAlert variant="error">{localisationErreur}</FormAlert>
+            </div>
+          ) : null}
+          {pointsDepot.length === 0 && !maPosition ? (
+            <p className="mt-3 rounded-xl bg-slate-100 p-3 text-xs text-slate-500">
+              Aucun dépôt géolocalisé pour l’instant. Prenez une livraison ou
+              utilisez « Me localiser ».
+            </p>
+          ) : (
+            <GoogleMap
+              markers={reperesCarte}
+              center={
+                maPosition
+                  ? { lat: maPosition.latitude, lng: maPosition.longitude }
+                  : undefined
+              }
+              zoom={14}
+              heightClassName="h-48"
+              fallback={
+                <div className="flex h-32 flex-col items-center justify-center rounded-xl border border-emerald-100 bg-gradient-to-br from-brand-50 to-emerald-100 text-center text-xs text-brand-700">
+                  <span aria-hidden="true" className="text-2xl">
+                    ⚑
+                  </span>
+                  <span className="mt-1">
+                    {pointsDepot.length} dépôt(s)
+                    {maPosition ? ' · position connue' : ''}
+                  </span>
+                </div>
+              }
+            />
+          )}
+        </section>
+
+        <section className={CARD}>
           <h2 className="text-sm font-semibold text-slate-900">
             Livraisons disponibles
           </h2>
@@ -178,6 +294,7 @@ export function AgentHomePage() {
                 <LivraisonCard
                   key={livraison.id}
                   livraison={livraison}
+                  positionAgent={maPosition}
                   actionLabel="Prendre en charge"
                   busy={actionEnCours === livraison.id}
                   onAction={(selection) => {
@@ -225,6 +342,7 @@ export function AgentHomePage() {
                 <LivraisonCard
                   key={livraison.id}
                   livraison={livraison}
+                  positionAgent={maPosition}
                   actionLabel="Terminer avec GPS"
                   variant="outline"
                   busy={actionEnCours === livraison.id}
