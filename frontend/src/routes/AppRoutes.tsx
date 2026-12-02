@@ -19,6 +19,31 @@ const ManagerHomePage = lazy(() =>
     default: module.ManagerHomePage,
   })),
 )
+const LivraisonsPage = lazy(() =>
+  import('../pages/LivraisonsPage').then((module) => ({
+    default: module.LivraisonsPage,
+  })),
+)
+const AgentsPage = lazy(() =>
+  import('../pages/AgentsPage').then((module) => ({
+    default: module.AgentsPage,
+  })),
+)
+const ClientsPage = lazy(() =>
+  import('../pages/ClientsPage').then((module) => ({
+    default: module.ClientsPage,
+  })),
+)
+const ProduitsPage = lazy(() =>
+  import('../pages/ProduitsPage').then((module) => ({
+    default: module.ProduitsPage,
+  })),
+)
+const ParametresPage = lazy(() =>
+  import('../pages/ParametresPage').then((module) => ({
+    default: module.ParametresPage,
+  })),
+)
 
 function HomeRedirect() {
   const { status, user } = useAuth()
@@ -51,6 +76,46 @@ export function AppRoutes() {
           element={
             <Suspense fallback={<PageLoader />}>
               <ManagerHomePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/manager/livraisons"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <LivraisonsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/manager/agents"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <AgentsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/manager/clients"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <ClientsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/manager/produits"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <ProduitsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/manager/parametres"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <ParametresPage />
             </Suspense>
           }
         />

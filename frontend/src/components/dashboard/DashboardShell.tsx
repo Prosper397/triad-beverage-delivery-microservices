@@ -1,32 +1,37 @@
 import type { ReactNode } from 'react'
+import { NavLink } from 'react-router-dom'
 
 import { useAuth } from '../../auth/useAuth'
-import type { DashboardSocketStatus } from '../../hooks/useManagerDashboardSocket'
 import { formatLongDate } from '../../utils/format'
-import { SocketBadge } from './SocketBadge'
 
 const NAV_ITEMS = [
-  { label: 'Tableau de bord', active: true },
-  { label: 'Livraisons', active: false },
-  { label: 'Agents', active: false },
-  { label: 'Clients', active: false },
-  { label: 'Produits', active: false },
-  { label: 'Paramètres', active: false },
+  { to: '/manager', label: 'Tableau de bord', end: true },
+  { to: '/manager/livraisons', label: 'Livraisons', end: false },
+  { to: '/manager/agents', label: 'Agents', end: false },
+  { to: '/manager/clients', label: 'Clients', end: false },
+  { to: '/manager/produits', label: 'Produits', end: false },
+  { to: '/manager/parametres', label: 'Paramètres', end: false },
 ] as const
 
 interface DashboardShellProps {
-  socketStatus: DashboardSocketStatus
-  hasBusinessEvent: boolean
-  refreshing: boolean
-  onRefresh: () => void
+  title: string
+  subtitle?: string
+  actions?: ReactNode
   children: ReactNode
 }
 
+function navClasses(isActive: boolean): string {
+  return `flex items-center gap-2 rounded-lg px-3 py-2 transition ${
+    isActive
+      ? 'bg-white/10 font-medium text-white'
+      : 'text-emerald-100/60 hover:bg-white/5 hover:text-emerald-100'
+  }`
+}
+
 export function DashboardShell({
-  socketStatus,
-  hasBusinessEvent,
-  refreshing,
-  onRefresh,
+  title,
+  subtitle,
+  actions,
   children,
 }: DashboardShellProps) {
   const { user, signOut } = useAuth()
@@ -42,30 +47,25 @@ export function DashboardShell({
         </div>
 
         <nav className="mt-8 space-y-1" aria-label="Navigation gestionnaire">
-          {NAV_ITEMS.map((item) =>
-            item.active ? (
-              <span
-                key={item.label}
-                aria-current="page"
-                className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 font-medium text-white"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />
-                {item.label}
-              </span>
-            ) : (
-              <span
-                key={item.label}
-                aria-disabled="true"
-                className="flex items-center gap-2 rounded-lg px-3 py-2 text-emerald-100/45"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                {item.label}
-                <span className="ml-auto text-[9px] font-semibold uppercase tracking-wide">
-                  bientôt
-                </span>
-              </span>
-            ),
-          )}
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => navClasses(isActive)}
+            >
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      isActive ? 'bg-accent-500' : 'bg-current opacity-40'
+                    }`}
+                  />
+                  <span className="truncate">{item.label}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
         </nav>
 
         <div className="mt-auto rounded-xl bg-white/10 p-3 text-[11px] text-emerald-100/80">
@@ -85,41 +85,15 @@ export function DashboardShell({
                 {formatLongDate()}
               </p>
               <h1 className="truncate text-xl font-bold tracking-tight text-slate-900 md:text-2xl">
-                Vue d’ensemble
+                {title}
               </h1>
-              <p className="text-[11px] capitalize text-slate-400 md:hidden">
-                {formatLongDate()}
+              <p className="truncate text-[11px] text-slate-400">
+                {subtitle ?? formatLongDate()}
               </p>
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-              <SocketBadge
-                status={socketStatus}
-                hasBusinessEvent={hasBusinessEvent}
-              />
-
-              <button
-                type="button"
-                onClick={onRefresh}
-                disabled={refreshing}
-                aria-label="Actualiser les données"
-                className="grid h-8 w-8 place-items-center rounded-lg border border-slate-300 bg-white text-slate-600 transition hover:bg-slate-100 disabled:opacity-60"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`}
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4 4v6h6M20 20v-6h-6M20 9A8 8 0 0 0 6.6 5.6L4 8m16 8-2.6 2.4A8 8 0 0 1 4 15"
-                  />
-                </svg>
-              </button>
+              {actions}
 
               <div className="hidden items-center gap-2 sm:flex">
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
@@ -158,6 +132,28 @@ export function DashboardShell({
               </button>
             </div>
           </div>
+
+          <nav
+            className="flex gap-1 overflow-x-auto border-t border-slate-200 bg-white px-3 py-2 md:hidden"
+            aria-label="Navigation gestionnaire mobile"
+          >
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                    isActive
+                      ? 'bg-brand-600 text-white'
+                      : 'bg-slate-100 text-slate-600'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
         </header>
 
         <main className="px-4 py-5 md:px-7 md:py-6">{children}</main>

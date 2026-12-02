@@ -8,6 +8,7 @@ import { DashboardShell } from '../components/dashboard/DashboardShell'
 import { KpiCards } from '../components/dashboard/KpiCards'
 import { RecentSalesTable } from '../components/dashboard/RecentSalesTable'
 import { SalesChartCard } from '../components/dashboard/SalesChartCard'
+import { SocketBadge } from '../components/dashboard/SocketBadge'
 import { useManagerDashboardSocket } from '../hooks/useManagerDashboardSocket'
 import { usePeriodicRefresh } from '../hooks/usePeriodicRefresh'
 import { useManagerResource } from '../hooks/useManagerResource'
@@ -68,12 +69,37 @@ export function ManagerHomePage() {
 
   return (
     <DashboardShell
-      socketStatus={socketStatus}
-      hasBusinessEvent={hasBusinessEvent}
-      refreshing={refreshing}
-      onRefresh={() => {
-        void handleRefresh()
-      }}
+      title="Vue d’ensemble"
+      subtitle="Indicateurs clés, ventes et activité des agents"
+      actions={
+        <>
+          <SocketBadge status={socketStatus} hasBusinessEvent={hasBusinessEvent} />
+          <button
+            type="button"
+            onClick={() => {
+              void handleRefresh()
+            }}
+            disabled={refreshing}
+            aria-label="Actualiser les données"
+            className="grid h-8 w-8 place-items-center rounded-lg border border-slate-300 bg-white text-slate-600 transition hover:bg-slate-100 disabled:opacity-60"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M4 4v6h6M20 20v-6h-6M20 9A8 8 0 0 0 6.6 5.6L4 8m16 8-2.6 2.4A8 8 0 0 1 4 15"
+              />
+            </svg>
+          </button>
+        </>
+      }
     >
       <div className="mx-auto max-w-6xl space-y-4">
         <KpiCards

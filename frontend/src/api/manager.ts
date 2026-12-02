@@ -51,16 +51,114 @@ export interface Sale {
   longitude: number | null
 }
 
+export interface ClientGestion {
+  id: number
+  nom: string
+  telephone: string
+  visite_3d_debloquee: boolean
+  cree_le: string | null
+  nb_commandes: number
+  chiffre_affaires: number
+  derniere_commande: string | null
+}
+
+export interface AgentGestion {
+  id: number
+  nom: string
+  telephone: string
+  ventes_livrees: number
+  livraisons_en_cours: number
+  chiffre_affaires: number
+  derniere_livraison: string | null
+}
+
+export interface ProduitGestion {
+  id: number
+  nom: string
+  type: string
+  prix: number
+}
+
+export interface DepotGestion {
+  id: number
+  nom: string
+  adresse: string | null
+  latitude: number
+  longitude: number
+}
+
+export interface ParametresGestion {
+  distance_max_km: number
+  objectif_livraisons_jour: number
+}
+
+export interface ManagerProfil {
+  id: number
+  nom: string
+  telephone: string
+  role: string
+  deux_fa_actif: boolean
+}
+
+export interface ProduitPayload {
+  nom: string
+  type: string
+  prix: number
+}
+
+export interface DepotPayload {
+  nom: string
+  adresse: string | null
+  latitude: number
+  longitude: number
+}
+
 async function get<T>(path: string): Promise<T> {
   const { data } = await managerApi.get<T>(path)
   return data
 }
 
-/** Endpoints du dashboard manager, tels qu'exposés par microservice-manager. */
+async function post<T>(path: string, payload: unknown): Promise<T> {
+  const { data } = await managerApi.post<T>(path, payload)
+  return data
+}
+
+async function put<T>(path: string, payload: unknown): Promise<T> {
+  const { data } = await managerApi.put<T>(path, payload)
+  return data
+}
+
+async function remove(path: string): Promise<void> {
+  await managerApi.delete(path)
+}
+
+/** Endpoints de l'administration manager, exposés par microservice-manager. */
 export const managerApiRoutes = {
+  me: () => get<ManagerProfil>('/me'),
   summary: () => get<DashboardSummary>('/dashboard/summary'),
   salesLast7Days: () => get<DailySales[]>('/ventes/7jours'),
   beverageSplit: () => get<BeverageSplit[]>('/repartition-boissons'),
   profitableDepots: () => get<ProfitableDepot[]>('/points-depot/rentables'),
   sales: () => get<Sale[]>('/ventes'),
+
+  clients: () => get<ClientGestion[]>('/clients'),
+  agents: () => get<AgentGestion[]>('/agents'),
+
+  produits: () => get<ProduitGestion[]>('/produits'),
+  creerProduit: (payload: ProduitPayload) =>
+    post<ProduitGestion>('/produits', payload),
+  modifierProduit: (id: number, payload: ProduitPayload) =>
+    put<ProduitGestion>(`/produits/${id}`, payload),
+  supprimerProduit: (id: number) => remove(`/produits/${id}`),
+
+  depots: () => get<DepotGestion[]>('/points-depot'),
+  creerDepot: (payload: DepotPayload) =>
+    post<DepotGestion>('/points-depot', payload),
+  modifierDepot: (id: number, payload: DepotPayload) =>
+    put<DepotGestion>(`/points-depot/${id}`, payload),
+  supprimerDepot: (id: number) => remove(`/points-depot/${id}`),
+
+  parametres: () => get<ParametresGestion>('/parametres'),
+  enregistrerParametres: (payload: ParametresGestion) =>
+    put<ParametresGestion>('/parametres', payload),
 }
