@@ -60,6 +60,7 @@ Chaque service a ses propres routes et son propre port. Les trois partagent une 
 | Authentification | JWT et 2FA par code à 6 chiffres (TOTP, via pyotp) | Compatible avec les applications d'authentification, sans dépendre d'un service SMS payant |
 | Vérification de distance | Formule de Haversine côté serveur, carte schématique côté interface | Le calcul reste fiable et testable ; Google Maps n'est pas encore intégré |
 | Communication inter-services | HTTP interne signé en HMAC avec horodatage | Les événements du client et de l'agent atteignent le manager sans dépendre d'un courtier de messages |
+| Administration gestionnaire | CRUD produits et points de dépôt, paramètres métier stockés en base | Le gestionnaire pilote le catalogue, les dépôts et les règles (distance, objectif) sans redéploiement |
 | Temps réel | WebSocket | Les nouvelles ventes apparaissent sur le dashboard sans recharger la page |
 | Paiement de la visite 3D | Simulé | Le cahier des charges ne précise aucune passerelle de paiement |
 | Interfaces | React + Vite + Tailwind, servies par Nginx | Trois espaces connectés aux API, avec géolocalisation du navigateur |
@@ -69,7 +70,7 @@ Chaque service a ses propres routes et son propre port. Les trois partagent une 
 Le fichier `index.html` est un prototype interactif sans backend : trois boutons en haut de page permettent de passer d'une interface à l'autre. Les données sont fictives.
 
 - **Client** : catalogue (Coca-Cola, Sprite, jus d'orange, bière locale), panier avec total, message de distance (2,5 km, validation bloquée tant que l'on est à plus de 1 km), bouton de visite 360° à 200 FCFA, connexion 2FA dans une fenêtre dédiée (code de démonstration : `123456`).
-- **Gestionnaire** : menu latéral (tableau de bord, clients, agents, stocks et boissons, paramètres), chiffre d'affaires, graphique des ventes sur 7 jours, répartition des boissons, point de dépôt le plus rentable, tableau des dernières transactions (agent, téléphone, adresse, GPS, quantité, montant, heure).
+- **Gestionnaire** : menu latéral complet (tableau de bord, livraisons, agents, clients, produits, paramètres), chiffre d'affaires, graphique des ventes sur 7 jours, répartition des boissons, point de dépôt le plus rentable, tableau des dernières transactions (agent, téléphone, adresse, GPS, quantité, montant, heure). L'administration permet de filtrer les livraisons, rechercher un client, gérer le catalogue et les points de dépôt, et modifier les paramètres métier.
 - **Agent** : ventes et livraisons du jour, objectif quotidien, liste des livraisons à faire, et un bouton « + » qui ouvre le formulaire de saisie d'une vente avec capture de la position GPS (géolocalisation du navigateur, position simulée en secours).
 
 Charte : vert profond `#145c45`, orange `#f28c28`, fond crème `#f7f5ef`, polices Inter et Poppins, Tailwind CSS et Font Awesome chargés par CDN.
@@ -210,6 +211,7 @@ La branche `main` reste stable. Chaque fonctionnalité se développe sur sa prop
 - [ ] Intégration de Google Maps
 - [x] Dashboard en temps réel (WebSocket, endpoint `/ws/dashboard` côté gestionnaire)
 - [x] Connexion des interfaces React aux API
+- [x] Administration gestionnaire (livraisons, agents, clients, produits, paramètres, dépôts)
 - [x] Tests automatisés (pytest, base SQLite isolée)
 - [x] Dockerisation et documentation (Docker Compose, Nginx)
 
