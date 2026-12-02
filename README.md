@@ -117,9 +117,16 @@ cd triad-beverage-delivery-microservices
 2. Copier `.env.example` en `.env` et renseigner `DATABASE_URL` avec la chaîne de connexion (préfixe `postgresql+psycopg2://` obligatoire).
 3. Générer deux secrets distincts avec `python -c "import secrets; print(secrets.token_hex(32))"`, puis les reporter dans `JWT_SECRET` et `INTERNAL_API_SECRET`. Ces valeurs doivent être **identiques dans les trois API**.
 4. Facultatif : charger des données de démonstration avec `PYTHONPATH=. python database/seed.py`, puis `PYTHONPATH=. python database/seed_demo.py` pour le dashboard. Ces scripts refusent de tourner si `ENV=production`.
-5. Facultatif : renseigner `GOOGLE_MAPS_API_KEY` avec une clé Google Maps JavaScript API restreinte à vos domaines. Sans clé, les interfaces utilisent une carte schématique de secours.
+5. Facultatif : renseigner `GOOGLE_MAPS_API_KEY` avec une clé Google Maps JavaScript API restreinte à vos domaines. Sans clé, les interfaces utilisent une carte schématique de secours. Voir la procédure ci-dessous pour créer la clé.
 
 Le fichier `.env` contient des secrets : il ne doit jamais être commité.
+
+#### Obtenir une clé Google Maps (facultatif)
+
+1. Ouvrir la [console Google Cloud – Identifiants](https://console.cloud.google.com/google/maps-apis/credentials).
+2. Activer l'[API Maps JavaScript](https://console.cloud.google.com/apis/library/maps-backend.googleapis.com) sur le projet.
+3. Créer une clé API, puis la restreindre aux référents HTTP : `http://localhost:5173/*`, `http://127.0.0.1:5173/*` et votre domaine de production.
+4. Coller la clé dans `GOOGLE_MAPS_API_KEY` (`.env` racine) ou `VITE_GOOGLE_MAPS_API_KEY` (`frontend/.env`), puis redémarrer Vite.
 
 ### 2. Lancer avec Docker Compose (recommandé)
 
