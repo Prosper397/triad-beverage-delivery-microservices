@@ -15,21 +15,31 @@ else (non)
 endif
 :Choisir un point de dépôt;
 :Choisir les produits et les quantités;
+:Vérifier la distance au dépôt;
+if (distance <= 1 km ?) then (non)
+  :Afficher le refus\n(position trop éloignée);
+  stop
+else (oui)
+endif
 :Valider la commande;
 |Système|
 :Enregistrer la livraison\n(statut en_attente);
+:Publier l’événement commande_creee\nvers le dashboard manager;
 |Agent livreur|
 :Consulter les commandes en attente;
 :Prendre la commande en charge;
 |Système|
 :Mettre le statut à en_cours;
+:Publier l’événement livraison_statut\nvers le dashboard manager;
 |Agent livreur|
 :Se rendre chez le client;
 :Livrer la commande;
 :Enregistrer la position GPS;
 :Encaisser le montant;
 |Système|
+:Vérifier la distance au dépôt;
 :Mettre le statut à livree;
+:Publier l’événement livraison_statut\nvers le dashboard manager;
 |Client|
 :Recevoir la commande;
 stop

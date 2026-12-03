@@ -37,6 +37,7 @@ class Produit {
   - nom : String
   - type : String
   - prix : Decimal
+  - imageUrl : String
 }
 class Livraison {
   - id : Long

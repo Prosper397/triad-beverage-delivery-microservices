@@ -9,25 +9,40 @@ skinparam BackgroundColor white
 autonumber
 actor "Client" as C
 participant ":Service Client" as SC
-database ":Supabase" as DB
+participant "Service de\ngéolocalisation" as G
+database ":PostgreSQL" as DB
 participant ":Service Agent" as SA
+participant ":Service Manager\n(canal interne + WebSocket)" as SM
+actor "Dashboard manager" as WM
 actor "Agent livreur" as A
 
-C -> SC : passerCommande(pointDepotId, lignes[produitId, quantite])
+C -> SC : passerCommande(pointDepotId, lignes[produitId, quantite], position)
 activate SC
-SC -> DB : lireProduits(produitIds)
-activate DB
-DB --> SC : produits (prix)
-deactivate DB
-SC -> DB : creerLivraison(clientId, clientTelephone,\npointDepotId, statut = en_attente)
-activate DB
-DB --> SC : livraisonId
-deactivate DB
-SC -> DB : creerLignes(livraisonId, produitId,\nquantite, prixUnitaire)
-activate DB
-DB --> SC : ok
-deactivate DB
-SC --> C : confirmation(livraisonId)
+SC -> G : vérifierDistance(position, dépôt)
+activate G
+G --> SC : distanceKm
+deactivate G
+alt distance <= 1 km
+  SC -> DB : lireProduits(produitIds)
+  activate DB
+  DB --> SC : produits (prix)
+  deactivate DB
+  SC -> DB : creerLivraison(clientId, clientTelephone,\npointDepotId, statut = en_attente)
+  activate DB
+  DB --> SC : livraisonId
+  deactivate DB
+  SC -> DB : creerLignes(livraisonId, produitId,\nquantite, prixUnitaire)
+  activate DB
+  DB --> SC : ok
+  deactivate DB
+  SC -> SM : publierEvenement(commande_creee,\nlivraisonId, montantTotal)
+  activate SM
+  SM -> WM : diffuser(commande_creee)
+  deactivate SM
+  SC --> C : confirmation(livraisonId)
+else distance > 1 km
+  SC --> C : refus(position trop éloignée du dépôt)
+end
 deactivate SC
 
 A -> SA : consulterCommandesEnAttente()
@@ -43,6 +58,10 @@ alt commande toujours en attente
   activate DB
   DB --> SA : ok
   deactivate DB
+  SA -> SM : publierEvenement(livraison_statut,\nen_cours, agentId)
+  activate SM
+  SM -> WM : diffuser(livraison_statut, en_cours)
+  deactivate SM
   SA --> A : prise en charge confirmée
 else commande déjà prise par un autre agent
   SA --> A : erreur(commande indisponible)

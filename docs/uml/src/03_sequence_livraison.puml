@@ -9,22 +9,32 @@ skinparam BackgroundColor white
 autonumber
 actor "Agent livreur" as A
 participant ":Service Agent" as SA
-database ":Supabase" as DB
+participant "Service de\ngéolocalisation" as G
+database ":PostgreSQL" as DB
+participant ":Service Manager\n(canal interne + WebSocket)" as SM
+actor "Dashboard manager" as WM
 participant ":Service Client" as SC
 actor "Client" as C
-participant "Service de\ngéolocalisation" as G
 
-A -> SA : livrer(livraisonId, montantPercu)
+A -> SA : livrer(livraisonId, latitude, longitude, montantPercu)
 activate SA
-SA -> G : obtenirPosition()
+SA -> G : obtenirPosition() / vérifierDistance(dépôt)
 activate G
-G --> SA : latitude, longitude
+G --> SA : latitude, longitude, distanceKm
 deactivate G
-SA -> DB : maj(statut = livree, latitude,\nlongitude, montantPercu)
-activate DB
-DB --> SA : ok
-deactivate DB
-SA --> A : livraison enregistrée
+alt distance <= 1 km
+  SA -> DB : maj(statut = livree, latitude,\nlongitude, montantPercu)
+  activate DB
+  DB --> SA : ok
+  deactivate DB
+  SA -> SM : publierEvenement(livraison_statut,\nlivree, agentId)
+  activate SM
+  SM -> WM : diffuser(livraison_statut, livree)
+  deactivate SM
+  SA --> A : livraison enregistrée
+else distance > 1 km
+  SA --> A : erreur(position trop éloignée du dépôt)
+end
 deactivate SA
 
 loop suivi de la commande

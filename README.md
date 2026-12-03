@@ -78,15 +78,15 @@ Charte : vert profond `#145c45`, orange `#f28c28`, fond crème `#f7f5ef`, police
 
 ## <img src="docs/icons/network.svg" height="24" align="top"> Diagrammes UML
 
-Les cinq diagrammes du projet sont disponibles dans `docs/uml/`, avec le PDF complet, les exports PNG et SVG, et les sources PlantUML dans `docs/uml/src/`.
+Les cinq diagrammes du projet sont disponibles dans `docs/uml/`, avec le PDF complet, les exports PNG et SVG, et les sources PlantUML dans `docs/uml/src/`. Ils couvrent la vérification de distance au dépôt, le tableau de bord (KPI, graphiques, meilleur dépôt), l'export CSV, les événements WebSocket, la visite 360° Mapillary et OpenStreetMap.
 
-| Diagramme | Aperçu | Source |
-|---|---|---|
-| Cas d'utilisation | [PNG](docs/uml/01_cas_utilisation.png) · [SVG](docs/uml/01_cas_utilisation.svg) | [PlantUML](docs/uml/src/01_cas_utilisation.puml) |
-| Séquence — commande client | [PNG](docs/uml/02_sequence_commande.png) · [SVG](docs/uml/02_sequence_commande.svg) | [PlantUML](docs/uml/src/02_sequence_commande.puml) |
-| Séquence — livraison agent | [PNG](docs/uml/03_sequence_livraison.png) · [SVG](docs/uml/03_sequence_livraison.svg) | [PlantUML](docs/uml/src/03_sequence_livraison.puml) |
-| Activités | [PNG](docs/uml/04_activites.png) · [SVG](docs/uml/04_activites.svg) | [PlantUML](docs/uml/src/04_activites.puml) |
-| Classes | [PNG](docs/uml/05_classes.png) · [SVG](docs/uml/05_classes.svg) | [PlantUML](docs/uml/src/05_classes.puml) |
+| Diagramme | Contenu | Aperçu | Source |
+|---|---|---|---|
+| Cas d'utilisation | Acteurs principaux et secondaires (OpenStreetMap, Mapillary, TOTP, géolocalisation) | [PNG](docs/uml/01_cas_utilisation.png) · [SVG](docs/uml/01_cas_utilisation.svg) | [PlantUML](docs/uml/src/01_cas_utilisation.puml) |
+| Séquence — commande client | Vérification de distance, création, prise en charge, événements WebSocket | [PNG](docs/uml/02_sequence_commande.png) · [SVG](docs/uml/02_sequence_commande.svg) | [PlantUML](docs/uml/src/02_sequence_commande.puml) |
+| Séquence — livraison agent | GPS, contrôle de distance, diffusion de l'événement au dashboard manager | [PNG](docs/uml/03_sequence_livraison.png) · [SVG](docs/uml/03_sequence_livraison.svg) | [PlantUML](docs/uml/src/03_sequence_livraison.puml) |
+| Activités | Cycle de vie d'une commande, refus hors rayon, notifications temps réel | [PNG](docs/uml/04_activites.png) · [SVG](docs/uml/04_activites.svg) | [PlantUML](docs/uml/src/04_activites.puml) |
+| Classes | Modèle métier, dont `Produit.imageUrl` | [PNG](docs/uml/05_classes.png) · [SVG](docs/uml/05_classes.svg) | [PlantUML](docs/uml/src/05_classes.puml) |
 
 Le document complet est aussi disponible en [PDF](docs/uml/UML_Triad-Beverage-Delivery.pdf).
 
