@@ -161,6 +161,29 @@ npm run dev
 
 L'interface est alors disponible sur http://localhost:5173. La maquette statique reste consultable en ouvrant directement `index.html`. Les cartes OpenStreetMap fonctionnent sans configuration supplémentaire.
 
+#### Base PostgreSQL locale (si Supabase est indisponible)
+
+Un PostgreSQL local permet de tester sans dépendre de Supabase. Avec l'authentification `trust` sur `127.0.0.1`, aucun mot de passe n'est requis :
+
+```bash
+# 1. Créer la base (adapter le chemin de psql si besoin)
+"/c/Program Files/PostgreSQL/18/bin/psql" -h 127.0.0.1 -U postgres -c "CREATE DATABASE triad_demo"
+
+# 2. Dans .env, pointer temporairement DATABASE_URL vers la base locale
+#    DATABASE_URL=postgresql+psycopg2://postgres@127.0.0.1:5432/triad_demo
+
+# 3. Appliquer le schéma et charger les données de démonstration
+PYTHONPATH=. python -m alembic upgrade head
+PYTHONPATH=. python database/seed.py
+PYTHONPATH=. python database/seed_demo.py
+```
+
+`seed_demo.py` ajoute 20 livraisons terminées pour le dashboard et 3 livraisons en attente, visibles dans l'espace agent. Pensez à remettre la chaîne Supabase dans `.env` ensuite.
+
+#### Tester les parcours GPS
+
+La vérification de distance du client et la livraison avec GPS de l'agent exigent d'être à moins de 1 km du dépôt de Lomé. En local, ouvrez les DevTools du navigateur → **Sensors / Capteurs** → **Location**, puis utilisez `6.1319` / `1.2228` (latitude / longitude du dépôt de démo).
+
 ### 4. Tests et contrôles
 
 Depuis la racine du dépôt :

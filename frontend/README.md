@@ -76,6 +76,9 @@ src/
   saisie de vente et objectifs du jour.
 - Les cartes client et agent affichent les dépôts et la position GPS dans
   OpenStreetMap, avec liens d'itinéraire.
+- Pour tester les parcours GPS en local, utilisez les DevTools du navigateur
+  (Sensors/Capteurs → Location) avec `6.1319` / `1.2228`, la position du dépôt
+  de démonstration à Lomé.
 - Comptes de démonstration : voir `database/seed.py` (client, agent, manager).
 
 ## Scripts
