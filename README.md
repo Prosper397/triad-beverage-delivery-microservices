@@ -61,6 +61,7 @@ Chaque service a ses propres routes et son propre port. Les trois partagent une 
 | Vérification de distance | Formule de Haversine côté serveur, cartes OpenStreetMap (Leaflet) | Le calcul reste fiable et testable ; les cartes sont libres, sans clé API ni facturation |
 | Communication inter-services | HTTP interne signé en HMAC avec horodatage | Les événements du client et de l'agent atteignent le manager sans dépendre d'un courtier de messages |
 | Administration gestionnaire | CRUD produits et points de dépôt, paramètres métier stockés en base | Le gestionnaire pilote le catalogue, les dépôts et les règles (distance, objectif) sans redéploiement |
+| Images produits | Photos libres stockées en local, mapping JSON et visuel par défaut | Pas de hotlinking, licences tracées dans `docs/CREDITS.md`, fallback pour les produits sans photo |
 | Temps réel | WebSocket | Les nouvelles ventes apparaissent sur le dashboard sans recharger la page |
 | Paiement de la visite 3D | Simulé | Le cahier des charges ne précise aucune passerelle de paiement |
 | Interfaces | React + Vite + Tailwind, servies par Nginx | Trois espaces connectés aux API, avec géolocalisation du navigateur |
@@ -109,6 +110,8 @@ triad-beverage-delivery-microservices/
   docs/icons/              icônes utilisées dans ce README
   docs/uml/                diagrammes UML (PDF, PNG, SVG)
   docs/uml/src/            sources PlantUML
+  docs/CREDITS.md          crédits et licences des images produits
+  frontend/public/images/produits/  photos locales des boissons
   .env.example             modèle de configuration
   docker-compose.yml       orchestration des quatre conteneurs
   requirements.txt

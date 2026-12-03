@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-labelledby="titre">
+  <title id="titre">Visuel de boisson indisponible</title>
+  <rect width="800" height="600" fill="#f7f5ef"/>
+  <circle cx="400" cy="300" r="190" fill="#e8f1ec"/>
+  <path d="M330 170h140l-14 210c-2 27-21 46-47 46h-18c-26 0-45-19-47-46z" fill="#145c45"/>
+  <path d="M352 210h96l-10 160c-1 13-11 22-24 22h-28c-13 0-23-9-24-22z" fill="#ffffff" opacity="0.22"/>
+  <path d="M455 125l-28 92" stroke="#f28c28" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="392" cy="250" r="12" fill="#ffffff" opacity="0.55"/>
+  <circle cx="415" cy="285" r="8" fill="#ffffff" opacity="0.45"/>
+  <circle cx="388" cy="315" r="10" fill="#ffffff" opacity="0.5"/>
+  <path d="M300 470h200" stroke="#145c45" stroke-width="14" stroke-linecap="round" opacity="0.25"/>
+</svg>

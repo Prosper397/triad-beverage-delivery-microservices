@@ -14,6 +14,7 @@ import {
   lienItineraire,
   lienVisite360,
 } from '../utils/openStreetMap'
+import { visuelProduit } from '../utils/produitImage'
 import {
   formatDateTime,
   formatFcfa,
@@ -287,11 +288,21 @@ export function ClientHomePage() {
             <div className="mt-3 grid grid-cols-2 gap-3">
               {produitsFiltres.map((produit) => {
                 const quantite = quantites[produit.id] ?? 0
+                const visuel = visuelProduit(produit.nom)
                 return (
                   <article
                     key={produit.id}
                     className="flex flex-col rounded-xl border border-slate-200 p-3"
                   >
+                    <img
+                      src={visuel.src}
+                      alt={visuel.alt}
+                      width={800}
+                      height={600}
+                      loading="lazy"
+                      decoding="async"
+                      className="mb-2 aspect-[4/3] w-full rounded-lg bg-slate-100 object-cover"
+                    />
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-600">
                       {produit.type}
                     </p>
