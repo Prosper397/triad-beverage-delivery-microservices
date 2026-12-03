@@ -8,7 +8,7 @@ import { AgentObjectifsCard } from '../components/agent/AgentObjectifsCard'
 import { LivraisonCard } from '../components/agent/LivraisonCard'
 import { VenteForm } from '../components/agent/VenteForm'
 import { FormAlert } from '../components/FormAlert'
-import { GoogleMap, type MapMarker } from '../components/maps/GoogleMap'
+import { OsmMap, type MapMarker } from '../components/maps/OsmMap'
 import { RetryError } from '../components/RetryError'
 import { useApiResource } from '../hooks/useApiResource'
 import { lirePosition, type Coordonnees } from '../utils/geolocation'
@@ -245,7 +245,7 @@ export function AgentHomePage() {
               utilisez « Me localiser ».
             </p>
           ) : (
-            <GoogleMap
+            <OsmMap
               markers={reperesCarte}
               center={
                 maPosition

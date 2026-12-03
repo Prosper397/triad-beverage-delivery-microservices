@@ -5,15 +5,15 @@ import { getErrorMessage } from '../api/errors'
 import { ROLE_LABEL } from '../auth/roles'
 import { useAuth } from '../auth/useAuth'
 import { FormAlert } from '../components/FormAlert'
-import { GoogleMap, type MapMarker } from '../components/maps/GoogleMap'
+import { OsmMap, type MapMarker } from '../components/maps/OsmMap'
 import { RetryError } from '../components/RetryError'
 import { useApiResource } from '../hooks/useApiResource'
 import { lirePosition } from '../utils/geolocation'
 import {
-  googleMapsConfigure,
+  lienCarteOsm,
   lienItineraire,
-  lienStreetView,
-} from '../utils/googleMaps'
+  lienVisite360,
+} from '../utils/openStreetMap'
 import {
   formatDateTime,
   formatFcfa,
@@ -405,7 +405,7 @@ export function ClientHomePage() {
                 </select>
               </label>
 
-              <GoogleMap
+              <OsmMap
                 markers={reperesCarte}
                 center={{ lat: depot.latitude, lng: depot.longitude }}
                 zoom={15}
@@ -516,23 +516,37 @@ export function ClientHomePage() {
               {visite.data?.visite_3d_debloquee ? (
                 <div className="mt-3 space-y-2">
                   <p className="text-[11px] text-slate-300">
-                    Accès débloqué.{' '}
-                    {googleMapsConfigure()
-                      ? 'Explorez le dépôt et ses environs en vue panoramique.'
-                      : 'La visite panoramique nécessite une clé Google Maps.'}
+                    Accès débloqué. Explorez le dépôt et ses environs à 360°
+                    grâce à l’imagerie de rue libre Mapillary.
                   </p>
-                  {googleMapsConfigure() && depot ? (
-                    <a
-                      href={lienStreetView({
-                        latitude: depot.latitude,
-                        longitude: depot.longitude,
-                      })}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex rounded-lg bg-white px-3 py-2 text-[11px] font-semibold text-slate-900 transition hover:bg-slate-100"
-                    >
-                      Ouvrir la visite Street View ↗
-                    </a>
+                  {depot ? (
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href={lienVisite360({
+                          latitude: depot.latitude,
+                          longitude: depot.longitude,
+                        })}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex rounded-lg bg-white px-3 py-2 text-[11px] font-semibold text-slate-900 transition hover:bg-slate-100"
+                      >
+                        Ouvrir la visite 360° ↗
+                      </a>
+                      <a
+                        href={lienCarteOsm(
+                          {
+                            latitude: depot.latitude,
+                            longitude: depot.longitude,
+                          },
+                          18,
+                        )}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex rounded-lg border border-white/30 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-white/10"
+                      >
+                        Voir sur OpenStreetMap ↗
+                      </a>
+                    </div>
                   ) : null}
                 </div>
               ) : (

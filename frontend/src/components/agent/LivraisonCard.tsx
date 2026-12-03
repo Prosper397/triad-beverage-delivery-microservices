@@ -1,6 +1,6 @@
 import type { Livraison } from '../../api/agent'
 import { formatDateTime, formatFcfa } from '../../utils/format'
-import { lienItineraire } from '../../utils/googleMaps'
+import { lienItineraire } from '../../utils/openStreetMap'
 
 interface LivraisonCardProps {
   livraison: Livraison
