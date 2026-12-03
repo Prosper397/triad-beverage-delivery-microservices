@@ -61,6 +61,7 @@ class Produit(Base):
     nom: Mapped[str] = mapped_column(Text, nullable=False)
     type: Mapped[str] = mapped_column(Text, nullable=False)
     prix: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    image_url: Mapped[str | None] = mapped_column(Text)
 
 
 class Parametre(Base):

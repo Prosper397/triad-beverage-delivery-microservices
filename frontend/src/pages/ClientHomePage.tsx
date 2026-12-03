@@ -288,7 +288,7 @@ export function ClientHomePage() {
             <div className="mt-3 grid grid-cols-2 gap-3">
               {produitsFiltres.map((produit) => {
                 const quantite = quantites[produit.id] ?? 0
-                const visuel = visuelProduit(produit.nom)
+                const visuel = visuelProduit(produit.nom, produit.image_url)
                 return (
                   <article
                     key={produit.id}

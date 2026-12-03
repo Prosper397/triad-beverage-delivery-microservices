@@ -22,6 +22,7 @@ Date : 3 décembre 2026. **Décision appliquée : option A.** `database/schema.s
 | `utilisateur.visite_3d_debloquee` | `server_default=false` + défaut Python | `server_default=false` | `default false` | Conforme |
 | `utilisateur.cree_le` | `server_default=now()` | `server_default=now()` | `default now()` | Conforme |
 | `produit.prix` | `Numeric(12,2)` + CHECK `ck_produit_prix` | `Numeric(12,2)` + CHECK `ck_produit_prix` | `numeric(12,2)` + CHECK | Conforme |
+| `produit.image_url` | `Text`, nullable | migration `c63b90335318` (`ADD COLUMN IF NOT EXISTS`) | `text` + `add column if not exists` | Conforme |
 | `livraison.statut` | `server_default='en_attente'` + CHECK `ck_statut` | idem | idem | Conforme |
 | Statuts autorisés | `en_attente`, `en_cours`, `livree` | idem | idem | Conforme |
 | `livraison.montant_percu` | `server_default=0` + CHECK `ck_livraison_montant` | idem | idem | Conforme |

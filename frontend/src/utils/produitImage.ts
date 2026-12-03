@@ -24,8 +24,15 @@ export interface VisuelProduit {
   alt: string
 }
 
-/** Retourne l'image locale du produit, ou le visuel par défaut. */
-export function visuelProduit(nom: string): VisuelProduit {
+/** Retourne l'image du produit : image_url, puis mapping local, puis défaut. */
+export function visuelProduit(
+  nom: string,
+  imageUrl?: string | null,
+): VisuelProduit {
+  const url = imageUrl?.trim()
+  if (url) {
+    return { src: url, alt: nom }
+  }
   const visuel = VISUELS[slugProduit(nom)]
   if (visuel) {
     return {

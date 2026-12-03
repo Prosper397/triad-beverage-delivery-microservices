@@ -26,6 +26,7 @@ export function ProduitsPage() {
   const [nom, setNom] = useState('')
   const [type, setType] = useState('soda')
   const [prix, setPrix] = useState('')
+  const [imageUrl, setImageUrl] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -51,6 +52,7 @@ export function ProduitsPage() {
     setNom('')
     setType('soda')
     setPrix('')
+    setImageUrl('')
   }
 
   function ouvrirCreation() {
@@ -64,6 +66,7 @@ export function ProduitsPage() {
     setNom(produit.nom)
     setType(produit.type)
     setPrix(String(produit.prix))
+    setImageUrl(produit.image_url ?? '')
     setError(null)
     setMessage(null)
   }
@@ -85,7 +88,12 @@ export function ProduitsPage() {
 
     setBusy(true)
     try {
-      const payload = { nom: nom.trim(), type: type.trim(), prix: montant }
+      const payload = {
+        nom: nom.trim(),
+        type: type.trim(),
+        prix: montant,
+        image_url: imageUrl.trim() || null,
+      }
       if (editing) {
         await managerApiRoutes.modifierProduit(editing.id, payload)
         setMessage('Produit mis à jour.')
@@ -213,6 +221,23 @@ export function ProduitsPage() {
                 placeholder="400"
                 className={INPUT}
               />
+            </label>
+
+            <label className="block sm:col-span-4">
+              <span className="mb-1 block text-xs font-medium text-slate-600">
+                Image du produit (chemin ou URL https)
+              </span>
+              <input
+                type="text"
+                maxLength={500}
+                value={imageUrl}
+                onChange={(event) => setImageUrl(event.target.value)}
+                placeholder="/images/produits/soda-cola.webp"
+                className={INPUT}
+              />
+              <span className="mt-1 block text-[10px] text-slate-400">
+                Laissez vide pour utiliser l’image par défaut du catalogue.
+              </span>
             </label>
 
             <div className="sm:col-span-4">

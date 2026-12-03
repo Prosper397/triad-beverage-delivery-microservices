@@ -49,6 +49,88 @@ def test_crud_produits(make_client):
     assert all(row["id"] != produit["id"] for row in client.get("/produits", headers=headers).json())
 
 
+def test_produit_image_url_creation_et_modification(make_client):
+    client, module, Session = make_client("manager")
+
+    with Session() as db:
+        manager = create_user(db, "manager")
+        headers = auth_headers_for(manager.id, manager.role)
+
+    sans_image = client.post(
+        "/produits",
+        json={"nom": "Eau minérale", "type": "eau", "prix": 300},
+        headers=headers,
+    )
+    assert sans_image.status_code == 201, sans_image.text
+    assert sans_image.json()["image_url"] is None
+
+    avec_image = client.post(
+        "/produits",
+        json={
+            "nom": "Limonade",
+            "type": "soda",
+            "prix": 500,
+            "image_url": "/images/produits/soda-citron.webp",
+        },
+        headers=headers,
+    )
+    assert avec_image.status_code == 201, avec_image.text
+    produit = avec_image.json()
+    assert produit["image_url"] == "/images/produits/soda-citron.webp"
+
+    modifie = client.put(
+        f"/produits/{produit['id']}",
+        json={
+            "nom": "Limonade",
+            "type": "soda",
+            "prix": 550,
+            "image_url": "https://exemple.test/images/limonade.webp",
+        },
+        headers=headers,
+    )
+    assert modifie.status_code == 200, modifie.text
+    assert modifie.json()["image_url"] == "https://exemple.test/images/limonade.webp"
+
+    retire = client.put(
+        f"/produits/{produit['id']}",
+        json={"nom": "Limonade", "type": "soda", "prix": 550},
+        headers=headers,
+    )
+    assert retire.status_code == 200, retire.text
+    assert retire.json()["image_url"] is None
+
+
+@pytest.mark.parametrize(
+    "image_url",
+    [
+        "javascript:alert(1)",
+        "data:image/png;base64,AAAA",
+        "http://exemple.test/image.webp",
+        "images/produits/soda-cola.webp",
+        "/images/produits/../secret.webp",
+        "https://" + "a" * 500,
+    ],
+)
+def test_produit_image_url_invalide_refusee(make_client, image_url):
+    client, module, Session = make_client("manager")
+
+    with Session() as db:
+        manager = create_user(db, "manager")
+        headers = auth_headers_for(manager.id, manager.role)
+
+    response = client.post(
+        "/produits",
+        json={
+            "nom": "Produit invalide",
+            "type": "soda",
+            "prix": 100,
+            "image_url": image_url,
+        },
+        headers=headers,
+    )
+    assert response.status_code == 422
+
+
 def test_suppression_produit_utilisee_est_refusee(make_client):
     client, module, Session = make_client("manager")
 

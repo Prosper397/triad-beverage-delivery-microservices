@@ -22,5 +22,5 @@ Toutes les sources sont des fichiers libres, utilisables commercialement, sans c
 ## Remarques
 
 - Les images ont été choisies pour éviter les packagings de marques reconnaissables : verres de boisson génériques, pas de logo Coca-Cola, Sprite ou autre marque.
-- La correspondance produit → fichier est définie dans `frontend/src/data/produits-images.json`. Les produits sans entrée utilisent `default.svg`.
+- Le champ `produit.image_url` (géré par l'espace gestionnaire) est prioritaire. Le mapping `frontend/src/data/produits-images.json` sert de secours pour les produits sans `image_url`, puis `default.svg` est utilisé.
 - Date de récupération des images : 3 décembre 2026.

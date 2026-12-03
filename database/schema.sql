@@ -24,11 +24,15 @@ create table if not exists point_depot (
 );
 
 create table if not exists produit (
-    id   bigint generated always as identity primary key,
-    nom  text           not null,
-    type text           not null,          -- biere, jus, soda...
-    prix numeric(12, 2) not null check (prix >= 0)
+    id        bigint generated always as identity primary key,
+    nom       text           not null,
+    type      text           not null,      -- biere, jus, soda...
+    prix      numeric(12, 2) not null check (prix >= 0),
+    image_url text                          -- chemin /images/produits/... ou URL https
 );
+
+-- Bases existantes : ajout idempotent de la colonne image_url.
+alter table produit add column if not exists image_url text;
 
 -- Une livraison commence comme commande du client (en_attente),
 -- puis un agent la prend en charge (en_cours) et la livre (livree).

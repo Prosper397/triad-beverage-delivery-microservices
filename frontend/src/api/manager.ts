@@ -77,6 +77,7 @@ export interface ProduitGestion {
   nom: string
   type: string
   prix: number
+  image_url: string | null
 }
 
 export interface DepotGestion {
@@ -104,6 +105,7 @@ export interface ProduitPayload {
   nom: string
   type: string
   prix: number
+  image_url: string | null
 }
 
 export interface DepotPayload {

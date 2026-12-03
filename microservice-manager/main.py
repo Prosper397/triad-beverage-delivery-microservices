@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Literal
+from urllib.parse import urlparse
 
 from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -84,6 +85,7 @@ class ProduitPayload(BaseModel):
     nom: str = Field(min_length=1, max_length=120)
     type: str = Field(min_length=1, max_length=60)
     prix: float = Field(ge=0, le=1_000_000)
+    image_url: str | None = Field(default=None, max_length=500)
 
     @field_validator("nom", "type")
     @classmethod
@@ -92,6 +94,30 @@ class ProduitPayload(BaseModel):
         if not valeur:
             raise ValueError("Le champ ne peut pas être vide.")
         return valeur
+
+    @field_validator("image_url")
+    @classmethod
+    def _valider_image_url(cls, valeur: str | None) -> str | None:
+        if valeur is None:
+            return None
+        valeur = valeur.strip()
+        if not valeur:
+            return None
+        if len(valeur) > 500:
+            raise ValueError("L'URL de l'image ne peut pas dépasser 500 caractères.")
+        minuscule = valeur.lower()
+        if minuscule.startswith(("javascript:", "data:", "vbscript:")):
+            raise ValueError("Ce schéma d'URL n'est pas autorisé.")
+        if valeur.startswith("/images/produits/"):
+            if ".." in valeur:
+                raise ValueError("Le chemin de l'image ne doit pas contenir '..'.")
+            return valeur
+        analyse = urlparse(valeur)
+        if analyse.scheme == "https" and analyse.netloc:
+            return valeur
+        raise ValueError(
+            "L'image doit être un chemin /images/produits/... ou une URL https."
+        )
 
 
 class DepotPayload(BaseModel):
@@ -214,6 +240,7 @@ def _produit_out(produit: Produit) -> dict:
         "nom": produit.nom,
         "type": produit.type,
         "prix": float(produit.prix),
+        "image_url": produit.image_url,
     }
 
 
@@ -284,6 +311,7 @@ def creer_produit(
         nom=payload.nom,
         type=payload.type,
         prix=Decimal(str(payload.prix)),
+        image_url=payload.image_url,
     )
     db.add(produit)
     db.commit()
@@ -304,6 +332,7 @@ def modifier_produit(
     produit.nom = payload.nom
     produit.type = payload.type
     produit.prix = Decimal(str(payload.prix))
+    produit.image_url = payload.image_url
     db.commit()
     db.refresh(produit)
     return _produit_out(produit)
