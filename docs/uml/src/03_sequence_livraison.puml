@@ -1,0 +1,40 @@
+@startuml
+title Diagramme de séquence — Livrer une commande et suivre son statut
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName DejaVu Sans
+skinparam roundCorner 8
+skinparam ArrowColor #222222
+skinparam BackgroundColor white
+autonumber
+actor "Agent livreur" as A
+participant ":Service Agent" as SA
+database ":Supabase" as DB
+participant ":Service Client" as SC
+actor "Client" as C
+participant "Service de\ngéolocalisation" as G
+
+A -> SA : livrer(livraisonId, montantPercu)
+activate SA
+SA -> G : obtenirPosition()
+activate G
+G --> SA : latitude, longitude
+deactivate G
+SA -> DB : maj(statut = livree, latitude,\nlongitude, montantPercu)
+activate DB
+DB --> SA : ok
+deactivate DB
+SA --> A : livraison enregistrée
+deactivate SA
+
+loop suivi de la commande
+  C -> SC : suivreCommande(livraisonId)
+  activate SC
+  SC -> DB : lireStatut(livraisonId)
+  activate DB
+  DB --> SC : statut
+  deactivate DB
+  SC --> C : statut (en_attente, en_cours ou livree)
+  deactivate SC
+end
+@enduml

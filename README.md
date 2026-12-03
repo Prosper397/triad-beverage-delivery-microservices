@@ -75,6 +75,20 @@ Le fichier `index.html` est un prototype interactif sans backend : trois boutons
 
 Charte : vert profond `#145c45`, orange `#f28c28`, fond crème `#f7f5ef`, polices Inter et Poppins, Tailwind CSS et Font Awesome chargés par CDN.
 
+## <img src="docs/icons/network.svg" height="24" align="top"> Diagrammes UML
+
+Les cinq diagrammes du projet sont disponibles dans `docs/uml/`, avec le PDF complet, les exports PNG et SVG, et les sources PlantUML dans `docs/uml/src/`.
+
+| Diagramme | Aperçu | Source |
+|---|---|---|
+| Cas d'utilisation | [PNG](docs/uml/01_cas_utilisation.png) · [SVG](docs/uml/01_cas_utilisation.svg) | [PlantUML](docs/uml/src/01_cas_utilisation.puml) |
+| Séquence — commande client | [PNG](docs/uml/02_sequence_commande.png) · [SVG](docs/uml/02_sequence_commande.svg) | [PlantUML](docs/uml/src/02_sequence_commande.puml) |
+| Séquence — livraison agent | [PNG](docs/uml/03_sequence_livraison.png) · [SVG](docs/uml/03_sequence_livraison.svg) | [PlantUML](docs/uml/src/03_sequence_livraison.puml) |
+| Activités | [PNG](docs/uml/04_activites.png) · [SVG](docs/uml/04_activites.svg) | [PlantUML](docs/uml/src/04_activites.puml) |
+| Classes | [PNG](docs/uml/05_classes.png) · [SVG](docs/uml/05_classes.svg) | [PlantUML](docs/uml/src/05_classes.puml) |
+
+Le document complet est aussi disponible en [PDF](docs/uml/UML_Triad-Beverage-Delivery.pdf).
+
 ## <img src="docs/icons/folder-tree.svg" height="24" align="top"> Structure du dépôt
 
 ```text
@@ -93,6 +107,8 @@ triad-beverage-delivery-microservices/
   frontend/                interfaces React (+ Dockerfile, nginx.conf)
   tests/                   suite pytest (API, événements, objectifs, dashboard)
   docs/icons/              icônes utilisées dans ce README
+  docs/uml/                diagrammes UML (PDF, PNG, SVG)
+  docs/uml/src/            sources PlantUML
   .env.example             modèle de configuration
   docker-compose.yml       orchestration des quatre conteneurs
   requirements.txt
@@ -141,35 +157,38 @@ Pour arrêter : `docker compose down`.
 
 ### 3. Développer sans Docker
 
-Les API chargent automatiquement le `.env` de la racine (`load_dotenv()` dans `common/database.py`) : lancez donc chaque commande depuis la racine du dépôt, dans trois terminaux distincts.
+Les API chargent automatiquement le `.env` de la racine (`load_dotenv()` dans `common/database.py`) : lancez chaque commande depuis la racine du dépôt, dans un terminal distinct.
 
-```bash
-pip install -r requirements.txt
-PYTHONPATH=. uvicorn main:app --app-dir microservice-manager --port 8000 --reload
-PYTHONPATH=. uvicorn main:app --app-dir microservice-client --port 8001 --reload
-PYTHONPATH=. uvicorn main:app --app-dir microservice-agent --port 8002 --reload
-```
+Installez une fois les dépendances Python : `pip install -r requirements.txt`.
 
-Dans un quatrième terminal, lancer le frontend :
-
-```bash
-cd frontend
-npm ci
-cp .env.example .env
-npm run dev
-```
+| Service | Port | Commande (une par terminal, depuis la racine) |
+|---|---|---|
+| Manager | 8000 | `PYTHONPATH=. uvicorn main:app --app-dir microservice-manager --port 8000 --reload` |
+| Client | 8001 | `PYTHONPATH=. uvicorn main:app --app-dir microservice-client --port 8001 --reload` |
+| Agent | 8002 | `PYTHONPATH=. uvicorn main:app --app-dir microservice-agent --port 8002 --reload` |
+| Frontend | 5173 | `cd frontend && npm ci && cp -n .env.example .env && npm run dev` |
 
 L'interface est alors disponible sur http://localhost:5173. La maquette statique reste consultable en ouvrant directement `index.html`. Les cartes OpenStreetMap fonctionnent sans configuration supplémentaire.
 
+#### Comptes de démonstration
+
+Créés par `database/seed.py`, ces comptes servent uniquement au développement local. Ne les réutilisez pas en production.
+
+| Espace | Téléphone | Mot de passe |
+|---|---|---|
+| Client | `90000001` | `client123` |
+| Agent | `90000002` | `agent123` |
+| Gestionnaire | `90000003` | `manager123` |
+
 #### Base PostgreSQL locale (si Supabase est indisponible)
 
-Un PostgreSQL local permet de tester sans dépendre de Supabase. Avec l'authentification `trust` sur `127.0.0.1`, aucun mot de passe n'est requis :
+Le profil local est celui activé par défaut dans `.env.example`. Un PostgreSQL local permet de tester sans dépendre de Supabase. Avec l'authentification `trust` sur `127.0.0.1`, aucun mot de passe n'est requis :
 
 ```bash
 # 1. Créer la base (adapter le chemin de psql si besoin)
 "/c/Program Files/PostgreSQL/18/bin/psql" -h 127.0.0.1 -U postgres -c "CREATE DATABASE triad_demo"
 
-# 2. Dans .env, pointer temporairement DATABASE_URL vers la base locale
+# 2. Dans .env, utiliser le profil local
 #    DATABASE_URL=postgresql+psycopg2://postgres@127.0.0.1:5432/triad_demo
 
 # 3. Appliquer le schéma et charger les données de démonstration
@@ -178,7 +197,17 @@ PYTHONPATH=. python database/seed.py
 PYTHONPATH=. python database/seed_demo.py
 ```
 
-`seed_demo.py` ajoute 20 livraisons terminées pour le dashboard et 3 livraisons en attente, visibles dans l'espace agent. Pensez à remettre la chaîne Supabase dans `.env` ensuite.
+`seed_demo.py` ajoute 20 livraisons terminées pour le dashboard et 3 livraisons en attente, visibles dans l'espace agent.
+
+#### Revenir sur Supabase
+
+1. Vérifier que le projet existe et n'est pas en pause (voir [`docs/DIAGNOSTIC_SUPABASE.md`](docs/DIAGNOSTIC_SUPABASE.md)).
+2. Dans `.env`, remplacer `DATABASE_URL` par la chaîne **Session pooler** du projet, en gardant le préfixe `postgresql+psycopg2://` et l'utilisateur `postgres.<project-ref>`. Le profil 2 de `.env.example` sert de modèle.
+3. Appliquer le schéma, au choix :
+   - recommandé : `PYTHONPATH=. python -m alembic upgrade head` ;
+   - ou exécuter `database/schema.sql` dans le SQL Editor Supabase, puis `PYTHONPATH=. python -m alembic stamp head` pour marquer les migrations comme déjà appliquées.
+4. Recharger éventuellement les données de démonstration avec `database/seed.py` et `database/seed_demo.py`.
+5. Redémarrer les trois API, puis vérifier `GET /health/db` sur les ports 8000, 8001 et 8002.
 
 #### Tester les parcours GPS
 

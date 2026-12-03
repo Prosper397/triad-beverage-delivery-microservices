@@ -1,0 +1,36 @@
+@startuml
+title Diagramme d’activités — Cycle de vie d’une commande
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName DejaVu Sans
+skinparam roundCorner 8
+skinparam ArrowColor #222222
+skinparam BackgroundColor white
+|Client|
+start
+:S’authentifier;
+if (2FA activée ?) then (oui)
+  :Saisir le code à 6 chiffres;
+else (non)
+endif
+:Choisir un point de dépôt;
+:Choisir les produits et les quantités;
+:Valider la commande;
+|Système|
+:Enregistrer la livraison\n(statut en_attente);
+|Agent livreur|
+:Consulter les commandes en attente;
+:Prendre la commande en charge;
+|Système|
+:Mettre le statut à en_cours;
+|Agent livreur|
+:Se rendre chez le client;
+:Livrer la commande;
+:Enregistrer la position GPS;
+:Encaisser le montant;
+|Système|
+:Mettre le statut à livree;
+|Client|
+:Recevoir la commande;
+stop
+@enduml

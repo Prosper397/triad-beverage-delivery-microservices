@@ -1,0 +1,68 @@
+@startuml
+title Diagramme de cas d’utilisation — Triad-Beverage-Delivery
+left to right direction
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName DejaVu Sans
+skinparam roundCorner 8
+skinparam ArrowColor #222222
+skinparam BackgroundColor white
+skinparam packageStyle rectangle
+skinparam usecaseBackgroundColor #FFE7A8
+skinparam usecaseBorderColor #B8860B
+skinparam actorBorderColor #222222
+
+actor "Client\n<<principal, externe>>" as C #8EC8F2
+actor "Agent livreur\n<<principal, interne>>" as A #8EC8F2
+actor "Manager\n<<principal, interne>>" as M #8EC8F2
+
+rectangle "Système Triad-Beverage-Delivery" {
+  usecase "S’inscrire" as UC0
+  usecase "S’authentifier" as UC1
+  usecase "Vérifier le code 2FA" as UC2
+  usecase "Consulter les produits" as UC3
+  usecase "Passer une commande" as UC4
+  usecase "Choisir un point de dépôt" as UC5
+  usecase "Suivre sa commande" as UC6
+  usecase "Consulter son historique" as UC7
+  usecase "Accéder à la visite 3D" as UC8
+  usecase "Consulter les commandes\nen attente" as UC9
+  usecase "Prendre une commande\nen charge" as UC10
+  usecase "Livrer la commande" as UC11
+  usecase "Enregistrer la position GPS" as UC12
+  usecase "Encaisser le montant" as UC13
+  usecase "Gérer les produits" as UC14
+  usecase "Gérer les points de dépôt" as UC15
+  usecase "Gérer les comptes\nutilisateurs" as UC16
+  usecase "Modifier les paramètres\nmétier" as UC17
+  usecase "Consulter toutes\nles livraisons" as UC18
+}
+
+actor "Service de géolocalisation\n<<secondaire, externe>>" as G #F2A0B8
+actor "Application TOTP (2FA)\n<<secondaire, externe>>" as T #F2A0B8
+
+C -- UC0
+C -- UC1
+C -- UC3
+C -- UC4
+C -- UC6
+C -- UC7
+C -- UC8
+A -- UC1
+A -- UC9
+A -- UC10
+A -- UC11
+M -- UC1
+M -- UC14
+M -- UC15
+M -- UC16
+M -- UC17
+M -- UC18
+
+UC4 .> UC5 : <<include>>
+UC11 .> UC12 : <<include>>
+UC11 .> UC13 : <<include>>
+UC2 .> UC1 : <<extend>>
+UC12 -- G
+UC2 -- T
+@enduml
