@@ -1,13 +1,16 @@
-from datetime import datetime, timezone
+import os
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from common.database import get_db
+from common.haversine import distance_km
+from common.internal_client import publish_event
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
 from common.security import (
     create_access_token,
@@ -29,6 +32,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+DISTANCE_MAX_KM = float(os.getenv("DISTANCE_MAX_KM", "1"))
+OBJECTIF_LIVRAISONS_JOUR = int(os.getenv("OBJECTIF_LIVRAISONS_JOUR", "12"))
 
 
 # -------- Schemas --------
@@ -141,12 +147,77 @@ def enable_2fa(payload: TwoFASetupVerify, user: Utilisateur = Depends(require_ro
     return {"deux_fa_actif": True}
 
 
+# -------- Profil --------
+@app.get("/me")
+def mon_profil(user: Utilisateur = Depends(require_role("agent"))):
+    return {
+        "id": user.id,
+        "nom": user.nom,
+        "telephone": user.telephone,
+        "role": user.role,
+        "deux_fa_actif": bool(user.deux_fa_actif),
+    }
+
+
+# -------- Objectifs du jour --------
+@app.get("/objectifs")
+def objectifs_du_jour(user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
+    aujourd_hui = datetime.now(timezone.utc).date()
+    debut = datetime(aujourd_hui.year, aujourd_hui.month, aujourd_hui.day, tzinfo=timezone.utc)
+    fin = debut + timedelta(days=1)
+
+    livrees = db.scalar(
+        select(func.count(Livraison.id)).where(
+            Livraison.agent_id == user.id,
+            Livraison.statut == "livree",
+            Livraison.date_heure >= debut,
+            Livraison.date_heure < fin,
+        )
+    )
+    ca = db.scalar(
+        select(func.coalesce(func.sum(Livraison.montant_percu), 0)).where(
+            Livraison.agent_id == user.id,
+            Livraison.statut == "livree",
+            Livraison.date_heure >= debut,
+            Livraison.date_heure < fin,
+        )
+    )
+    en_cours = db.scalar(
+        select(func.count(Livraison.id)).where(
+            Livraison.agent_id == user.id, Livraison.statut == "en_cours"
+        )
+    )
+    faites = int(livrees or 0)
+    if OBJECTIF_LIVRAISONS_JOUR <= 0:
+        pourcentage = 0
+    else:
+        pourcentage = min(100, round(faites / OBJECTIF_LIVRAISONS_JOUR * 100))
+
+    return {
+        "date": aujourd_hui.isoformat(),
+        "ventes_jour": faites,
+        "chiffre_affaires_jour": float(ca or 0),
+        "livraisons_faites_jour": faites,
+        "livraisons_en_cours": int(en_cours or 0),
+        "objectif_livraisons": OBJECTIF_LIVRAISONS_JOUR,
+        "pourcentage_objectif": pourcentage,
+    }
+
+
 # -------- Tournée / Livraisons --------
 @app.get("/tournee")
 def ma_tournee(user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
+    aujourd_hui = datetime.now(timezone.utc).date()
+    debut = datetime(aujourd_hui.year, aujourd_hui.month, aujourd_hui.day, tzinfo=timezone.utc)
+    fin = debut + timedelta(days=1)
     livraisons = db.scalars(
         select(Livraison)
-        .where(Livraison.agent_id == user.id, Livraison.statut.in_(["en_attente", "en_cours"]))
+        .where(
+            Livraison.agent_id == user.id,
+            Livraison.statut.in_(["en_attente", "en_cours"]),
+            Livraison.date_heure >= debut,
+            Livraison.date_heure < fin,
+        )
         .order_by(Livraison.date_heure.desc())
     ).all()
     return [_serialize_livraison(v, db) for v in livraisons]
@@ -162,7 +233,7 @@ def livraisons_disponibles(user: Utilisateur = Depends(require_role("agent")), d
 
 
 @app.post("/livraisons/{livraison_id}/prendre")
-def prendre_livraison(livraison_id: int, user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
+async def prendre_livraison(livraison_id: int, user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
     livraison = db.get(Livraison, livraison_id)
     if not livraison:
         raise HTTPException(status_code=404, detail="Livraison introuvable")
@@ -172,15 +243,35 @@ def prendre_livraison(livraison_id: int, user: Utilisateur = Depends(require_rol
     livraison.statut = "en_cours"
     db.commit()
     db.refresh(livraison)
+
+    await publish_event(
+        {
+            "type": "livraison_statut",
+            "livraison_id": livraison.id,
+            "message": f"Livraison #{livraison.id} prise en charge",
+            "data": {"statut": "en_cours", "agent_id": user.id},
+        }
+    )
     return _serialize_livraison(livraison, db)
 
 
 @app.post("/livraisons/{livraison_id}/livrer")
-def livrer(livraison_id: int, latitude: float | None = None, longitude: float | None = None,
+async def livrer(livraison_id: int, latitude: float | None = None, longitude: float | None = None,
            user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
     livraison = db.get(Livraison, livraison_id)
     if not livraison or livraison.agent_id != user.id:
         raise HTTPException(status_code=404, detail="Livraison introuvable")
+    if (latitude is None) != (longitude is None):
+        raise HTTPException(status_code=400, detail="Latitude et longitude doivent être fournies ensemble")
+    if latitude is not None and longitude is not None and livraison.point_depot_id:
+        depot = db.get(PointDepot, livraison.point_depot_id)
+        if depot:
+            dist = distance_km(latitude, longitude, depot.latitude, depot.longitude)
+            if dist > DISTANCE_MAX_KM:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Position trop éloignée du dépôt ({dist:.2f} km > {DISTANCE_MAX_KM} km)",
+                )
     livraison.statut = "livree"
     if latitude is not None:
         livraison.latitude = latitude
@@ -188,12 +279,21 @@ def livrer(livraison_id: int, latitude: float | None = None, longitude: float | 
         livraison.longitude = longitude
     db.commit()
     db.refresh(livraison)
+
+    await publish_event(
+        {
+            "type": "livraison_statut",
+            "livraison_id": livraison.id,
+            "message": f"Livraison #{livraison.id} terminée",
+            "data": {"statut": "livree", "agent_id": user.id},
+        }
+    )
     return _serialize_livraison(livraison, db)
 
 
 # -------- Saisie de vente avec GPS --------
 @app.post("/ventes", status_code=201)
-def saisir_vente(payload: SaisieVenteRequest, user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
+async def saisir_vente(payload: SaisieVenteRequest, user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
     if payload.point_depot_id is not None and not db.get(PointDepot, payload.point_depot_id):
         raise HTTPException(status_code=400, detail="Point de dépôt introuvable")
 
@@ -226,6 +326,15 @@ def saisir_vente(payload: SaisieVenteRequest, user: Utilisateur = Depends(requir
         db.add(LigneLivraison(livraison_id=livraison.id, produit_id=produit_id, quantite=quantite, prix_unitaire=prix_u))
     db.commit()
     db.refresh(livraison)
+
+    await publish_event(
+        {
+            "type": "vente_creee",
+            "livraison_id": livraison.id,
+            "message": f"Vente #{livraison.id} enregistrée",
+            "data": {"montant_percu": float(montant), "agent_id": user.id},
+        }
+    )
     return _serialize_livraison(livraison, db)
 
 

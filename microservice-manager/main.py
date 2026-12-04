@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,6 +8,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from common.database import get_db
+from common.internal import verify_internal_request
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
 from common.security import (
     create_access_token,
@@ -71,6 +73,15 @@ class TwoFASetupVerify(BaseModel):
     code: str
 
 
+class InternalEvent(BaseModel):
+    """Trame émise par le service client ou agent via le canal signé."""
+
+    type: Literal["commande_creee", "vente_creee", "livraison_statut"]
+    livraison_id: int
+    message: str | None = None
+    data: dict[str, Any] = {}
+
+
 # -------- Health --------
 @app.get("/health")
 def health():
@@ -129,30 +140,140 @@ def enable_2fa(payload: TwoFASetupVerify, user: Utilisateur = Depends(get_curren
     return {"deux_fa_actif": True}
 
 
+# -------- Profil --------
+@app.get("/me")
+def mon_profil(user: Utilisateur = Depends(get_current_user)):
+    return {
+        "id": user.id,
+        "nom": user.nom,
+        "telephone": user.telephone,
+        "role": user.role,
+        "deux_fa_actif": bool(user.deux_fa_actif),
+    }
+
+
+# -------- Listes de gestion --------
+@app.get("/clients")
+def list_clients(user: Utilisateur = Depends(require_role("manager")), db: Session = Depends(get_db)):
+    clients = db.scalars(
+        select(Utilisateur).where(Utilisateur.role == "client").order_by(Utilisateur.nom)
+    ).all()
+    return [
+        {
+            "id": c.id,
+            "nom": c.nom,
+            "telephone": c.telephone,
+            "visite_3d_debloquee": bool(c.visite_3d_debloquee),
+            "cree_le": c.cree_le.isoformat() if c.cree_le else None,
+        }
+        for c in clients
+    ]
+
+
+@app.get("/produits")
+def list_produits(user: Utilisateur = Depends(require_role("manager")), db: Session = Depends(get_db)):
+    produits = db.scalars(select(Produit).order_by(Produit.nom)).all()
+    return [
+        {"id": p.id, "nom": p.nom, "type": p.type, "prix": float(p.prix)}
+        for p in produits
+    ]
+
+
+@app.get("/points-depot")
+def list_points_depot(user: Utilisateur = Depends(require_role("manager")), db: Session = Depends(get_db)):
+    depots = db.scalars(select(PointDepot).order_by(PointDepot.nom)).all()
+    return [
+        {
+            "id": d.id,
+            "nom": d.nom,
+            "adresse": d.adresse,
+            "latitude": d.latitude,
+            "longitude": d.longitude,
+        }
+        for d in depots
+    ]
+
+
 # -------- Dashboard / Gestion --------
 @app.get("/dashboard/summary")
 def dashboard_summary(user: Utilisateur = Depends(require_role("manager")), db: Session = Depends(get_db)):
     today = datetime.now(timezone.utc).date()
     start_day = datetime(today.year, today.month, today.day, tzinfo=timezone.utc)
     end_day = start_day + timedelta(days=1)
+    start_7j = start_day - timedelta(days=6)
+    start_previous_7j = start_7j - timedelta(days=7)
 
-    ca_jour = db.scalar(
-        select(func.coalesce(func.sum(Livraison.montant_percu), 0)).where(
-            Livraison.statut == "livree",
-            Livraison.date_heure >= start_day,
-            Livraison.date_heure < end_day,
+    def _ca(begin, end):
+        return float(
+            db.scalar(
+                select(func.coalesce(func.sum(Livraison.montant_percu), 0)).where(
+                    Livraison.statut == "livree",
+                    Livraison.date_heure >= begin,
+                    Livraison.date_heure < end,
+                )
+            )
+            or 0
         )
-    )
+
+    ca_jour = _ca(start_day, end_day)
+    ca_7j = _ca(start_7j, end_day)
+    ca_previous_7j = _ca(start_previous_7j, start_7j)
+
     livraisons_jour = db.scalar(
         select(func.count(Livraison.id)).where(
             Livraison.date_heure >= start_day, Livraison.date_heure < end_day
         )
     )
+    livraisons_7j = db.scalar(
+        select(func.count(Livraison.id)).where(
+            Livraison.date_heure >= start_7j, Livraison.date_heure < end_day
+        )
+    )
+    livraisons_en_cours = db.scalar(
+        select(func.count(Livraison.id)).where(Livraison.statut == "en_cours")
+    )
     nb_agents = db.scalar(select(func.count(Utilisateur.id)).where(Utilisateur.role == "agent"))
     nb_clients = db.scalar(select(func.count(Utilisateur.id)).where(Utilisateur.role == "client"))
+
+    meilleur = db.execute(
+        select(
+            Utilisateur.id,
+            Utilisateur.nom,
+            func.count(Livraison.id).label("nb_livraisons"),
+            func.coalesce(func.sum(Livraison.montant_percu), 0).label("chiffre_affaires"),
+        )
+        .join(Livraison, Livraison.agent_id == Utilisateur.id)
+        .where(
+            Livraison.statut == "livree",
+            Livraison.date_heure >= start_7j,
+            Livraison.date_heure < end_day,
+        )
+        .group_by(Utilisateur.id, Utilisateur.nom)
+        .order_by(func.count(Livraison.id).desc(), func.sum(Livraison.montant_percu).desc())
+        .limit(1)
+    ).first()
+
+    evolution = None
+    if ca_previous_7j:
+        evolution = round((ca_7j - ca_previous_7j) / ca_previous_7j * 100, 1)
+
     return {
-        "chiffre_affaires_jour": float(ca_jour or 0),
+        "chiffre_affaires_jour": ca_jour,
+        "chiffre_affaires_7j": ca_7j,
+        "evolution_7j_pct": evolution,
         "livraisons_jour": int(livraisons_jour or 0),
+        "livraisons_7j": int(livraisons_7j or 0),
+        "livraisons_en_cours": int(livraisons_en_cours or 0),
+        "meilleur_agent": (
+            {
+                "id": meilleur.id,
+                "nom": meilleur.nom,
+                "livraisons": int(meilleur.nb_livraisons),
+                "chiffre_affaires": float(meilleur.chiffre_affaires or 0),
+            }
+            if meilleur
+            else None
+        ),
         "nombre_agents": int(nb_agents or 0),
         "nombre_clients": int(nb_clients or 0),
     }
@@ -165,6 +286,11 @@ def list_ventes(user: Utilisateur = Depends(require_role("manager")), db: Sessio
     for v in ventes:
         agent = db.get(Utilisateur, v.agent_id) if v.agent_id else None
         depot = db.get(PointDepot, v.point_depot_id) if v.point_depot_id else None
+        quantite = db.scalar(
+            select(func.coalesce(func.sum(LigneLivraison.quantite), 0)).where(
+                LigneLivraison.livraison_id == v.id
+            )
+        )
         result.append(
             {
                 "id": v.id,
@@ -174,6 +300,8 @@ def list_ventes(user: Utilisateur = Depends(require_role("manager")), db: Sessio
                 "client_telephone": v.client_telephone,
                 "agent": agent.nom if agent else None,
                 "point_depot": depot.nom if depot else None,
+                "adresse": depot.adresse if depot else None,
+                "quantite": int(quantite or 0),
                 "latitude": v.latitude,
                 "longitude": v.longitude,
             }
@@ -261,6 +389,23 @@ def repartition_boissons(user: Utilisateur = Depends(require_role("manager")), d
         .order_by(func.sum(LigneLivraison.quantite).desc())
     ).all()
     return [{"produit": r[0], "quantite": int(r.quantite or 0)} for r in rows]
+
+
+# -------- Canal interne signé (client / agent -> manager) --------
+@app.post("/internal/events", status_code=202)
+async def recevoir_evenement_interne(
+    payload: InternalEvent,
+    _: None = Depends(verify_internal_request),
+):
+    message = {
+        "type": payload.type,
+        "livraison_id": payload.livraison_id,
+        "message": payload.message or f"Événement {payload.type} #{payload.livraison_id}",
+    }
+    if payload.data:
+        message["data"] = payload.data
+    await ws_manager.broadcast(message)
+    return {"diffuse_a": len(ws_manager.active)}
 
 
 # -------- Temps réel (WebSocket) --------

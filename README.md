@@ -17,7 +17,7 @@ Plateforme de livraison de boissons en architecture microservices, réalisée po
   <img src="docs/icons/git.svg" alt="Git" title="Git" height="30">
 </p>
 
-Le projet est en cours de construction : la maquette est terminée, le backend FastAPI est en cours de mise en place.
+La maquette, les trois microservices FastAPI et les trois interfaces React sont connectés : les événements métier diffusent les mises à jour au dashboard en temps réel.
 
 ## <img src="docs/icons/target.svg" height="24" align="top"> Le besoin
 
@@ -46,6 +46,8 @@ ESSIVIVI-Sarl livre des boissons à des bars et des restaurants. Le cahier des c
     Interface client   Dashboard gestionnaire  Interface agent
 ```
 
+Flux inter-services : le client et l'agent publient des événements sur `/internal/events` du manager via un HTTP signé en HMAC (`INTERNAL_API_SECRET`) ; le manager les retransmet ensuite aux navigateurs sur `/ws/dashboard`.
+
 Chaque service a ses propres routes et son propre port. Les trois partagent une même base de données et un paquet commun (`common/`) qui contient les modèles : c'est un choix de simplicité, pas une séparation stricte des données.
 
 ## <img src="docs/icons/wrench.svg" height="24" align="top"> Choix techniques
@@ -56,10 +58,11 @@ Chaque service a ses propres routes et son propre port. Les trois partagent une 
 | Base de données | PostgreSQL hébergée sur Supabase | Nos données sont relationnelles et le dashboard repose sur des agrégations (SUM, GROUP BY) |
 | Accès aux données | SQLAlchemy | Les modèles sont écrits une fois et partagés entre les services |
 | Authentification | JWT et 2FA par code à 6 chiffres (TOTP, via pyotp) | Compatible avec les applications d'authentification, sans dépendre d'un service SMS payant |
-| Vérification de distance | Formule de Haversine côté serveur, carte Google Maps côté interface | Le calcul reste fiable et testable, la carte sert à l'affichage |
+| Vérification de distance | Formule de Haversine côté serveur, carte schématique côté interface | Le calcul reste fiable et testable ; Google Maps n'est pas encore intégré |
+| Communication inter-services | HTTP interne signé en HMAC avec horodatage | Les événements du client et de l'agent atteignent le manager sans dépendre d'un courtier de messages |
 | Temps réel | WebSocket | Les nouvelles ventes apparaissent sur le dashboard sans recharger la page |
 | Paiement de la visite 3D | Simulé | Le cahier des charges ne précise aucune passerelle de paiement |
-| Interfaces | Pages web responsives au format mobile (HTML, Tailwind, JavaScript) | Dans la continuité de la maquette, avec géolocalisation du navigateur |
+| Interfaces | React + Vite + Tailwind, servies par Nginx | Trois espaces connectés aux API, avec géolocalisation du navigateur |
 
 ## <img src="docs/icons/panels-top-left.svg" height="24" align="top"> La maquette
 
@@ -81,39 +84,106 @@ triad-beverage-delivery-microservices/
   common/
     database.py            connexion à la base
     models.py              modèles SQLAlchemy partagés
-  microservice-client/     API de l'interface client
-  microservice-manager/    API du dashboard
-  microservice-agent/      API de l'interface agent
+    internal.py            signature HMAC du canal interne
+    internal_client.py     publication des événements vers le manager
+  microservice-client/     API de l'interface client (+ Dockerfile)
+  microservice-manager/    API du dashboard (+ Dockerfile)
+  microservice-agent/      API de l'interface agent (+ Dockerfile)
+  frontend/                interfaces React (+ Dockerfile, nginx.conf)
+  tests/                   suite pytest (API, événements, objectifs, dashboard)
   docs/icons/              icônes utilisées dans ce README
   .env.example             modèle de configuration
+  docker-compose.yml       orchestration des quatre conteneurs
   requirements.txt
 ```
 
 ## <img src="docs/icons/terminal.svg" height="24" align="top"> Lancer le projet
 
-Voir la maquette : cloner le dépôt puis ouvrir `index.html` dans un navigateur.
+### Prérequis
+
+- Python 3.12 et Node.js 22 pour le développement sans Docker ;
+- Docker et Docker Compose pour le lancement conteneurisé ;
+- un projet Supabase : la base de données reste externe, il n'y a pas de PostgreSQL dans le Compose.
+
+### 1. Préparer la base et les secrets
 
 ```bash
 git clone https://github.com/Prosper397/triad-beverage-delivery-microservices.git
 cd triad-beverage-delivery-microservices
 ```
 
-Préparer la base :
-
-1. Créer un projet sur Supabase.
-2. Coller le contenu de `database/schema.sql` dans le SQL Editor et l'exécuter.
-3. Copier `.env.example` en `.env` et renseigner `DATABASE_URL` avec la chaîne de connexion du projet.
+1. Créer un projet Supabase, puis exécuter `database/schema.sql` dans le SQL Editor.
+2. Copier `.env.example` en `.env` et renseigner `DATABASE_URL` avec la chaîne de connexion (préfixe `postgresql+psycopg2://` obligatoire).
+3. Générer deux secrets distincts avec `python -c "import secrets; print(secrets.token_hex(32))"`, puis les reporter dans `JWT_SECRET` et `INTERNAL_API_SECRET`. Ces valeurs doivent être **identiques dans les trois API**.
+4. Facultatif : charger des données de démonstration avec `PYTHONPATH=. python database/seed.py`, puis `PYTHONPATH=. python database/seed_demo.py` pour le dashboard. Ces scripts refusent de tourner si `ENV=production`.
 
 Le fichier `.env` contient des secrets : il ne doit jamais être commité.
 
-Lancer un service (exemple : le gestionnaire), depuis la racine du dépôt :
+### 2. Lancer avec Docker Compose (recommandé)
+
+```bash
+docker compose up --build
+```
+
+| Accès | URL |
+|---|---|
+| Interfaces React | http://localhost:8080 |
+| Documentation API manager | http://localhost:8000/docs |
+| Documentation API client | http://localhost:8001/docs |
+| Documentation API agent | http://localhost:8002/docs |
+
+Compose force `MANAGER_URL=http://manager:8000` dans les conteneurs, quelle que soit la valeur du `.env` : `127.0.0.1` désignerait le conteneur lui-même. Les URL des API sont injectées dans le bundle React au build via les arguments `VITE_API_URL_*` : ce sont des URL vues par le navigateur (`localhost`), pas des noms de services Docker.
+
+Pour arrêter : `docker compose down`.
+
+### 3. Développer sans Docker
+
+Les API chargent automatiquement le `.env` de la racine (`load_dotenv()` dans `common/database.py`) : lancez donc chaque commande depuis la racine du dépôt, dans trois terminaux distincts.
 
 ```bash
 pip install -r requirements.txt
 PYTHONPATH=. uvicorn main:app --app-dir microservice-manager --port 8000 --reload
+PYTHONPATH=. uvicorn main:app --app-dir microservice-client --port 8001 --reload
+PYTHONPATH=. uvicorn main:app --app-dir microservice-agent --port 8002 --reload
 ```
 
-L'API répond sur http://127.0.0.1:8000 et la documentation sur http://127.0.0.1:8000/docs.
+Dans un quatrième terminal, lancer le frontend :
+
+```bash
+cd frontend
+npm ci
+cp .env.example .env
+npm run dev
+```
+
+L'interface est alors disponible sur http://localhost:5173. La maquette statique reste consultable en ouvrant directement `index.html`.
+
+### 4. Tests et contrôles
+
+Depuis la racine du dépôt :
+
+```bash
+python -m pytest -q
+python -m compileall -q common microservice-agent microservice-client microservice-manager tests
+```
+
+Pour le frontend :
+
+```bash
+cd frontend
+npm run lint
+GOMAXPROCS=1 npm run build
+```
+
+La suite pytest utilise une base SQLite isolée : elle n'a donc pas besoin de Supabase ni du `.env`.
+
+### 5. Limites connues
+
+- Aucun linter Python n'est installé dans l'environnement (`ruff` absent) : `compileall` sert de contrôle syntaxique.
+- Le compilateur TypeScript 7 est natif (Go) : sous Windows, sans `GOMAXPROCS=1`, le build peut échouer avec `VirtualAlloc ... failed with errno=1455` / `out of memory`. `GOMAXPROCS=1` est déjà positionné dans le Dockerfile du frontend.
+- `oxlint` signale un avertissement non bloquant `react(set-state-in-effect)` dans `frontend/src/hooks/useApiResource.ts`.
+- Google Maps n'est pas intégré : la carte est schématique et `GOOGLE_MAPS_API_KEY` n'est pas encore utilisée. Le paiement de la visite 360° est simulé.
+- `DATABASE_URL` doit être joignable depuis les conteneurs : utilisez l'hôte public Supabase (`db.xxxxxxxx.supabase.co`), jamais `localhost`.
 
 ## <img src="docs/icons/users.svg" height="24" align="top"> Équipe
 
@@ -139,8 +209,9 @@ La branche `main` reste stable. Chaque fonctionnalité se développe sur sa prop
 - [x] Authentification et 2FA (JWT, TOTP/pyotp)
 - [ ] Intégration de Google Maps
 - [x] Dashboard en temps réel (WebSocket, endpoint `/ws/dashboard` côté gestionnaire)
-- [ ] Connexion de la maquette aux API
-- [ ] Tests et déploiement
+- [x] Connexion des interfaces React aux API
+- [x] Tests automatisés (pytest, base SQLite isolée)
+- [x] Dockerisation et documentation (Docker Compose, Nginx)
 
 Projet réalisé dans le cadre de la SAÉ Programmation Distribuée, année 2026-2027.
 

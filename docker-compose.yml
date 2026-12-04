@@ -1,0 +1,51 @@
+name: triad-beverage-delivery
+
+# La base reste externe (Supabase) : renseignez DATABASE_URL dans .env.
+services:
+  manager:
+    build:
+      context: .
+      dockerfile: microservice-manager/Dockerfile
+    env_file: .env
+    environment:
+      MANAGER_URL: http://manager:8000
+    ports:
+      - "8000:8000"
+
+  client:
+    build:
+      context: .
+      dockerfile: microservice-client/Dockerfile
+    env_file: .env
+    environment:
+      MANAGER_URL: http://manager:8000
+    ports:
+      - "8001:8001"
+    depends_on:
+      - manager
+
+  agent:
+    build:
+      context: .
+      dockerfile: microservice-agent/Dockerfile
+    env_file: .env
+    environment:
+      MANAGER_URL: http://manager:8000
+    ports:
+      - "8002:8002"
+    depends_on:
+      - manager
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL_CLIENT: http://localhost:8001
+        VITE_API_URL_MANAGER: http://localhost:8000
+        VITE_API_URL_AGENT: http://localhost:8002
+    ports:
+      - "8080:80"
+    depends_on:
+      - manager
+      - client
+      - agent
