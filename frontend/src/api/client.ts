@@ -5,6 +5,7 @@ export interface Produit {
   nom: string
   type: string
   prix: number
+  image_url: string | null
 }
 
 export interface PointDepot {

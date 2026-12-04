@@ -58,9 +58,10 @@ Chaque service a ses propres routes et son propre port. Les trois partagent une 
 | Base de données | PostgreSQL hébergée sur Supabase | Nos données sont relationnelles et le dashboard repose sur des agrégations (SUM, GROUP BY) |
 | Accès aux données | SQLAlchemy | Les modèles sont écrits une fois et partagés entre les services |
 | Authentification | JWT et 2FA par code à 6 chiffres (TOTP, via pyotp) | Compatible avec les applications d'authentification, sans dépendre d'un service SMS payant |
-| Vérification de distance | Formule de Haversine côté serveur, carte schématique côté interface | Le calcul reste fiable et testable ; Google Maps n'est pas encore intégré |
+| Vérification de distance | Formule de Haversine côté serveur, cartes OpenStreetMap (Leaflet) | Le calcul reste fiable et testable ; les cartes sont libres, sans clé API ni facturation |
 | Communication inter-services | HTTP interne signé en HMAC avec horodatage | Les événements du client et de l'agent atteignent le manager sans dépendre d'un courtier de messages |
 | Administration gestionnaire | CRUD produits et points de dépôt, paramètres métier stockés en base | Le gestionnaire pilote le catalogue, les dépôts et les règles (distance, objectif) sans redéploiement |
+| Images produits | Photos libres stockées en local, mapping JSON et visuel par défaut | Pas de hotlinking, licences tracées dans `docs/CREDITS.md`, fallback pour les produits sans photo |
 | Temps réel | WebSocket | Les nouvelles ventes apparaissent sur le dashboard sans recharger la page |
 | Paiement de la visite 3D | Simulé | Le cahier des charges ne précise aucune passerelle de paiement |
 | Interfaces | React + Vite + Tailwind, servies par Nginx | Trois espaces connectés aux API, avec géolocalisation du navigateur |
@@ -74,6 +75,20 @@ Le fichier `index.html` est un prototype interactif sans backend : trois boutons
 - **Agent** : ventes et livraisons du jour, objectif quotidien, liste des livraisons à faire, et un bouton « + » qui ouvre le formulaire de saisie d'une vente avec capture de la position GPS (géolocalisation du navigateur, position simulée en secours).
 
 Charte : vert profond `#145c45`, orange `#f28c28`, fond crème `#f7f5ef`, polices Inter et Poppins, Tailwind CSS et Font Awesome chargés par CDN.
+
+## <img src="docs/icons/network.svg" height="24" align="top"> Diagrammes UML
+
+Les cinq diagrammes du projet sont disponibles dans `docs/uml/`, avec le PDF complet, les exports PNG et SVG, et les sources PlantUML dans `docs/uml/src/`. Ils couvrent la vérification de distance au dépôt, le tableau de bord (KPI, graphiques, meilleur dépôt), l'export CSV, les événements WebSocket, la visite 360° Mapillary et OpenStreetMap.
+
+| Diagramme | Contenu | Aperçu | Source |
+|---|---|---|---|
+| Cas d'utilisation | Acteurs principaux et secondaires (OpenStreetMap, Mapillary, TOTP, géolocalisation) | [PNG](docs/uml/01_cas_utilisation.png) · [SVG](docs/uml/01_cas_utilisation.svg) | [PlantUML](docs/uml/src/01_cas_utilisation.puml) |
+| Séquence — commande client | Vérification de distance, création, prise en charge, événements WebSocket | [PNG](docs/uml/02_sequence_commande.png) · [SVG](docs/uml/02_sequence_commande.svg) | [PlantUML](docs/uml/src/02_sequence_commande.puml) |
+| Séquence — livraison agent | GPS, contrôle de distance, diffusion de l'événement au dashboard manager | [PNG](docs/uml/03_sequence_livraison.png) · [SVG](docs/uml/03_sequence_livraison.svg) | [PlantUML](docs/uml/src/03_sequence_livraison.puml) |
+| Activités | Cycle de vie d'une commande, refus hors rayon, notifications temps réel | [PNG](docs/uml/04_activites.png) · [SVG](docs/uml/04_activites.svg) | [PlantUML](docs/uml/src/04_activites.puml) |
+| Classes | Modèle métier, dont `Produit.imageUrl` | [PNG](docs/uml/05_classes.png) · [SVG](docs/uml/05_classes.svg) | [PlantUML](docs/uml/src/05_classes.puml) |
+
+Le document complet est aussi disponible en [PDF](docs/uml/UML_Triad-Beverage-Delivery.pdf).
 
 ## <img src="docs/icons/folder-tree.svg" height="24" align="top"> Structure du dépôt
 
@@ -93,6 +108,10 @@ triad-beverage-delivery-microservices/
   frontend/                interfaces React (+ Dockerfile, nginx.conf)
   tests/                   suite pytest (API, événements, objectifs, dashboard)
   docs/icons/              icônes utilisées dans ce README
+  docs/uml/                diagrammes UML (PDF, PNG, SVG)
+  docs/uml/src/            sources PlantUML
+  docs/CREDITS.md          crédits et licences des images produits
+  frontend/public/images/produits/  photos locales des boissons
   .env.example             modèle de configuration
   docker-compose.yml       orchestration des quatre conteneurs
   requirements.txt
@@ -120,6 +139,8 @@ cd triad-beverage-delivery-microservices
 
 Le fichier `.env` contient des secrets : il ne doit jamais être commité.
 
+Les cartes ne demandent aucune configuration : elles reposent sur OpenStreetMap et ses tuiles libres, sans clé API ni compte. Les itinéraires ouvrent le site OpenStreetMap et la visite 360° utilise l'imagerie de rue libre Mapillary.
+
 ### 2. Lancer avec Docker Compose (recommandé)
 
 ```bash
@@ -133,31 +154,67 @@ docker compose up --build
 | Documentation API client | http://localhost:8001/docs |
 | Documentation API agent | http://localhost:8002/docs |
 
-Compose force `MANAGER_URL=http://manager:8000` dans les conteneurs, quelle que soit la valeur du `.env` : `127.0.0.1` désignerait le conteneur lui-même. Les URL des API sont injectées dans le bundle React au build via les arguments `VITE_API_URL_*` : ce sont des URL vues par le navigateur (`localhost`), pas des noms de services Docker.
+Compose force `MANAGER_URL=http://manager:8000` dans les conteneurs, quelle que soit la valeur du `.env` : `127.0.0.1` désignerait le conteneur lui-même. Les URL des API sont injectées dans le bundle React au build via les arguments `VITE_API_URL_*` : ce sont des URL vues par le navigateur (`localhost`), pas des noms de services Docker. Les cartes OpenStreetMap ne demandent aucun secret au build.
 
 Pour arrêter : `docker compose down`.
 
 ### 3. Développer sans Docker
 
-Les API chargent automatiquement le `.env` de la racine (`load_dotenv()` dans `common/database.py`) : lancez donc chaque commande depuis la racine du dépôt, dans trois terminaux distincts.
+Les API chargent automatiquement le `.env` de la racine (`load_dotenv()` dans `common/database.py`) : lancez chaque commande depuis la racine du dépôt, dans un terminal distinct.
+
+Installez une fois les dépendances Python : `pip install -r requirements.txt`.
+
+| Service | Port | Commande (une par terminal, depuis la racine) |
+|---|---|---|
+| Manager | 8000 | `PYTHONPATH=. uvicorn main:app --app-dir microservice-manager --port 8000 --reload` |
+| Client | 8001 | `PYTHONPATH=. uvicorn main:app --app-dir microservice-client --port 8001 --reload` |
+| Agent | 8002 | `PYTHONPATH=. uvicorn main:app --app-dir microservice-agent --port 8002 --reload` |
+| Frontend | 5173 | `cd frontend && npm ci && cp -n .env.example .env && npm run dev` |
+
+L'interface est alors disponible sur http://localhost:5173. La maquette statique reste consultable en ouvrant directement `index.html`. Les cartes OpenStreetMap fonctionnent sans configuration supplémentaire.
+
+#### Comptes de démonstration
+
+Créés par `database/seed.py`, ces comptes servent uniquement au développement local. Ne les réutilisez pas en production.
+
+| Espace | Téléphone | Mot de passe |
+|---|---|---|
+| Client | `90000001` | `client123` |
+| Agent | `90000002` | `agent123` |
+| Gestionnaire | `90000003` | `manager123` |
+
+#### Base PostgreSQL locale (si Supabase est indisponible)
+
+Le profil local est celui activé par défaut dans `.env.example`. Un PostgreSQL local permet de tester sans dépendre de Supabase. Avec l'authentification `trust` sur `127.0.0.1`, aucun mot de passe n'est requis :
 
 ```bash
-pip install -r requirements.txt
-PYTHONPATH=. uvicorn main:app --app-dir microservice-manager --port 8000 --reload
-PYTHONPATH=. uvicorn main:app --app-dir microservice-client --port 8001 --reload
-PYTHONPATH=. uvicorn main:app --app-dir microservice-agent --port 8002 --reload
+# 1. Créer la base (adapter le chemin de psql si besoin)
+"/c/Program Files/PostgreSQL/18/bin/psql" -h 127.0.0.1 -U postgres -c "CREATE DATABASE triad_demo"
+
+# 2. Dans .env, utiliser le profil local
+#    DATABASE_URL=postgresql+psycopg2://postgres@127.0.0.1:5432/triad_demo
+
+# 3. Appliquer le schéma et charger les données de démonstration
+PYTHONPATH=. python -m alembic upgrade head
+PYTHONPATH=. python database/seed.py
+PYTHONPATH=. python database/seed_demo.py
 ```
 
-Dans un quatrième terminal, lancer le frontend :
+`seed_demo.py` ajoute 20 livraisons terminées pour le dashboard et 3 livraisons en attente, visibles dans l'espace agent.
 
-```bash
-cd frontend
-npm ci
-cp .env.example .env
-npm run dev
-```
+#### Revenir sur Supabase
 
-L'interface est alors disponible sur http://localhost:5173. La maquette statique reste consultable en ouvrant directement `index.html`.
+1. Vérifier que le projet existe et n'est pas en pause (voir [`docs/DIAGNOSTIC_SUPABASE.md`](docs/DIAGNOSTIC_SUPABASE.md)).
+2. Dans `.env`, remplacer `DATABASE_URL` par la chaîne **Session pooler** du projet, en gardant le préfixe `postgresql+psycopg2://` et l'utilisateur `postgres.<project-ref>`. Le profil 2 de `.env.example` sert de modèle.
+3. Appliquer le schéma, au choix :
+   - recommandé : `PYTHONPATH=. python -m alembic upgrade head` ;
+   - ou exécuter `database/schema.sql` dans le SQL Editor Supabase, puis `PYTHONPATH=. python -m alembic stamp head` pour marquer les migrations comme déjà appliquées.
+4. Recharger éventuellement les données de démonstration avec `database/seed.py` et `database/seed_demo.py`.
+5. Redémarrer les trois API, puis vérifier `GET /health/db` sur les ports 8000, 8001 et 8002.
+
+#### Tester les parcours GPS
+
+La vérification de distance du client et la livraison avec GPS de l'agent exigent d'être à moins de 1 km du dépôt de Lomé. En local, ouvrez les DevTools du navigateur → **Sensors / Capteurs** → **Location**, puis utilisez `6.1319` / `1.2228` (latitude / longitude du dépôt de démo).
 
 ### 4. Tests et contrôles
 
@@ -183,7 +240,7 @@ La suite pytest utilise une base SQLite isolée : elle n'a donc pas besoin de Su
 - Aucun linter Python n'est installé dans l'environnement (`ruff` absent) : `compileall` sert de contrôle syntaxique.
 - Le compilateur TypeScript 7 est natif (Go) : sous Windows, sans `GOMAXPROCS=1`, le build peut échouer avec `VirtualAlloc ... failed with errno=1455` / `out of memory`. `GOMAXPROCS=1` est déjà positionné dans le Dockerfile du frontend.
 - `oxlint` signale un avertissement non bloquant `react(set-state-in-effect)` dans `frontend/src/hooks/useApiResource.ts`.
-- Google Maps n'est pas intégré : la carte est schématique et `GOOGLE_MAPS_API_KEY` n'est pas encore utilisée. Le paiement de la visite 360° est simulé.
+- Les cartes utilisent les tuiles publiques d'OpenStreetMap via Leaflet : aucune clé n'est nécessaire, mais le serveur de tuiles communautaire est prévu pour un usage modéré. Pour une charge de production, pointez `TUILE_OSM` vers un fournisseur de tuiles (MapTiler, Thunderforest, serveur auto-hébergé) et conservez l'attribution. Les itinéraires passent par le site public OpenStreetMap (moteur OSRM) et la visite 360° par Mapillary, tous deux gratuits. Le paiement de la visite est simulé.
 - `DATABASE_URL` doit être joignable depuis les conteneurs : utilisez l'hôte public Supabase (`db.xxxxxxxx.supabase.co`), jamais `localhost`.
 
 ## <img src="docs/icons/users.svg" height="24" align="top"> Équipe
@@ -208,7 +265,7 @@ La branche `main` reste stable. Chaque fonctionnalité se développe sur sa prop
 - [x] Routes de l'agent (saisie de vente avec GPS)
 - [x] Routes du client (catalogue, panier, vérification de distance)
 - [x] Authentification et 2FA (JWT, TOTP/pyotp)
-- [ ] Intégration de Google Maps
+- [x] Intégration d'OpenStreetMap (cartes client et agent via Leaflet, sans clé API)
 - [x] Dashboard en temps réel (WebSocket, endpoint `/ws/dashboard` côté gestionnaire)
 - [x] Connexion des interfaces React aux API
 - [x] Administration gestionnaire (livraisons, agents, clients, produits, paramètres, dépôts)

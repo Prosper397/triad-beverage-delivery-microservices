@@ -31,9 +31,24 @@ DEPOT = {
 }
 
 PRODUITS = [
-    {"nom": "Coca-Cola 33cl", "type": "soda", "prix": Decimal("400.00")},
-    {"nom": "Sprite 33cl", "type": "soda", "prix": Decimal("400.00")},
-    {"nom": "Jus d'orange 1L", "type": "jus", "prix": Decimal("1200.00")},
+    {
+        "nom": "Coca-Cola 33cl",
+        "type": "soda",
+        "prix": Decimal("400.00"),
+        "image_url": "/images/produits/soda-cola.webp",
+    },
+    {
+        "nom": "Sprite 33cl",
+        "type": "soda",
+        "prix": Decimal("400.00"),
+        "image_url": "/images/produits/soda-citron.webp",
+    },
+    {
+        "nom": "Jus d'orange 1L",
+        "type": "jus",
+        "prix": Decimal("1200.00"),
+        "image_url": "/images/produits/jus-orange.webp",
+    },
 ]
 
 UTILISATEURS = [

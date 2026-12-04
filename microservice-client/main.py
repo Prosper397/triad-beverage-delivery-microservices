@@ -163,7 +163,16 @@ def mon_profil(user: Utilisateur = Depends(require_role("client"))):
 @app.get("/produits")
 def list_produits(db: Session = Depends(get_db)):
     produits = db.scalars(select(Produit).order_by(Produit.nom)).all()
-    return [{"id": p.id, "nom": p.nom, "type": p.type, "prix": float(p.prix)} for p in produits]
+    return [
+        {
+            "id": p.id,
+            "nom": p.nom,
+            "type": p.type,
+            "prix": float(p.prix),
+            "image_url": p.image_url,
+        }
+        for p in produits
+    ]
 
 
 @app.get("/points-depot")

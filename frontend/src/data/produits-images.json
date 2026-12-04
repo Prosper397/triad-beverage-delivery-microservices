@@ -1,0 +1,14 @@
+{
+  "coca-cola-33cl": {
+    "fichier": "soda-cola.webp",
+    "alt": "Soda cola servi dans un verre"
+  },
+  "sprite-33cl": {
+    "fichier": "soda-citron.webp",
+    "alt": "Soda citron-citron vert servi dans un verre"
+  },
+  "jus-d-orange-1l": {
+    "fichier": "jus-orange.webp",
+    "alt": "Jus d'orange servi dans un verre"
+  }
+}

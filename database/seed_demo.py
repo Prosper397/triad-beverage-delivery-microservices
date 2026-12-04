@@ -1,9 +1,11 @@
-"""Données de démo pour le dashboard gestionnaire.
+"""Données de démo pour le dashboard gestionnaire et l'espace agent.
 
 Usage (depuis la racine du dépôt, Git Bash) :
     PYTHONPATH=. venv/Scripts/python.exe database/seed_demo.py
     PYTHONPATH=. venv/Scripts/python.exe database/seed_demo.py --reset
 
+Crée 20 livraisons déjà terminées (dashboard) et 3 livraisons en attente,
+non assignées, visibles dans « Livraisons disponibles » de l'agent.
 Idempotent : repéré par le préfixe ``DEMO-`` sur ``client_telephone``,
 le script ne crée que les livraisons manquantes. ``--reset`` supprime
 uniquement ces livraisons (et leurs lignes), jamais les autres données.
@@ -28,6 +30,9 @@ from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilis
 # Marqueur reconnaissable : aucune livraison hors démo ne porte ce préfixe.
 DEMO_PREFIX = "DEMO-"
 DEMO_COUNT = 20
+# Livraisons non assignées, visibles dans « Livraisons disponibles » de l'agent.
+DEMO_ATTENTE_PREFIX = "DEMO-ATT-"
+DEMO_ATTENTE_COUNT = 3
 
 CLIENT_TELEPHONE = "90000001"
 AGENT_TELEPHONE = "90000002"
@@ -157,10 +162,58 @@ def seed_demo(db: Session) -> None:
         creees += 1
         print(f"[+] {marqueur} : {montant} FCFA ({date_heure:%d/%m %H:%M})")
 
+    attente_creees = 0
+    for index in range(DEMO_ATTENTE_COUNT):
+        marqueur = f"{DEMO_ATTENTE_PREFIX}{index + 1:04d}"
+        if marqueur in existants:
+            print(f"[=] Livraison en attente déjà présente : {marqueur}")
+            continue
+
+        # Aujourd'hui, à des heures différentes, pour apparaître dans la tournée.
+        date_heure = maintenant.replace(
+            hour=9 + index * 2,
+            minute=(index * 11) % 60,
+            second=0,
+            microsecond=0,
+        )
+        quantites = QUANTITES[(index + 3) % len(QUANTITES)]
+        lignes = [
+            (produit, quantite)
+            for produit, quantite in zip(produits, quantites)
+        ]
+        montant = sum(
+            (produit.prix or Decimal("0")) * Decimal(quantite)
+            for produit, quantite in lignes
+        )
+
+        livraison = Livraison(
+            client_id=client.id,
+            agent_id=None,
+            client_telephone=marqueur,
+            point_depot_id=depot.id,
+            statut="en_attente",
+            latitude=depot.latitude,
+            longitude=depot.longitude,
+            montant_percu=montant,
+            date_heure=date_heure,
+        )
+        livraison.lignes = [
+            LigneLivraison(
+                produit_id=produit.id,
+                quantite=quantite,
+                prix_unitaire=produit.prix,
+            )
+            for produit, quantite in lignes
+        ]
+        db.add(livraison)
+        attente_creees += 1
+        print(f"[+] {marqueur} en attente : {montant} FCFA ({date_heure:%d/%m %H:%M})")
+
     db.commit()
     print(
-        f"\n=== Terminé : {creees} livraison(s) créée(s), "
-        f"{DEMO_COUNT - creees} déjà présente(s). ==="
+        f"\n=== Terminé : {creees + attente_creees} livraison(s) créée(s) "
+        f"dont {attente_creees} en attente, "
+        f"{DEMO_COUNT + DEMO_ATTENTE_COUNT - creees - attente_creees} déjà présente(s). ==="
     )
 
 

@@ -1,0 +1,50 @@
+@startuml
+title Diagramme de séquence — Livrer une commande et suivre son statut
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName DejaVu Sans
+skinparam roundCorner 8
+skinparam ArrowColor #222222
+skinparam BackgroundColor white
+autonumber
+actor "Agent livreur" as A
+participant ":Service Agent" as SA
+participant "Service de\ngéolocalisation" as G
+database ":PostgreSQL" as DB
+participant ":Service Manager\n(canal interne + WebSocket)" as SM
+actor "Dashboard manager" as WM
+participant ":Service Client" as SC
+actor "Client" as C
+
+A -> SA : livrer(livraisonId, latitude, longitude, montantPercu)
+activate SA
+SA -> G : obtenirPosition() / vérifierDistance(dépôt)
+activate G
+G --> SA : latitude, longitude, distanceKm
+deactivate G
+alt distance <= 1 km
+  SA -> DB : maj(statut = livree, latitude,\nlongitude, montantPercu)
+  activate DB
+  DB --> SA : ok
+  deactivate DB
+  SA -> SM : publierEvenement(livraison_statut,\nlivree, agentId)
+  activate SM
+  SM -> WM : diffuser(livraison_statut, livree)
+  deactivate SM
+  SA --> A : livraison enregistrée
+else distance > 1 km
+  SA --> A : erreur(position trop éloignée du dépôt)
+end
+deactivate SA
+
+loop suivi de la commande
+  C -> SC : suivreCommande(livraisonId)
+  activate SC
+  SC -> DB : lireStatut(livraisonId)
+  activate DB
+  DB --> SC : statut
+  deactivate DB
+  SC --> C : statut (en_attente, en_cours ou livree)
+  deactivate SC
+end
+@enduml

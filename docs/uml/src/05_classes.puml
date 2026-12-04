@@ -1,0 +1,82 @@
+@startuml
+title Diagramme de classes — Triad-Beverage-Delivery
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName DejaVu Sans
+skinparam roundCorner 8
+skinparam ArrowColor #222222
+skinparam BackgroundColor white
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor white
+skinparam classBorderColor #222222
+hide empty members
+
+class Utilisateur {
+  - id : Long
+  - nom : String
+  - telephone : String
+  - motDePasseHash : String
+  - role : Role
+  - deuxFaActif : Boolean
+  - totpSecret : String
+  - visite3dDebloquee : Boolean
+  - creeLe : DateTime
+  + seConnecter() : Boolean
+  + activerDeuxFa() : void
+  + verifierCodeTotp(code : String) : Boolean
+}
+class PointDepot {
+  - id : Long
+  - nom : String
+  - adresse : String
+  - latitude : Double
+  - longitude : Double
+}
+class Produit {
+  - id : Long
+  - nom : String
+  - type : String
+  - prix : Decimal
+  - imageUrl : String
+}
+class Livraison {
+  - id : Long
+  - clientTelephone : String
+  - statut : StatutLivraison
+  - latitude : Double
+  - longitude : Double
+  - montantPercu : Decimal
+  - dateHeure : DateTime
+  + calculerMontant() : Decimal
+  + prendreEnCharge(agent : Utilisateur) : void
+  + livrer(lat : Double, lon : Double, montant : Decimal) : void
+}
+class LigneLivraison {
+  - id : Long
+  - quantite : Integer
+  - prixUnitaire : Decimal
+  + sousTotal() : Decimal
+}
+class Parametre {
+  - cle : String
+  - valeur : String
+}
+enum Role <<enumeration>> {
+  client
+  agent
+  manager
+}
+enum StatutLivraison <<enumeration>> {
+  en_attente
+  en_cours
+  livree
+}
+
+Utilisateur "0..1" -- "0..*" Livraison : passe >\n{rôle client}
+Utilisateur "0..1" -- "0..*" Livraison : effectue >\n{rôle agent}
+PointDepot "0..1" -- "0..*" Livraison : retrait / départ >
+Livraison "1" *-- "0..*" LigneLivraison
+LigneLivraison "0..*" --> "1" Produit : concerne >
+Utilisateur ..> Role
+Livraison ..> StatutLivraison
+@enduml

@@ -61,6 +61,36 @@ def test_tournee_ne_contient_que_les_livraisons_du_jour(make_client):
     assert hier_id not in ids
 
 
+def test_tournee_expose_les_coordonnees_du_depot(make_client):
+    client, module, Session = make_client("agent")
+    now = datetime.now(timezone.utc)
+
+    with Session() as db:
+        agent = create_user(db, "agent")
+        headers = auth_headers_for(agent.id, agent.role)
+        depot = create_depot(
+            db,
+            nom="Dépôt carte",
+            adresse="Rue du port",
+            latitude=6.21,
+            longitude=1.33,
+        )
+        create_livraison(
+            db, agent_id=agent.id, point_depot_id=depot.id,
+            statut="en_attente", date_heure=now,
+        )
+        depot_id = depot.id
+
+    response = client.get("/tournee", headers=headers)
+    assert response.status_code == 200
+    livraison = response.json()[0]
+    assert livraison["point_depot_id"] == depot_id
+    assert livraison["point_depot"] == "Dépôt carte"
+    assert livraison["depot_adresse"] == "Rue du port"
+    assert livraison["depot_latitude"] == 6.21
+    assert livraison["depot_longitude"] == 1.33
+
+
 def test_livrer_refuse_une_position_trop_eloignee(make_client):
     client, module, Session = make_client("agent")
     now = datetime.now(timezone.utc)

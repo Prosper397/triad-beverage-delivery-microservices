@@ -24,6 +24,13 @@ L'application démarre sur http://127.0.0.1:5173.
 
 `.env` est ignoré par Git. Seul `.env.example` est versionné.
 
+## Cartes
+
+Les cartes client et agent utilisent **OpenStreetMap** via `leaflet` et ses
+tuiles publiques. Aucune clé API, aucun compte et aucune variable
+d'environnement ne sont nécessaires. Les itinéraires ouvrent le site public
+OpenStreetMap et la visite 360° s'appuie sur l'imagerie de rue libre Mapillary.
+
 ## Structure
 
 ```text
@@ -34,7 +41,7 @@ src/
   components/dashboard/  cartes KPI, graphiques, tableau et statut WebSocket
   config/         lecture des URLs d'API
   hooks/          chargement des ressources manager, socket temps réel
-  utils/          formats FCFA / dates, export CSV
+  utils/          formats FCFA / dates, export CSV, liens OpenStreetMap
   pages/          login, 2FA, dashboard manager, placeholders, 403, 404
   routes/         table de routage
 ```
@@ -64,7 +71,14 @@ src/
 - Tant qu'aucune trame métier n'est reçue, le badge affiche
   « Actualisation auto 30 s » ; il passe à « Temps réel » après la première.
   Le backend n'émet pour l'instant que la trame `connected`.
-- Les espaces client et agent restent des placeholders.
+- Les espaces **client** (`/client`) et **agent** (`/agent`) sont connectés aux
+  API : catalogue, panier, vérification de distance, commandes, tournée,
+  saisie de vente et objectifs du jour.
+- Les cartes client et agent affichent les dépôts et la position GPS dans
+  OpenStreetMap, avec liens d'itinéraire.
+- Pour tester les parcours GPS en local, utilisez les DevTools du navigateur
+  (Sensors/Capteurs → Location) avec `6.1319` / `1.2228`, la position du dépôt
+  de démonstration à Lomé.
 - Comptes de démonstration : voir `database/seed.py` (client, agent, manager).
 
 ## Scripts
