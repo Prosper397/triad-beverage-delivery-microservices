@@ -54,3 +54,29 @@ Le problème n'est donc pas un simple mot de passe erroné ni un mauvais format 
 ## État actuel
 
 Le `.env` n'a pas été modifié pendant cette étape. Les services continuent de tourner sur la base PostgreSQL locale `triad_demo`, ce qui permet de tester l'application sans dépendre de Supabase.
+
+## Mise à jour du 4 décembre 2026 : connexion rétablie
+
+La connexion avec le `DATABASE_URL` du `.env` répond désormais (`select 1` OK). Le projet Supabase a donc été restauré ou recréé entre-temps.
+
+État constaté avant migration :
+
+- tables présentes : `utilisateur`, `point_depot`, `produit`, `livraison`, `ligne_livraison`, `alembic_version` ;
+- version Alembic : `5d87f45c46b6` (baseline) ;
+- données : 3 utilisateurs, 1 dépôt, 3 produits, 1 livraison, 2 lignes.
+
+Un profil local `.env.supabase` (ignoré par Git, jamais affiché) a été créé à partir des variables du `.env`. `alembic upgrade head` y a appliqué :
+
+- `7c1d2e3f4a5b` : table `parametre` ;
+- `c63b90335318` : colonne `produit.image_url`.
+
+Vérifications après migration :
+
+- version Alembic : `c63b90335318` ;
+- table `parametre` présente ;
+- colonne `produit.image_url` présente ;
+- `image_url` renseigné pour les 3 produits de démo ;
+- aucune donnée supprimée (mêmes compteurs).
+
+Le `.env` n'a toujours pas été modifié et les services locaux continuent d'utiliser `triad_demo`.
+
