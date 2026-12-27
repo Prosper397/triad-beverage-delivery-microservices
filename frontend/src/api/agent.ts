@@ -56,6 +56,28 @@ export interface SaisieVentePayload {
   lignes: Array<{ produit_id: number; quantite: number }>
 }
 
+export interface GeocodeResult {
+  lat: number
+  lon: number
+  display_name: string
+}
+
+export interface RoutePoint {
+  lat: number
+  lon: number
+}
+
+export interface RouteGeometry {
+  type: 'LineString'
+  coordinates: Array<[number, number]>
+}
+
+export interface RouteResult {
+  geometry: RouteGeometry
+  distance: number
+  duration: number
+}
+
 async function get<T>(path: string): Promise<T> {
   const { data } = await agentApi.get<T>(path)
   return data
@@ -78,4 +100,8 @@ export const agentApiRoutes = {
   creerVente: (payload: SaisieVentePayload) => post<Livraison>('/ventes', payload),
   mesVentes: () => get<Livraison[]>('/mes-ventes'),
   produits: () => get<ProduitAgent[]>('/produits'),
+  geocode: (q: string) =>
+    get<GeocodeResult>(`/api/v1/geocode?q=${encodeURIComponent(q)}`),
+  route: (payload: { origin: RoutePoint; destination: RoutePoint }) =>
+    post<RouteResult>('/api/v1/route', payload),
 }

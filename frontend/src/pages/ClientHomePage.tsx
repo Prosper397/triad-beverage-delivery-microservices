@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 
-import { clientApiRoutes, type CommandeCreee } from '../api/client'
+import { clientApiRoutes, type CommandeCreee, type GeocodeResult, type RouteResult } from '../api/client'
 import { getErrorMessage } from '../api/errors'
 import { ROLE_LABEL } from '../auth/roles'
 import { useAuth } from '../auth/useAuth'
@@ -57,6 +57,14 @@ export function ClientHomePage() {
   const [visiteErreur, setVisiteErreur] = useState<string | null>(null)
   const [visiteMessage, setVisiteMessage] = useState<string | null>(null)
 
+  const [rechercheAdresse, setRechercheAdresse] = useState('')
+  const [adresseRecherchee, setAdresseRecherchee] = useState<GeocodeResult | null>(null)
+  const [geocodeEnCours, setGeocodeEnCours] = useState(false)
+  const [geocodeErreur, setGeocodeErreur] = useState<string | null>(null)
+  const [itineraireCalcule, setItineraireCalcule] = useState<RouteResult | null>(null)
+  const [itineraireEnCours, setItineraireEnCours] = useState(false)
+  const [itineraireErreur, setItineraireErreur] = useState<string | null>(null)
+
   const listeDepots = depots.data ?? []
   const depot =
     listeDepots.find((point) => point.id === depotChoisi) ?? listeDepots[0] ?? null
@@ -108,9 +116,16 @@ export function ClientHomePage() {
         title: 'Ma position',
         couleur: '#2563eb',
       })
+    } else if (adresseRecherchee) {
+      reperes.push({
+        id: 'adresse-recherchee',
+        position: { lat: adresseRecherchee.lat, lng: adresseRecherchee.lon },
+        title: adresseRecherchee.display_name,
+        couleur: '#f59e0b',
+      })
     }
     return reperes
-  }, [depot, positionCourante])
+  }, [depot, positionCourante, adresseRecherchee])
 
   const itineraire = depot
     ? lienItineraire(
@@ -118,6 +133,53 @@ export function ClientHomePage() {
         positionCourante,
       )
     : undefined
+
+  async function rechercherAdresse(): Promise<void> {
+    const q = rechercheAdresse.trim()
+    if (!q) {
+      setGeocodeErreur("Saisissez une adresse à rechercher.")
+      return
+    }
+    setGeocodeEnCours(true)
+    setGeocodeErreur(null)
+    setAdresseRecherchee(null)
+    setItineraireCalcule(null)
+    try {
+      const resultat = await clientApiRoutes.geocode(q)
+      setAdresseRecherchee(resultat)
+    } catch (erreur) {
+      setGeocodeErreur(getErrorMessage(erreur, 'Géocodage impossible.'))
+    } finally {
+      setGeocodeEnCours(false)
+    }
+  }
+
+  async function calculerItineraire(): Promise<void> {
+    if (!depot) return
+    const origine = positionCourante
+      ? { lat: positionCourante.latitude, lon: positionCourante.longitude }
+      : adresseRecherchee
+        ? { lat: adresseRecherchee.lat, lon: adresseRecherchee.lon }
+        : null
+    if (!origine) {
+      setItineraireErreur("Vérifiez votre position ou recherchez une adresse d'abord.")
+      return
+    }
+    setItineraireEnCours(true)
+    setItineraireErreur(null)
+    setItineraireCalcule(null)
+    try {
+      const resultat = await clientApiRoutes.route({
+        origin: origine,
+        destination: { lat: depot.latitude, lon: depot.longitude },
+      })
+      setItineraireCalcule(resultat)
+    } catch (erreur) {
+      setItineraireErreur(getErrorMessage(erreur, "Calcul d'itinéraire impossible."))
+    } finally {
+      setItineraireEnCours(false)
+    }
+  }
 
   function ajusterQuantite(produitId: number, delta: number): void {
     setQuantites((courantes) => {
@@ -404,6 +466,8 @@ export function ClientHomePage() {
                   onChange={(event) => {
                     setDepotChoisi(Number(event.target.value))
                     setPositionErreur(null)
+                    setItineraireCalcule(null)
+                    setItineraireErreur(null)
                   }}
                   className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-800 outline-none"
                 >
@@ -416,6 +480,47 @@ export function ClientHomePage() {
                 </select>
               </label>
 
+              <div className="mt-3">
+                <label className="block text-xs text-slate-500">
+                  Rechercher une adresse
+                  <div className="mt-1 flex gap-2">
+                    <input
+                      type="text"
+                      value={rechercheAdresse}
+                      onChange={(event) => setRechercheAdresse(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault()
+                          void rechercherAdresse()
+                        }
+                      }}
+                      placeholder="Ex. Abidjan, Cocody"
+                      className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-800 outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void rechercherAdresse()
+                      }}
+                      disabled={geocodeEnCours}
+                      className="shrink-0 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      {geocodeEnCours ? '...' : 'Rechercher'}
+                    </button>
+                  </div>
+                </label>
+                {geocodeErreur ? (
+                  <div className="mt-2">
+                    <FormAlert variant="error">{geocodeErreur}</FormAlert>
+                  </div>
+                ) : null}
+                {adresseRecherchee ? (
+                  <p className="mt-2 text-[11px] text-slate-500">
+                    Adresse trouvée : {adresseRecherchee.display_name}
+                  </p>
+                ) : null}
+              </div>
+
               <OsmMap
                 markers={reperesCarte}
                 center={{ lat: depot.latitude, lng: depot.longitude }}
@@ -423,6 +528,7 @@ export function ClientHomePage() {
                 heightClassName="h-44"
                 directionsUrl={itineraire}
                 directionsLabel="Itinéraire vers le dépôt"
+                routeGeometry={itineraireCalcule?.geometry ?? null}
                 fallback={
                   <div className="relative flex h-28 items-center justify-center overflow-hidden rounded-xl border border-emerald-100 bg-gradient-to-br from-brand-50 to-emerald-100">
                     <span className="absolute left-3 top-3 rounded bg-white/90 px-2 py-1 text-[11px] text-brand-700">
@@ -435,18 +541,40 @@ export function ClientHomePage() {
                 }
               />
 
-              <button
-                type="button"
-                onClick={() => {
-                  void verifierPosition()
-                }}
-                disabled={localisationEnCours}
-                className="mt-3 w-full rounded-xl border border-brand-200 bg-brand-50 py-2.5 text-xs font-semibold text-brand-700 transition hover:bg-brand-100 disabled:opacity-50"
-              >
-                {localisationEnCours
-                  ? 'Vérification en cours…'
-                  : 'Vérifier ma position'}
-              </button>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    void verifierPosition()
+                  }}
+                  disabled={localisationEnCours}
+                  className="rounded-xl border border-brand-200 bg-brand-50 py-2.5 text-xs font-semibold text-brand-700 transition hover:bg-brand-100 disabled:opacity-50"
+                >
+                  {localisationEnCours ? 'Vérification…' : 'Vérifier ma position'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void calculerItineraire()
+                  }}
+                  disabled={itineraireEnCours || (!positionCourante && !adresseRecherchee)}
+                  className="rounded-xl border border-blue-200 bg-blue-50 py-2.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:opacity-50"
+                >
+                  {itineraireEnCours ? 'Calcul…' : "Calculer l'itinéraire"}
+                </button>
+              </div>
+
+              {itineraireErreur ? (
+                <div className="mt-2">
+                  <FormAlert variant="error">{itineraireErreur}</FormAlert>
+                </div>
+              ) : null}
+              {itineraireCalcule ? (
+                <p className="mt-2 rounded-xl bg-blue-50 p-3 text-xs text-blue-700">
+                  Itinéraire calculé : {(itineraireCalcule.distance / 1000).toFixed(2)} km ·{' '}
+                  {Math.round(itineraireCalcule.duration / 60)} min.
+                </p>
+              ) : null}
 
               {positionErreur ? (
                 <div className="mt-3">

@@ -8,6 +8,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from common.database import get_db
+from common.geocoding import register_geocoding_routes
 from common.haversine import distance_km
 from common.internal_client import publish_event
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
@@ -32,6 +33,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+register_geocoding_routes(app)
 
 # -------- Schemas --------
 class RegisterRequest(BaseModel):

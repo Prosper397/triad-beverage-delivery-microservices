@@ -139,7 +139,7 @@ cd triad-beverage-delivery-microservices
 
 Le fichier `.env` contient des secrets : il ne doit jamais être commité.
 
-Les cartes ne demandent aucune configuration : elles reposent sur OpenStreetMap et ses tuiles libres, sans clé API ni compte. Les itinéraires ouvrent le site OpenStreetMap et la visite 360° utilise l'imagerie de rue libre Mapillary.
+Les cartes ne demandent aucune configuration : elles reposent sur OpenStreetMap et ses tuiles libres, sans clé API ni compte. La recherche d'adresse (géocodage / géocodage inverse) passe par Nominatim et le calcul d'itinéraire par OSRM, exposés par le backend sur `GET /api/v1/geocode?q=...`, `GET /api/v1/reverse?lat=...&lon=...` et `POST /api/v1/route` (cache mémoire 1 h, limitation Nominatim 1 req/s). Les itinéraires peuvent aussi s'ouvrir sur le site OpenStreetMap et la visite 360° utilise l'imagerie de rue libre Mapillary.
 
 ### 2. Lancer avec Docker Compose (recommandé)
 

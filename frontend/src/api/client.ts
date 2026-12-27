@@ -65,6 +65,34 @@ export interface CommandePayload extends DistancePayload {
   lignes: Array<{ produit_id: number; quantite: number }>
 }
 
+export interface GeocodeResult {
+  lat: number
+  lon: number
+  display_name: string
+}
+
+export interface ReverseGeocodeResult {
+  lat: number
+  lon: number
+  display_name: string
+}
+
+export interface RoutePoint {
+  lat: number
+  lon: number
+}
+
+export interface RouteGeometry {
+  type: 'LineString'
+  coordinates: Array<[number, number]>
+}
+
+export interface RouteResult {
+  geometry: RouteGeometry
+  distance: number
+  duration: number
+}
+
 async function get<T>(path: string): Promise<T> {
   const { data } = await clientApi.get<T>(path)
   return data
@@ -87,4 +115,10 @@ export const clientApiRoutes = {
   mesCommandes: () => get<Commande[]>('/mes-commandes'),
   statutVisite3d: () => get<VisiteStatut>('/visite-3d/statut'),
   debloquerVisite3d: () => post<VisiteDebloquee>('/visite-3d/debloquer'),
+  geocode: (q: string) =>
+    get<GeocodeResult>(`/api/v1/geocode?q=${encodeURIComponent(q)}`),
+  reverse: (lat: number, lon: number) =>
+    get<ReverseGeocodeResult>(`/api/v1/reverse?lat=${lat}&lon=${lon}`),
+  route: (payload: { origin: RoutePoint; destination: RoutePoint }) =>
+    post<RouteResult>('/api/v1/route', payload),
 }

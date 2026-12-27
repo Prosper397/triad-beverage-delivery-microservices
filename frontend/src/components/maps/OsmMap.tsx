@@ -17,6 +17,11 @@ export interface MapMarker {
   couleur?: string
 }
 
+export interface RouteGeometry {
+  type: 'LineString'
+  coordinates: Array<[number, number]>
+}
+
 interface OsmMapProps {
   markers: MapMarker[]
   center?: MapPosition
@@ -26,6 +31,8 @@ interface OsmMapProps {
   fallback?: ReactNode
   directionsUrl?: string
   directionsLabel?: string
+  /** Géométrie GeoJSON LineString ([lon, lat]) à tracer sur la carte. */
+  routeGeometry?: RouteGeometry | null
 }
 
 const COULEUR_DEPOT = '#145c45'
@@ -66,12 +73,14 @@ export function OsmMap({
   fallback = null,
   directionsUrl,
   directionsLabel = 'Ouvrir l’itinéraire sur OpenStreetMap',
+  routeGeometry = null,
 }: OsmMapProps) {
   const [echec, setEchec] = useState(false)
   const [tuilesIndisponibles, setTuilesIndisponibles] = useState(false)
   const conteneur = useRef<HTMLDivElement | null>(null)
   const carte = useRef<L.Map | null>(null)
   const reperes = useRef<L.Marker[]>([])
+  const traceItineraire = useRef<L.Polyline | null>(null)
 
   useEffect(() => {
     const noeud = conteneur.current
@@ -107,6 +116,8 @@ export function OsmMap({
     return () => {
       window.cancelAnimationFrame(rafraichir)
       observateur.disconnect()
+      traceItineraire.current?.remove()
+      traceItineraire.current = null
       reperes.current.forEach((repere) => repere.remove())
       reperes.current = []
       instance.remove()
@@ -130,6 +141,24 @@ export function OsmMap({
         .addTo(instance)
     })
 
+    traceItineraire.current?.remove()
+    traceItineraire.current = null
+    if (routeGeometry?.type === 'LineString' && routeGeometry.coordinates.length > 1) {
+      const points = routeGeometry.coordinates.map(
+        ([lon, lat]) => [lat, lon] as [number, number],
+      )
+      traceItineraire.current = L.polyline(points, {
+        color: '#2563eb',
+        weight: 5,
+        opacity: 0.85,
+      }).addTo(instance)
+      instance.fitBounds(traceItineraire.current.getBounds(), {
+        padding: [32, 32],
+        maxZoom: 16,
+      })
+      return
+    }
+
     const pointCentral = centreParDefaut(markers, center)
     if (markers.length <= 1) {
       instance.setView(
@@ -143,7 +172,7 @@ export function OsmMap({
       )
       instance.fitBounds(limites, { padding: [32, 32], maxZoom: zoom + 2 })
     }
-  }, [markers, center, zoom])
+  }, [markers, center, zoom, routeGeometry])
 
   const lien = directionsUrl ? (
     <a

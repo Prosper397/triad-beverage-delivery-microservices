@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 
-import { agentApiRoutes, type Livraison } from '../api/agent'
+import { agentApiRoutes, type GeocodeResult, type Livraison, type RouteResult } from '../api/agent'
 import { getErrorMessage } from '../api/errors'
 import { ROLE_LABEL } from '../auth/roles'
 import { useAuth } from '../auth/useAuth'
@@ -33,6 +33,15 @@ export function AgentHomePage() {
   const [localisationErreur, setLocalisationErreur] = useState<string | null>(
     null,
   )
+
+  const [rechercheAdresse, setRechercheAdresse] = useState('')
+  const [adresseRecherchee, setAdresseRecherchee] = useState<GeocodeResult | null>(null)
+  const [geocodeEnCours, setGeocodeEnCours] = useState(false)
+  const [geocodeErreur, setGeocodeErreur] = useState<string | null>(null)
+  const [depotRouteId, setDepotRouteId] = useState<number | null>(null)
+  const [itineraireCalcule, setItineraireCalcule] = useState<RouteResult | null>(null)
+  const [itineraireEnCours, setItineraireEnCours] = useState(false)
+  const [itineraireErreur, setItineraireErreur] = useState<string | null>(null)
 
   const pointsDepot = useMemo(() => {
     const connus = new Map<
@@ -86,9 +95,16 @@ export function AgentHomePage() {
         title: 'Ma position',
         couleur: '#2563eb',
       })
+    } else if (adresseRecherchee) {
+      reperes.push({
+        id: 'adresse-recherchee',
+        position: { lat: adresseRecherchee.lat, lng: adresseRecherchee.lon },
+        title: adresseRecherchee.display_name,
+        couleur: '#f59e0b',
+      })
     }
     return reperes
-  }, [pointsDepot, maPosition])
+  }, [pointsDepot, maPosition, adresseRecherchee])
 
   const { reload: reloadObjectifs } = objectifs
   const { reload: reloadTournee } = tournee
@@ -142,6 +158,58 @@ export function AgentHomePage() {
       setLocalisationErreur(getErrorMessage(erreur, 'Localisation impossible.'))
     } finally {
       setLocalisationEnCours(false)
+    }
+  }
+
+  async function rechercherAdresse(): Promise<void> {
+    const q = rechercheAdresse.trim()
+    if (!q) {
+      setGeocodeErreur("Saisissez une adresse à rechercher.")
+      return
+    }
+    setGeocodeEnCours(true)
+    setGeocodeErreur(null)
+    setAdresseRecherchee(null)
+    setItineraireCalcule(null)
+    try {
+      const resultat = await agentApiRoutes.geocode(q)
+      setAdresseRecherchee(resultat)
+    } catch (erreur) {
+      setGeocodeErreur(getErrorMessage(erreur, 'Géocodage impossible.'))
+    } finally {
+      setGeocodeEnCours(false)
+    }
+  }
+
+  async function calculerItineraire(): Promise<void> {
+    const depotId = depotRouteId ?? pointsDepot[0]?.id ?? null
+    const depot = pointsDepot.find((p) => p.id === depotId) ?? null
+    if (!depot) {
+      setItineraireErreur('Aucun dépôt sélectionné pour le calcul.')
+      return
+    }
+    const origine = maPosition
+      ? { lat: maPosition.latitude, lon: maPosition.longitude }
+      : adresseRecherchee
+        ? { lat: adresseRecherchee.lat, lon: adresseRecherchee.lon }
+        : null
+    if (!origine) {
+      setItineraireErreur("Localisez-vous ou recherchez une adresse d'abord.")
+      return
+    }
+    setItineraireEnCours(true)
+    setItineraireErreur(null)
+    setItineraireCalcule(null)
+    try {
+      const resultat = await agentApiRoutes.route({
+        origin: origine,
+        destination: { lat: depot.latitude, lon: depot.longitude },
+      })
+      setItineraireCalcule(resultat)
+    } catch (erreur) {
+      setItineraireErreur(getErrorMessage(erreur, "Calcul d'itinéraire impossible."))
+    } finally {
+      setItineraireEnCours(false)
     }
   }
 
@@ -234,12 +302,84 @@ export function AgentHomePage() {
             Repères verts : dépôts de vos livraisons. Repère bleu : votre
             position. Chaque livraison propose un lien d’itinéraire.
           </p>
-          {localisationErreur ? (
-            <div className="mt-3">
-              <FormAlert variant="error">{localisationErreur}</FormAlert>
-            </div>
-          ) : null}
-          {pointsDepot.length === 0 && !maPosition ? (
+
+          <div className="mt-3 space-y-2">
+            <label className="block text-xs text-slate-500">
+              Rechercher une adresse
+              <div className="mt-1 flex gap-2">
+                <input
+                  type="text"
+                  value={rechercheAdresse}
+                  onChange={(event) => setRechercheAdresse(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault()
+                      void rechercherAdresse()
+                    }
+                  }}
+                  placeholder="Ex. Abidjan, Cocody"
+                  className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-800 outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    void rechercherAdresse()
+                  }}
+                  disabled={geocodeEnCours}
+                  className="shrink-0 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                >
+                  {geocodeEnCours ? '...' : 'Rechercher'}
+                </button>
+              </div>
+            </label>
+            {geocodeErreur ? <FormAlert variant="error">{geocodeErreur}</FormAlert> : null}
+            {adresseRecherchee ? (
+              <p className="text-[11px] text-slate-500">
+                Adresse trouvée : {adresseRecherchee.display_name}
+              </p>
+            ) : null}
+
+            {pointsDepot.length > 0 ? (
+              <label className="block text-xs text-slate-500">
+                Dépôt destination (itinéraire)
+                <select
+                  value={depotRouteId ?? pointsDepot[0]?.id ?? ''}
+                  onChange={(event) => {
+                    setDepotRouteId(Number(event.target.value))
+                    setItineraireCalcule(null)
+                    setItineraireErreur(null)
+                  }}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-800 outline-none"
+                >
+                  {pointsDepot.map((point) => (
+                    <option key={point.id} value={point.id}>
+                      {point.nom}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={() => {
+                void calculerItineraire()
+              }}
+              disabled={itineraireEnCours || (!maPosition && !adresseRecherchee) || pointsDepot.length === 0}
+              className="w-full rounded-xl border border-blue-200 bg-blue-50 py-2.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:opacity-50"
+            >
+              {itineraireEnCours ? 'Calcul…' : "Calculer l'itinéraire"}
+            </button>
+            {itineraireErreur ? <FormAlert variant="error">{itineraireErreur}</FormAlert> : null}
+            {itineraireCalcule ? (
+              <p className="rounded-xl bg-blue-50 p-3 text-xs text-blue-700">
+                Itinéraire calculé : {(itineraireCalcule.distance / 1000).toFixed(2)} km ·{' '}
+                {Math.round(itineraireCalcule.duration / 60)} min.
+              </p>
+            ) : null}
+          </div>
+
+          {pointsDepot.length === 0 && !maPosition && !adresseRecherchee ? (
             <p className="mt-3 rounded-xl bg-slate-100 p-3 text-xs text-slate-500">
               Aucun dépôt géolocalisé pour l’instant. Prenez une livraison ou
               utilisez « Me localiser ».
@@ -254,6 +394,7 @@ export function AgentHomePage() {
               }
               zoom={14}
               heightClassName="h-48"
+              routeGeometry={itineraireCalcule?.geometry ?? null}
               fallback={
                 <div className="flex h-32 flex-col items-center justify-center rounded-xl border border-emerald-100 bg-gradient-to-br from-brand-50 to-emerald-100 text-center text-xs text-brand-700">
                   <span aria-hidden="true" className="text-2xl">

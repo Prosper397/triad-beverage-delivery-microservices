@@ -10,6 +10,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from common.database import get_db
+from common.geocoding import register_geocoding_routes
 from common.internal import verify_internal_request
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
 from common.parametres import (
@@ -38,6 +39,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+register_geocoding_routes(app)
 
 
 class DashboardWSManager:
