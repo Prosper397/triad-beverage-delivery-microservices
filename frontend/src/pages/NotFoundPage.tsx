@@ -1,21 +1,26 @@
-import { Link } from 'react-router-dom'
+import { Compass } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+
+import { Button } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
+import { EmptyState } from '../components/ui/EmptyState'
 
 export function NotFoundPage() {
+  const navigate = useNavigate()
+
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-4 px-5 text-center">
-      <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">
-        404
-      </span>
-      <h1 className="text-xl font-bold text-slate-900">Page introuvable</h1>
-      <p className="text-sm leading-relaxed text-slate-500">
-        Cette adresse ne correspond à aucun écran de l’application.
-      </p>
-      <Link
-        to="/"
-        className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700"
-      >
-        Retour à l’accueil
-      </Link>
+    <main className="grid min-h-dvh place-items-center px-4">
+      <title>Page introuvable — Triad</title>
+      <h1 className="sr-only">Page introuvable</h1>
+      <Card className="w-full max-w-md">
+        <EmptyState
+          icon={Compass}
+          title="Page introuvable"
+          action={<Button onClick={() => navigate('/')}>Retour à l’accueil</Button>}
+        >
+          Cette adresse ne correspond à aucun écran de l’application.
+        </EmptyState>
+      </Card>
     </main>
   )
 }

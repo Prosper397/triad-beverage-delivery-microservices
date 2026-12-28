@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 
 import { FormAlert } from '../FormAlert'
 import { Button, IconButton } from './Button'
@@ -19,7 +19,8 @@ export function Modal({ title, onClose, children, size = 'lg' }: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
-  useEffect(() => {
+  // useLayoutEffect : close() doit précéder le retrait du DOM pour rendre le focus.
+  useLayoutEffect(() => {
     const noeud = dialog.current
     noeud?.showModal()
     return () => noeud?.close()

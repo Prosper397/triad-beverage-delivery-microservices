@@ -1,6 +1,7 @@
 import * as L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ExternalLink } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { ATTRIBUTION_OSM, TUILE_OSM } from '../../utils/openStreetMap'
 
@@ -67,7 +68,7 @@ function centreParDefaut(
  */
 export function OsmMap({
   markers,
-  center,
+  center: centre,
   zoom = 14,
   heightClassName = 'h-44',
   fallback = null,
@@ -76,6 +77,13 @@ export function OsmMap({
   routeGeometry = null,
 }: OsmMapProps) {
   const [echec, setEchec] = useState(false)
+  // Un centre recréé à chaque rendu ne doit pas annuler les déplacements de l'utilisateur.
+  const lat = centre?.lat
+  const lng = centre?.lng
+  const center = useMemo(
+    () => (lat !== undefined && lng !== undefined ? { lat, lng } : undefined),
+    [lat, lng],
+  )
   const [tuilesIndisponibles, setTuilesIndisponibles] = useState(false)
   const conteneur = useRef<HTMLDivElement | null>(null)
   const carte = useRef<L.Map | null>(null)
@@ -179,17 +187,18 @@ export function OsmMap({
       href={directionsUrl}
       target="_blank"
       rel="noreferrer"
-      className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 underline"
+      className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand-700 underline underline-offset-2"
     >
-      {directionsLabel} ↗
+      {directionsLabel}
+      <ExternalLink aria-hidden="true" className="size-3.5" />
     </a>
   ) : null
 
   if (echec) {
     return (
-      <div className="mt-3">
+      <div>
         {fallback}
-        <p className="mt-2 text-[11px] text-amber-700">
+        <p className="text-sm text-warning">
           Carte OpenStreetMap indisponible : affichage schématique.
         </p>
         {lien}
@@ -198,16 +207,16 @@ export function OsmMap({
   }
 
   return (
-    <div className="mt-3">
-      <div className="relative isolate z-0 overflow-hidden rounded-xl border border-slate-200">
+    <div>
+      <div className="relative isolate z-0 overflow-hidden rounded-xl border border-line">
         <div
           ref={conteneur}
           role="region"
           aria-label="Carte OpenStreetMap"
-          className={`${heightClassName} w-full bg-slate-100`}
+          className={`${heightClassName} w-full bg-surface-sunken`}
         />
         {tuilesIndisponibles ? (
-          <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-white/90 px-2 py-1 text-center text-[10px] text-amber-700">
+          <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-white/90 px-2 py-1 text-center text-xs text-warning">
             Fond de carte indisponible hors ligne : les repères restent affichés.
           </p>
         ) : null}

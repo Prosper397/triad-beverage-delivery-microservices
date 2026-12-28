@@ -1,3 +1,4 @@
+import { Bike, Eye, EyeOff, LayoutDashboard, ShoppingBasket } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
@@ -8,8 +9,23 @@ import { ROLE_HOME, ROLE_LABEL, SELECTABLE_ROLES } from '../auth/roles'
 import { saveTwoFactorChallenge } from '../auth/twoFactorChallenge'
 import type { Role } from '../auth/types'
 import { useAuth } from '../auth/useAuth'
+import { AuthLayout } from '../components/auth/AuthLayout'
+import { DemoAccounts } from '../components/auth/DemoAccounts'
 import { FormAlert } from '../components/FormAlert'
-import { API_URLS } from '../config/env'
+import { Button, IconButton } from '../components/ui/Button'
+import { Input } from '../components/ui/Field'
+
+// Le mode « ngrok » est exclu à la compilation : les mots de passe n'y figurent
+// pas dans le code livré. Le nom d'hôte couvre tout autre déploiement public.
+const AFFICHER_COMPTES_DEMO =
+  import.meta.env.MODE !== 'ngrok' &&
+  ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
+
+const ROLE_ICON = {
+  client: ShoppingBasket,
+  agent: Bike,
+  manager: LayoutDashboard,
+} as const satisfies Record<Role, unknown>
 
 interface LocationState {
   from?: string
@@ -25,6 +41,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [visible, setVisible] = useState(false)
 
   if (status === 'authenticated' && user) {
     return <Navigate to={ROLE_HOME[user.role]} replace />
@@ -75,104 +92,90 @@ export function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10">
-      <div className="mb-8">
-        <span className="inline-flex items-center rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-700">
-          Triad
-        </span>
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-          Livraison de boissons
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-500">
-          Choisissez votre espace, puis connectez-vous avec votre téléphone et
-          votre mot de passe.
-        </p>
-        {from ? (
-          <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
-            Accès protégé : connectez-vous pour continuer vers {from}.
-          </p>
-        ) : null}
-      </div>
+    <AuthLayout>
+      <title>Connexion — Triad</title>
+      <h1 className="text-2xl font-bold text-slate-900">Bienvenue</h1>
+      <p className="mt-1 text-sm text-slate-600">
+        Choisissez votre espace, puis connectez-vous.
+      </p>
+      {from ? (
+        <div className="mt-4">
+          <FormAlert variant="info">Connectez-vous pour accéder à cette page.</FormAlert>
+        </div>
+      ) : null}
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-      >
+      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <fieldset>
-          <legend className="mb-2 block text-xs font-medium text-slate-600">
-            Espace
-          </legend>
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+          <legend className="mb-1.5 text-sm font-medium text-slate-800">Espace</legend>
+          <div className="grid grid-cols-3 gap-2">
             {SELECTABLE_ROLES.map((value) => {
               const selected = value === role
+              const Icon = ROLE_ICON[value]
               return (
                 <button
                   key={value}
                   type="button"
                   aria-pressed={selected}
                   onClick={() => selectRole(value)}
-                  className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
+                  className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border-2 px-1 text-xs font-semibold transition sm:text-sm ${
                     selected
-                      ? 'bg-white text-brand-700 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-700'
+                      ? 'border-brand-600 bg-brand-50 text-brand-700'
+                      : 'border-line text-slate-700 hover:border-brand-300'
                   }`}
                 >
+                  <Icon aria-hidden="true" className="size-5" />
                   {ROLE_LABEL[value]}
                 </button>
               )
             })}
           </div>
-          <p className="mt-2 text-center text-[10px] text-slate-400">
-            API : {API_URLS[role]}
-          </p>
         </fieldset>
 
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-slate-600">
-            Téléphone
-          </span>
-          <input
-            type="tel"
-            name="telephone"
-            autoComplete="tel"
-            required
-            value={telephone}
-            onChange={(event) => setTelephone(event.target.value)}
-            placeholder="90000001"
-            className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
-          />
-        </label>
+        <Input
+          label="Téléphone"
+          type="tel"
+          name="telephone"
+          autoComplete="tel"
+          required
+          value={telephone}
+          onChange={(event) => setTelephone(event.target.value)}
+          placeholder="90 00 00 00"
+        />
 
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-slate-600">
-            Mot de passe
-          </span>
-          <input
-            type="password"
-            name="mot_de_passe"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
-          />
-        </label>
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {submitting ? 'Connexion…' : `Se connecter (${ROLE_LABEL[role]})`}
-        </button>
+        <Input
+          label="Mot de passe"
+          type={visible ? 'text' : 'password'}
+          name="mot_de_passe"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          trailing={
+            <IconButton
+              icon={visible ? EyeOff : Eye}
+              label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+              onClick={() => setVisible((valeur) => !valeur)}
+              className="size-9"
+            />
+          }
+        />
 
         {error ? <FormAlert variant="error">{error}</FormAlert> : null}
+
+        <Button type="submit" size="lg" loading={submitting} className="w-full">
+          {submitting ? 'Connexion…' : 'Se connecter'}
+        </Button>
       </form>
 
-      <p className="mt-6 text-center text-[11px] leading-relaxed text-slate-400">
-        Aucune donnée métier n’est chargée à cette étape : seule
-        l’authentification est branchée.
-      </p>
-    </main>
+      {AFFICHER_COMPTES_DEMO ? (
+        <DemoAccounts
+          onSelect={(roleDemo, telephoneDemo, motDePasse) => {
+            selectRole(roleDemo)
+            setTelephone(telephoneDemo)
+            setPassword(motDePasse)
+          }}
+        />
+      ) : null}
+    </AuthLayout>
   )
 }

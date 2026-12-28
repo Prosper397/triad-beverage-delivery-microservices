@@ -146,6 +146,7 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
         onRecherche={setRecherche}
         type={typeChoisi}
         onType={setTypeChoisi}
+        resultats={produitsFiltres.length}
       />
       <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
         {produits.length === 0 ? (

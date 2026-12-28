@@ -5,15 +5,23 @@ import { RequireRole } from '../auth/RequireRole'
 import { ROLE_HOME } from '../auth/roles'
 import { useAuth } from '../auth/useAuth'
 import { PageLoader } from '../components/PageLoader'
-import { AgentHomePage } from '../pages/AgentHomePage'
-import { ClientHomePage } from '../pages/ClientHomePage'
 import { LoginPage } from '../pages/LoginPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { TwoFactorPage } from '../pages/TwoFactorPage'
 import { UnauthorizedPage } from '../pages/UnauthorizedPage'
 
-// recharts est lourd : le dashboard gestionnaire est chargé à la demande
-// pour ne pas alourdir /login et les autres espaces.
+// Chaque espace est chargé à la demande : /login ne télécharge ni la carte
+// (Leaflet) ni les graphiques (Recharts).
+const ClientHomePage = lazy(() =>
+  import('../pages/ClientHomePage').then((module) => ({
+    default: module.ClientHomePage,
+  })),
+)
+const AgentHomePage = lazy(() =>
+  import('../pages/AgentHomePage').then((module) => ({
+    default: module.AgentHomePage,
+  })),
+)
 const ManagerHomePage = lazy(() =>
   import('../pages/ManagerHomePage').then((module) => ({
     default: module.ManagerHomePage,
@@ -63,11 +71,25 @@ export function AppRoutes() {
       <Route path="/2fa" element={<TwoFactorPage />} />
 
       <Route element={<RequireRole roles={['client']} />}>
-        <Route path="/client" element={<ClientHomePage />} />
+        <Route
+          path="/client"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <ClientHomePage />
+            </Suspense>
+          }
+        />
       </Route>
 
       <Route element={<RequireRole roles={['agent']} />}>
-        <Route path="/agent" element={<AgentHomePage />} />
+        <Route
+          path="/agent"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <AgentHomePage />
+            </Suspense>
+          }
+        />
       </Route>
 
       <Route element={<RequireRole roles={['manager']} />}>

@@ -1,0 +1,52 @@
+import { MapPin, Radio, Wine } from 'lucide-react'
+import type { ReactNode } from 'react'
+
+import { Logo } from '../layout/Logo'
+
+const ATOUTS = [
+  { icon: Wine, texte: 'Sodas, jus, eaux et bières du marché togolais' },
+  { icon: MapPin, texte: 'Commande validée au point de dépôt, par GPS' },
+  { icon: Radio, texte: 'Ventes et livraisons suivies en temps réel' },
+] as const
+
+/** Cadre commun à la connexion et à la vérification en deux étapes. */
+export function AuthLayout({ children }: { children: ReactNode }) {
+  return (
+    <main className="grid min-h-dvh place-items-center px-4 py-8 sm:px-6">
+      <div className="grid w-full max-w-md animate-rise overflow-hidden rounded-3xl border border-line bg-white shadow-overlay lg:max-w-5xl lg:grid-cols-2">
+        <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-800 p-10 text-white lg:flex">
+          <img
+            src="/images/produits/jus-bissap.webp"
+            alt=""
+            className="absolute inset-0 size-full object-cover opacity-25"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-800/80 to-brand-800/60" />
+          <div className="relative">
+            <Logo inverse />
+          </div>
+          <div className="relative mt-24">
+            <p className="font-display text-3xl font-bold leading-tight">
+              Vos boissons, au point de dépôt le plus proche.
+            </p>
+            <ul className="mt-8 space-y-4">
+              {ATOUTS.map(({ icon: Icon, texte }) => (
+                <li key={texte} className="flex items-center gap-3 text-sm text-brand-50">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 text-accent-400">
+                    <Icon aria-hidden="true" className="size-4.5" />
+                  </span>
+                  {texte}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="p-6 sm:p-10">
+          <div className="mb-8 lg:hidden">
+            <Logo />
+          </div>
+          {children}
+        </div>
+      </div>
+    </main>
+  )
+}

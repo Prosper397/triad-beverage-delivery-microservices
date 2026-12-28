@@ -3,7 +3,7 @@ import type { Coordonnees } from './geolocation'
 const RAYON_TERRE_KM = 6371
 
 /** Distance Haversine en km. L'API reste seule juge de la distance autorisée. */
-function distanceKm(a: Coordonnees, b: Coordonnees): number {
+export function distanceKm(a: Coordonnees, b: Coordonnees): number {
   const rad = (degres: number) => (degres * Math.PI) / 180
   const h =
     Math.sin(rad(b.latitude - a.latitude) / 2) ** 2 +

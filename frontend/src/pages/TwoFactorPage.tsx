@@ -1,3 +1,4 @@
+import { ArrowLeft, ShieldCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 
@@ -10,7 +11,10 @@ import {
   readTwoFactorChallenge,
 } from '../auth/twoFactorChallenge'
 import { useAuth } from '../auth/useAuth'
+import { AuthLayout } from '../components/auth/AuthLayout'
 import { FormAlert } from '../components/FormAlert'
+import { Button } from '../components/ui/Button'
+import { Input } from '../components/ui/Field'
 
 export function TwoFactorPage() {
   const { status, user, signIn } = useAuth()
@@ -78,67 +82,44 @@ export function TwoFactorPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10">
-      <div className="mb-8">
-        <span className="inline-flex items-center rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-700">
-          Triad
-        </span>
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-          Vérification en deux étapes
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-500">
-          Espace {ROLE_LABEL[activeChallenge.role]}. Ouvrez votre application
-          d’authentification et saisissez le code à 6 chiffres.
-        </p>
-      </div>
+    <AuthLayout>
+      <title>Vérification — Triad</title>
+      <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600">
+        <ShieldCheck aria-hidden="true" className="size-6" />
+      </span>
+      <h1 className="mt-4 text-2xl font-bold text-slate-900">Vérification en deux étapes</h1>
+      <p className="mt-1 text-sm leading-relaxed text-slate-600">
+        Espace {ROLE_LABEL[activeChallenge.role]}. Saisissez le code à 6 chiffres
+        de votre application d’authentification.
+      </p>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-      >
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-slate-600">
-            Code 2FA
-          </span>
-          <input
-            type="text"
-            name="code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]*"
-            maxLength={6}
-            required
-            autoFocus
-            value={code}
-            onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
-            placeholder="123456"
-            className="w-full rounded-xl border border-slate-300 px-3 py-3 text-center text-xl tracking-[0.4em] outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
-          />
-        </label>
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {submitting ? 'Vérification…' : 'Valider le code'}
-        </button>
+      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+        <Input
+          label="Code de vérification"
+          type="text"
+          name="code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]*"
+          maxLength={6}
+          required
+          autoFocus
+          value={code}
+          onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+          placeholder="123456"
+          hint="Le code change toutes les 30 secondes."
+          inputClassName="py-3 text-center text-xl font-semibold tracking-[0.4em]"
+        />
 
         {error ? <FormAlert variant="error">{error}</FormAlert> : null}
 
-        <button
-          type="button"
-          onClick={backToLogin}
-          className="w-full rounded-xl border border-slate-300 px-4 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100"
-        >
+        <Button type="submit" size="lg" loading={submitting} className="w-full">
+          {submitting ? 'Vérification…' : 'Valider le code'}
+        </Button>
+        <Button variant="ghost" icon={ArrowLeft} onClick={backToLogin} className="w-full">
           Revenir à la connexion
-        </button>
+        </Button>
       </form>
-
-      <p className="mt-6 text-center text-[11px] leading-relaxed text-slate-400">
-        Le code temporaire expire rapidement. En cas d’échec, reconnectez-vous
-        pour obtenir un nouveau jeton.
-      </p>
-    </main>
+    </AuthLayout>
   )
 }

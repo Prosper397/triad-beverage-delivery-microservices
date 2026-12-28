@@ -8,11 +8,15 @@ interface ResourceState<T> {
   loading: boolean
 }
 
+export interface ApiResource<T> extends ResourceState<T> {
+  reload: () => Promise<void>
+}
+
 /**
  * Charge une ressource API et expose un `reload` stable.
  * Le loader doit être stable (constante au niveau module) pour éviter les boucles.
  */
-export function useApiResource<T>(load: () => Promise<T>) {
+export function useApiResource<T>(load: () => Promise<T>): ApiResource<T> {
   const [state, setState] = useState<ResourceState<T>>({
     data: null,
     error: null,
