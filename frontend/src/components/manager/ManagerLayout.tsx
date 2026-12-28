@@ -38,6 +38,9 @@ const NAVIGATION = [
   { to: '/manager/parametres', label: 'Paramètres', icon: Settings, end: false },
 ] as const
 
+const PAGES_AVEC_VENTES = /^\/manager(\/livraisons)?\/?$/
+const REGROUPEMENT_MS = 400
+
 interface SidebarProps {
   profil: { nom: string; telephone: string; deux_fa_actif: boolean } | null
   onNavigate?: () => void
@@ -153,9 +156,12 @@ export function ManagerLayout() {
   const toast = useToast()
   const { pathname } = useLocation()
   const profil = useApiResource(managerApiRoutes.me)
-  const ventes = useApiResource(managerApiRoutes.sales)
+  // Requête la plus lourde : seulement sur les deux pages qui l'affichent.
+  const ventesUtiles = PAGES_AVEC_VENTES.test(pathname)
+  const ventes = useApiResource(managerApiRoutes.sales, ventesUtiles)
   const [menuOuvert, setMenuOuvert] = useState(false)
   const listeners = useRef(new Set<() => void>())
+  const rechargement = useRef<number | undefined>(undefined)
 
   const subscribe = useCallback((listener: () => void) => {
     const courants = listeners.current
@@ -168,9 +174,16 @@ export function ManagerLayout() {
   const { status } = useManagerDashboardSocket(token, (message) => {
     if (message.type === 'connected') return
     if (message.message) toast(message.message, 'info')
-    void ventes.reload()
-    for (const listener of listeners.current) listener()
+    // Une rafale d'événements ne déclenche qu'un seul rechargement.
+    window.clearTimeout(rechargement.current)
+    rechargement.current = window.setTimeout(() => {
+      managerApiRoutes.invalidate()
+      if (ventesUtiles) void ventes.reload()
+      for (const listener of listeners.current) listener()
+    }, REGROUPEMENT_MS)
   })
+
+  useEffect(() => () => window.clearTimeout(rechargement.current), [])
 
   useEffect(() => {
     window.scrollTo(0, 0)

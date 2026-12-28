@@ -1,4 +1,5 @@
 import { agentApi } from './index'
+import { createRequests } from './requests'
 
 export interface ProduitAgent {
   id: number
@@ -86,15 +87,7 @@ export interface RouteResult {
   duration: number
 }
 
-async function get<T>(path: string): Promise<T> {
-  const { data } = await agentApi.get<T>(path)
-  return data
-}
-
-async function post<T>(path: string, payload?: unknown): Promise<T> {
-  const { data } = await agentApi.post<T>(path, payload)
-  return data
-}
+const { get, post } = createRequests(agentApi)
 
 /** Endpoints exposés par microservice-agent. */
 export const agentApiRoutes = {

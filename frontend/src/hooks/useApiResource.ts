@@ -15,8 +15,12 @@ export interface ApiResource<T> extends ResourceState<T> {
 /**
  * Charge une ressource API et expose un `reload` stable.
  * Le loader doit être stable (constante au niveau module) pour éviter les boucles.
+ * Avec `actif` à false, rien n'est chargé tant que la donnée n'est pas utile.
  */
-export function useApiResource<T>(load: () => Promise<T>): ApiResource<T> {
+export function useApiResource<T>(
+  load: () => Promise<T>,
+  actif = true,
+): ApiResource<T> {
   const [state, setState] = useState<ResourceState<T>>({
     data: null,
     error: null,
@@ -45,8 +49,8 @@ export function useApiResource<T>(load: () => Promise<T>): ApiResource<T> {
   }, [load])
 
   useEffect(() => {
-    void reload()
-  }, [reload])
+    if (actif) void reload()
+  }, [actif, reload])
 
   return { ...state, reload }
 }

@@ -1,4 +1,5 @@
 import { clientApi } from './index'
+import { createRequests } from './requests'
 
 export interface Produit {
   id: number
@@ -82,15 +83,7 @@ export interface RouteResult {
   duration: number
 }
 
-async function get<T>(path: string): Promise<T> {
-  const { data } = await clientApi.get<T>(path)
-  return data
-}
-
-async function post<T>(path: string, payload?: unknown): Promise<T> {
-  const { data } = await clientApi.post<T>(path, payload)
-  return data
-}
+const { get, post } = createRequests(clientApi)
 
 /** Endpoints exposés par microservice-client. */
 export const clientApiRoutes = {

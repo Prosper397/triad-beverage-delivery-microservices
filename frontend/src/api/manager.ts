@@ -1,4 +1,5 @@
 import { managerApi } from './index'
+import { createRequests } from './requests'
 
 export interface BestAgent {
   id: number
@@ -142,27 +143,12 @@ export interface RouteResult {
   duration: number
 }
 
-async function get<T>(path: string, timeout?: number): Promise<T> {
-  const { data } = await managerApi.get<T>(path, { timeout })
-  return data
-}
-
-async function post<T>(path: string, payload: unknown): Promise<T> {
-  const { data } = await managerApi.post<T>(path, payload)
-  return data
-}
-
-async function put<T>(path: string, payload: unknown): Promise<T> {
-  const { data } = await managerApi.put<T>(path, payload)
-  return data
-}
-
-async function remove(path: string): Promise<void> {
-  await managerApi.delete(path)
-}
+const { get, post, put, remove, invalidate } = createRequests(managerApi)
 
 /** Endpoints de l'administration manager, exposés par microservice-manager. */
 export const managerApiRoutes = {
+  /** À appeler quand un autre utilisateur a modifié les données. */
+  invalidate,
   me: () => get<ManagerProfil>('/me'),
   summary: () => get<DashboardSummary>('/dashboard/summary'),
   salesLast7Days: () => get<DailySales[]>('/ventes/7jours'),

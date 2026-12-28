@@ -45,8 +45,8 @@ function toApiError(error: AxiosError<FastApiErrorBody>): ApiError {
       status,
       message:
         error.code === AxiosError.ECONNABORTED
-          ? 'Le serveur met trop de temps à répondre. Réessayez.'
-          : 'Serveur injoignable. Vérifiez votre connexion, puis réessayez.',
+          ? 'Le serveur ne répond pas pour le moment. Réessayez dans un instant.'
+          : 'Connexion au serveur impossible. Vérifiez votre connexion internet, puis réessayez.',
     }
   }
 

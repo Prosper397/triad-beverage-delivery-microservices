@@ -6,7 +6,7 @@ import type { ApiResource } from '../../hooks/useApiResource'
 
 export interface ManagerContext {
   profil: ApiResource<ManagerProfil>
-  /** Chargées une seule fois pour le tableau de bord et la page Livraisons. */
+  /** Partagées par le tableau de bord et la page Livraisons, chargées là seulement. */
   ventes: ApiResource<Sale[]>
   /** Abonne la page aux événements métier reçus en temps réel. */
   subscribe: (listener: () => void) => () => void
