@@ -20,8 +20,9 @@ export interface DashboardSocketState {
   hasBusinessEvent: boolean
 }
 
+/** Accepte une URL d'API absolue (local) ou relative au domaine courant (proxy). */
 function buildSocketUrl(token: string): string {
-  const url = new URL('/ws/dashboard', API_URLS.manager)
+  const url = new URL(`${API_URLS.manager}/ws/dashboard`, window.location.origin)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
   url.searchParams.set('token', token)
   return url.toString()
