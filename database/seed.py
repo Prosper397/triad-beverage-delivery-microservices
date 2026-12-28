@@ -57,7 +57,7 @@ PRODUITS = [
         "nom": "Fanta Orange 33cl",
         "type": "soda",
         "prix": Decimal("400.00"),
-        "image_url": "/images/produits/soda-orange.svg",
+        "image_url": "/images/produits/soda-orange.webp",
     },
     {
         "nom": "Coca-Cola 1,5L",
@@ -69,7 +69,7 @@ PRODUITS = [
         "nom": "Youki Cocktail 30cl",
         "type": "soda",
         "prix": Decimal("300.00"),
-        "image_url": "/images/produits/soda-cocktail.svg",
+        "image_url": "/images/produits/soda-cocktail.webp",
     },
     {
         "nom": "Eau Vitale 1,5L",
@@ -87,31 +87,31 @@ PRODUITS = [
         "nom": "Bissap 50cl",
         "type": "jus",
         "prix": Decimal("500.00"),
-        "image_url": "/images/produits/jus-bissap.svg",
+        "image_url": "/images/produits/jus-bissap.webp",
     },
     {
         "nom": "Gnamankoudji (gingembre) 50cl",
         "type": "jus",
         "prix": Decimal("500.00"),
-        "image_url": "/images/produits/jus-gingembre.svg",
+        "image_url": "/images/produits/jus-gingembre.webp",
     },
     {
         "nom": "Jus d'ananas 50cl",
         "type": "jus",
         "prix": Decimal("600.00"),
-        "image_url": "/images/produits/jus-ananas.svg",
+        "image_url": "/images/produits/jus-ananas.webp",
     },
     {
         "nom": "Awooyo 33cl",
         "type": "biere",
         "prix": Decimal("450.00"),
-        "image_url": "/images/produits/biere.svg",
+        "image_url": "/images/produits/biere.webp",
     },
     {
         "nom": "Flag 33cl",
         "type": "biere",
         "prix": Decimal("450.00"),
-        "image_url": "/images/produits/biere.svg",
+        "image_url": "/images/produits/biere.webp",
     },
     {
         "nom": "Red Bull 25cl",
@@ -123,7 +123,7 @@ PRODUITS = [
         "nom": "Yogo 33cl",
         "type": "laitier",
         "prix": Decimal("500.00"),
-        "image_url": "/images/produits/laitier.svg",
+        "image_url": "/images/produits/laitier.webp",
     },
 ]
 
