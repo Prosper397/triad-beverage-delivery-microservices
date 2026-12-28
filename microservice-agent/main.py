@@ -4,7 +4,7 @@ from decimal import Decimal
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from sqlalchemy import func, select, text
+from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from common.database import get_db
@@ -210,13 +210,20 @@ def ma_tournee(user: Utilisateur = Depends(require_role("agent")), db: Session =
     aujourd_hui = datetime.now(timezone.utc).date()
     debut = datetime(aujourd_hui.year, aujourd_hui.month, aujourd_hui.day, tzinfo=timezone.utc)
     fin = debut + timedelta(days=1)
+    # date_heure est la date de commande : une livraison en cours reste visible
+    # même si la commande date d'un autre jour, sinon elle ne pourrait plus être terminée.
     livraisons = db.scalars(
         select(Livraison)
         .where(
             Livraison.agent_id == user.id,
-            Livraison.statut.in_(["en_attente", "en_cours"]),
-            Livraison.date_heure >= debut,
-            Livraison.date_heure < fin,
+            or_(
+                Livraison.statut == "en_cours",
+                and_(
+                    Livraison.statut == "en_attente",
+                    Livraison.date_heure >= debut,
+                    Livraison.date_heure < fin,
+                ),
+            ),
         )
         .order_by(Livraison.date_heure.desc())
     ).all()
@@ -228,6 +235,22 @@ def livraisons_disponibles(user: Utilisateur = Depends(require_role("agent")), d
     livraisons = db.scalars(
         select(Livraison).where(Livraison.statut == "en_attente", Livraison.agent_id.is_(None))
         .order_by(Livraison.date_heure.asc())
+    ).all()
+    return [_serialize_livraison(v, db) for v in livraisons]
+
+
+@app.get("/livraisons/terminees")
+def livraisons_terminees(user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
+    """Dernières commandes clients livrées par l'agent (hors ventes directes)."""
+    livraisons = db.scalars(
+        select(Livraison)
+        .where(
+            Livraison.agent_id == user.id,
+            Livraison.statut == "livree",
+            Livraison.client_id.is_not(None),
+        )
+        .order_by(Livraison.date_heure.desc())
+        .limit(10)
     ).all()
     return [_serialize_livraison(v, db) for v in livraisons]
 
@@ -341,8 +364,12 @@ async def saisir_vente(payload: SaisieVenteRequest, user: Utilisateur = Depends(
 
 @app.get("/mes-ventes")
 def mes_ventes(user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
+    # Une vente saisie par l'agent n'a pas de client_id, contrairement à une commande client.
     ventes = db.scalars(
-        select(Livraison).where(Livraison.agent_id == user.id).order_by(Livraison.date_heure.desc()).limit(100)
+        select(Livraison)
+        .where(Livraison.agent_id == user.id, Livraison.client_id.is_(None))
+        .order_by(Livraison.date_heure.desc())
+        .limit(100)
     ).all()
     return [_serialize_livraison(v, db) for v in ventes]
 

@@ -24,12 +24,17 @@ export function AgentHomePage() {
   const objectifs = useApiResource(agentApiRoutes.objectifs)
   const tournee = useApiResource(agentApiRoutes.tournee)
   const disponibles = useApiResource(agentApiRoutes.disponibles)
+  const terminees = useApiResource(agentApiRoutes.terminees)
   const ventes = useApiResource(agentApiRoutes.mesVentes)
   const produits = useApiResource(agentApiRoutes.produits)
   const listeDepots = useApiResource(agentApiRoutes.pointsDepot)
 
   const [actionEnCours, setActionEnCours] = useState<number | null>(null)
-  const [actionErreur, setActionErreur] = useState<string | null>(null)
+  const [actionErreur, setActionErreur] = useState<{
+    livraisonId: number
+    message: string
+  } | null>(null)
+  const [confirmation, setConfirmation] = useState<string | null>(null)
   const [maPosition, setMaPosition] = useState<Coordonnees | null>(null)
   const [localisationEnCours, setLocalisationEnCours] = useState(false)
   const [localisationErreur, setLocalisationErreur] = useState<string | null>(
@@ -123,23 +128,35 @@ export function AgentHomePage() {
   const { reload: reloadObjectifs } = objectifs
   const { reload: reloadTournee } = tournee
   const { reload: reloadDisponibles } = disponibles
+  const { reload: reloadTerminees } = terminees
   const { reload: reloadVentes } = ventes
 
   const recharger = useCallback(() => {
     void reloadObjectifs()
     void reloadTournee()
     void reloadDisponibles()
+    void reloadTerminees()
     void reloadVentes()
-  }, [reloadObjectifs, reloadTournee, reloadDisponibles, reloadVentes])
+  }, [
+    reloadObjectifs,
+    reloadTournee,
+    reloadDisponibles,
+    reloadTerminees,
+    reloadVentes,
+  ])
 
   async function prendre(livraison: Livraison): Promise<void> {
     setActionEnCours(livraison.id)
     setActionErreur(null)
+    setConfirmation(null)
     try {
       await agentApiRoutes.prendre(livraison.id)
       recharger()
     } catch (erreur) {
-      setActionErreur(getErrorMessage(erreur, 'Prise en charge impossible.'))
+      setActionErreur({
+        livraisonId: livraison.id,
+        message: getErrorMessage(erreur, 'Prise en charge impossible.'),
+      })
     } finally {
       setActionEnCours(null)
     }
@@ -148,6 +165,7 @@ export function AgentHomePage() {
   async function livrer(livraison: Livraison): Promise<void> {
     setActionEnCours(livraison.id)
     setActionErreur(null)
+    setConfirmation(null)
     try {
       const coordonnees = await lirePosition()
       await agentApiRoutes.livrer(
@@ -155,9 +173,13 @@ export function AgentHomePage() {
         coordonnees.latitude,
         coordonnees.longitude,
       )
+      setConfirmation(`Livraison #${livraison.id} terminée : le client a été livré.`)
       recharger()
     } catch (erreur) {
-      setActionErreur(getErrorMessage(erreur, 'Livraison impossible.'))
+      setActionErreur({
+        livraisonId: livraison.id,
+        message: `Livraison non terminée. ${getErrorMessage(erreur, 'Réessayez.')}`,
+      })
     } finally {
       setActionEnCours(null)
     }
@@ -289,10 +311,6 @@ export function AgentHomePage() {
             void objectifs.reload()
           }}
         />
-
-        {actionErreur ? (
-          <FormAlert variant="error">{actionErreur}</FormAlert>
-        ) : null}
 
         <section className={CARD}>
           <div className="flex items-center justify-between gap-2">
@@ -455,6 +473,11 @@ export function AgentHomePage() {
                   positionAgent={maPosition}
                   actionLabel="Prendre en charge"
                   busy={actionEnCours === livraison.id}
+                  erreur={
+                    actionErreur?.livraisonId === livraison.id
+                      ? actionErreur.message
+                      : null
+                  }
                   onAction={(selection) => {
                     void prendre(selection)
                   }}
@@ -479,6 +502,11 @@ export function AgentHomePage() {
               Actualiser
             </button>
           </div>
+          {confirmation ? (
+            <div className="mt-3">
+              <FormAlert variant="success">{confirmation}</FormAlert>
+            </div>
+          ) : null}
           {tournee.error && !tournee.data ? (
             <div className="mt-3">
               <RetryError
@@ -504,12 +532,65 @@ export function AgentHomePage() {
                   actionLabel="Terminer avec GPS"
                   variant="outline"
                   busy={actionEnCours === livraison.id}
+                  erreur={
+                    actionErreur?.livraisonId === livraison.id
+                      ? actionErreur.message
+                      : null
+                  }
                   onAction={(selection) => {
                     void livrer(selection)
                   }}
                 />
               ))}
             </div>
+          )}
+        </section>
+
+        <section className={CARD}>
+          <h2 className="text-sm font-semibold text-slate-900">
+            Livraisons terminées
+          </h2>
+          {terminees.error && !terminees.data ? (
+            <div className="mt-3">
+              <RetryError
+                message={terminees.error}
+                onRetry={() => {
+                  void terminees.reload()
+                }}
+              />
+            </div>
+          ) : !terminees.data ? (
+            <p className="mt-3 text-xs text-slate-400">Chargement…</p>
+          ) : terminees.data.length === 0 ? (
+            <p className="mt-3 text-xs text-slate-400">
+              Aucune livraison terminée.
+            </p>
+          ) : (
+            <ul className="mt-3 divide-y divide-slate-100">
+              {terminees.data.map((livraison) => (
+                <li
+                  key={livraison.id}
+                  className="flex items-center justify-between gap-2 py-2.5 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-slate-700">
+                      #{livraison.id} · {livraison.client_telephone}
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Commande du {formatDateTime(livraison.date_heure)}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                      Livrée
+                    </span>
+                    <p className="mt-1 font-semibold">
+                      {formatFcfa(livraison.montant_percu)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
 

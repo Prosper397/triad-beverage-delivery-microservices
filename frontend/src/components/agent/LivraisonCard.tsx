@@ -1,11 +1,13 @@
 import type { Livraison } from '../../api/agent'
 import { formatDateTime, formatFcfa } from '../../utils/format'
 import { lienItineraire } from '../../utils/openStreetMap'
+import { FormAlert } from '../FormAlert'
 
 interface LivraisonCardProps {
   livraison: Livraison
   actionLabel: string
   busy: boolean
+  erreur?: string | null
   onAction: (livraison: Livraison) => void
   variant?: 'primary' | 'outline'
   positionAgent?: { latitude: number; longitude: number } | null
@@ -23,6 +25,7 @@ export function LivraisonCard({
   livraison,
   actionLabel,
   busy,
+  erreur = null,
   onAction,
   variant = 'primary',
   positionAgent = null,
@@ -74,6 +77,12 @@ export function LivraisonCard({
         >
           Itinéraire vers {livraison.point_depot ?? 'le dépôt'} ↗
         </a>
+      ) : null}
+
+      {erreur ? (
+        <div className="mt-3">
+          <FormAlert variant="error">{erreur}</FormAlert>
+        </div>
       ) : null}
 
       <button
