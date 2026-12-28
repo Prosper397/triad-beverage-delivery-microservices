@@ -302,6 +302,11 @@ export function AgentHomePage() {
             Repères verts : dépôts de vos livraisons. Repère bleu : votre
             position. Chaque livraison propose un lien d’itinéraire.
           </p>
+          {localisationErreur ? (
+            <div className="mt-3">
+              <FormAlert variant="error">{localisationErreur}</FormAlert>
+            </div>
+          ) : null}
 
           <div className="mt-3 space-y-2">
             <label className="block text-xs text-slate-500">
