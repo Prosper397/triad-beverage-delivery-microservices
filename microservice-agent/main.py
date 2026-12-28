@@ -353,6 +353,12 @@ def list_produits(user: Utilisateur = Depends(require_role("agent")), db: Sessio
     return [{"id": p.id, "nom": p.nom, "type": p.type, "prix": float(p.prix)} for p in produits]
 
 
+@app.get("/points-depot")
+def list_points_depot(user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
+    depots = db.scalars(select(PointDepot).order_by(PointDepot.nom)).all()
+    return [{"id": d.id, "nom": d.nom, "adresse": d.adresse, "latitude": d.latitude, "longitude": d.longitude} for d in depots]
+
+
 def _serialize_livraison(v: Livraison, db: Session) -> dict:
     depot = db.get(PointDepot, v.point_depot_id) if v.point_depot_id else None
     lignes = db.scalars(select(LigneLivraison).where(LigneLivraison.livraison_id == v.id)).all()

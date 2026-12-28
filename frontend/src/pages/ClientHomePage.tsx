@@ -10,6 +10,7 @@ import { OsmMap, type MapMarker } from '../components/maps/OsmMap'
 import { RetryError } from '../components/RetryError'
 import { useApiResource } from '../hooks/useApiResource'
 import { filtrerProduits, libelleType } from '../utils/catalogue'
+import { depotLePlusProche, depotParDefaut } from '../utils/depots'
 import { lirePosition } from '../utils/geolocation'
 import { lienItineraire } from '../utils/openStreetMap'
 import { visuelProduit } from '../utils/produitImage'
@@ -62,7 +63,8 @@ export function ClientHomePage() {
 
   const listeDepots = depots.data ?? []
   const depot =
-    listeDepots.find((point) => point.id === depotChoisi) ?? listeDepots[0] ?? null
+    listeDepots.find((point) => point.id === depotChoisi) ??
+    depotParDefaut(listeDepots)
 
   const produitsFiltres = useMemo(
     () => filtrerProduits(produits.data ?? [], recherche, typeChoisi),
@@ -184,18 +186,25 @@ export function ClientHomePage() {
     })
   }
 
-  async function verifierPosition(): Promise<void> {
+  async function verifierPosition(choisirLePlusProche = false): Promise<void> {
     if (!depot) return
     setLocalisationEnCours(true)
     setPositionErreur(null)
     try {
       const coordonnees = await lirePosition()
+      const cible =
+        (choisirLePlusProche ? depotLePlusProche(coordonnees, listeDepots) : null) ?? depot
+      if (cible.id !== depot.id) {
+        setDepotChoisi(cible.id)
+        setItineraireCalcule(null)
+        setItineraireErreur(null)
+      }
       const resultat = await clientApiRoutes.distanceCheck({
-        point_depot_id: depot.id,
+        point_depot_id: cible.id,
         ...coordonnees,
       })
       setPosition({
-        depotId: depot.id,
+        depotId: cible.id,
         ...coordonnees,
         distanceKm: resultat.distance_km,
         distanceMaxKm: resultat.distance_max_km,
@@ -451,6 +460,16 @@ export function ClientHomePage() {
                   ))}
                 </select>
               </label>
+              <button
+                type="button"
+                onClick={() => {
+                  void verifierPosition(true)
+                }}
+                disabled={localisationEnCours}
+                className="mt-2 text-xs font-semibold text-brand-700 underline disabled:opacity-50"
+              >
+                Choisir le dépôt le plus proche
+              </button>
 
               <div className="mt-3">
                 <label className="block text-xs text-slate-500">

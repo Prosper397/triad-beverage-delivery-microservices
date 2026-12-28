@@ -4,8 +4,8 @@ Usage (depuis la racine du dépôt, Git Bash) :
     PYTHONPATH=. python database/seed.py
 
 Idempotent : relancé plusieurs fois, il ne crée pas de doublons.
-Un produit déjà présent (repéré par son nom) garde son identifiant ; son type,
-son prix et son image sont réalignés sur le catalogue ci-dessous.
+Un produit ou un point de dépôt déjà présent (repéré par son nom) garde son
+identifiant ; ses autres champs sont réalignés sur les données ci-dessous.
 Refusé si ENV=production.
 """
 import os
@@ -25,12 +25,53 @@ if os.getenv("ENV", "").strip().lower() == "production":
 
 
 # --- Données de démo ---
-DEPOT = {
-    "nom": "Point de dépôt Lomé Centre",
-    "adresse": "Boulevard du 13 Janvier, Lomé, Togo",
-    "latitude": 6.1319,
-    "longitude": 1.2228,
-}
+# Coordonnées vérifiées sur OpenStreetMap (4 décimales, soit environ 10 m).
+# Le premier dépôt sert de référence à seed_demo.py : ne pas le renommer.
+DEPOTS = [
+    {
+        "nom": "Point de dépôt Lomé Centre",
+        "adresse": "Boulevard du 13 Janvier, Lomé, Togo",
+        "latitude": 6.1319,
+        "longitude": 1.2228,
+    },
+    {
+        "nom": "Point de dépôt Lomé Agoè",
+        "adresse": "Boulevard Gnassingbé Eyadéma, Agoè-Nyivé, Togo",
+        "latitude": 6.2346,
+        "longitude": 1.2061,
+    },
+    {
+        "nom": "Point de dépôt Kara",
+        "adresse": "Kara, Préfecture de la Kozah, Togo",
+        "latitude": 9.5511,
+        "longitude": 1.1861,
+    },
+    {
+        "nom": "Point de dépôt Sokodé",
+        "adresse": "Rue de la Cathédrale, Sokodé, Togo",
+        "latitude": 8.9833,
+        "longitude": 1.1333,
+    },
+    {
+        "nom": "Point de dépôt Atakpamé",
+        "adresse": "Quartier Houdou, Atakpamé, Togo",
+        "latitude": 7.5333,
+        "longitude": 1.1167,
+    },
+    {
+        "nom": "Point de dépôt Kpalimé",
+        "adresse": "Kpalimé, Région des Plateaux, Togo",
+        "latitude": 6.9,
+        "longitude": 0.6333,
+    },
+    # Pour les testeurs situés en Côte d'Ivoire.
+    {
+        "nom": "Point de dépôt Abidjan",
+        "adresse": "Deux-Plateaux, Cocody, Abidjan, Côte d'Ivoire",
+        "latitude": 5.3599,
+        "longitude": -4.0083,
+    },
+]
 
 # Boissons vendues à Lomé. Prix de détail indicatifs en FCFA, à ajuster par le
 # gestionnaire. Les trois premières sont référencées par seed_demo.py.
@@ -149,23 +190,28 @@ UTILISATEURS = [
 ]
 
 
-def seed_depot(db: Session) -> PointDepot:
-    depot = db.scalar(
-        select(PointDepot).where(
-            PointDepot.nom == DEPOT["nom"],
-            PointDepot.latitude == DEPOT["latitude"],
-            PointDepot.longitude == DEPOT["longitude"],
+def seed_depots(db: Session) -> None:
+    for data in DEPOTS:
+        depot = db.scalar(
+            select(PointDepot).where(PointDepot.nom == data["nom"]).order_by(PointDepot.id)
         )
-    )
-    if depot:
-        print(f"[=] Point de dépôt déjà présent : {depot.nom} (id={depot.id})")
-        return depot
-
-    depot = PointDepot(**DEPOT)
-    db.add(depot)
-    db.flush()
-    print(f"[+] Point de dépôt créé : {depot.nom} (id={depot.id})")
-    return depot
+        if depot:
+            ecarts = [
+                champ
+                for champ in ("adresse", "latitude", "longitude")
+                if getattr(depot, champ) != data[champ]
+            ]
+            for champ in ecarts:
+                setattr(depot, champ, data[champ])
+            if ecarts:
+                print(f"[~] Point de dépôt mis à jour : {depot.nom} (id={depot.id}, {', '.join(ecarts)})")
+            else:
+                print(f"[=] Point de dépôt déjà présent : {depot.nom} (id={depot.id})")
+            continue
+        depot = PointDepot(**data)
+        db.add(depot)
+        db.flush()
+        print(f"[+] Point de dépôt créé : {depot.nom} (id={depot.id})")
 
 
 def seed_produits(db: Session) -> None:
@@ -214,7 +260,7 @@ def seed_utilisateurs(db: Session) -> None:
 def main() -> None:
     db = SessionLocal()
     try:
-        seed_depot(db)
+        seed_depots(db)
         seed_produits(db)
         seed_utilisateurs(db)
         db.commit()
@@ -227,7 +273,8 @@ def main() -> None:
     print("\n=== Identifiants de démo ===")
     for u in UTILISATEURS:
         print(f"- {u['role']:<8} téléphone={u['telephone']}  mot de passe={u['mot_de_passe']}")
-    print(f"- point de dépôt : {DEPOT['nom']} ({DEPOT['latitude']}, {DEPOT['longitude']})")
+    for d in DEPOTS:
+        print(f"- {d['nom']} ({d['latitude']}, {d['longitude']})")
     print("Fin du seed.")
 
 

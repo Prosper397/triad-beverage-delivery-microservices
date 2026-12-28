@@ -7,6 +7,14 @@ export interface ProduitAgent {
   prix: number
 }
 
+export interface PointDepot {
+  id: number
+  nom: string
+  adresse: string | null
+  latitude: number
+  longitude: number
+}
+
 export interface LigneLivraison {
   produit_id: number
   quantite: number
@@ -100,6 +108,7 @@ export const agentApiRoutes = {
   creerVente: (payload: SaisieVentePayload) => post<Livraison>('/ventes', payload),
   mesVentes: () => get<Livraison[]>('/mes-ventes'),
   produits: () => get<ProduitAgent[]>('/produits'),
+  pointsDepot: () => get<PointDepot[]>('/points-depot'),
   geocode: (q: string) =>
     get<GeocodeResult>(`/api/v1/geocode?q=${encodeURIComponent(q)}`),
   route: (payload: { origin: RoutePoint; destination: RoutePoint }) =>

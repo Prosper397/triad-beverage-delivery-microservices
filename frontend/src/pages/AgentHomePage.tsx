@@ -11,6 +11,7 @@ import { FormAlert } from '../components/FormAlert'
 import { OsmMap, type MapMarker } from '../components/maps/OsmMap'
 import { RetryError } from '../components/RetryError'
 import { useApiResource } from '../hooks/useApiResource'
+import { depotLePlusProche, depotParDefaut } from '../utils/depots'
 import { lirePosition, type Coordonnees } from '../utils/geolocation'
 import { formatDateTime, formatFcfa } from '../utils/format'
 
@@ -25,6 +26,7 @@ export function AgentHomePage() {
   const disponibles = useApiResource(agentApiRoutes.disponibles)
   const ventes = useApiResource(agentApiRoutes.mesVentes)
   const produits = useApiResource(agentApiRoutes.produits)
+  const listeDepots = useApiResource(agentApiRoutes.pointsDepot)
 
   const [actionEnCours, setActionEnCours] = useState<number | null>(null)
   const [actionErreur, setActionErreur] = useState<string | null>(null)
@@ -43,7 +45,7 @@ export function AgentHomePage() {
   const [itineraireEnCours, setItineraireEnCours] = useState(false)
   const [itineraireErreur, setItineraireErreur] = useState<string | null>(null)
 
-  const pointsDepot = useMemo(() => {
+  const depotsLivraisons = useMemo(() => {
     const connus = new Map<
       number,
       {
@@ -76,13 +78,25 @@ export function AgentHomePage() {
     return Array.from(connus.values())
   }, [disponibles.data, tournee.data])
 
+  // Liste complète des dépôts ; à défaut, ceux des livraisons déjà chargées.
+  const pointsDepot = listeDepots.data ?? depotsLivraisons
+  const depotRoute =
+    pointsDepot.find((point) => point.id === depotRouteId) ??
+    (maPosition ? depotLePlusProche(maPosition, pointsDepot) : null) ??
+    depotParDefaut(pointsDepot)
+
   const depots = useMemo(
     () => pointsDepot.map(({ id, nom }) => ({ id, nom })),
     [pointsDepot],
   )
 
   const reperesCarte = useMemo<MapMarker[]>(() => {
-    const reperes: MapMarker[] = pointsDepot.map((point) => ({
+    // Seuls les dépôts utiles sont affichés, pour garder un zoom lisible.
+    const affiches =
+      depotRoute && !depotsLivraisons.some((point) => point.id === depotRoute.id)
+        ? [...depotsLivraisons, depotRoute]
+        : depotsLivraisons
+    const reperes: MapMarker[] = affiches.map((point) => ({
       id: `depot-${point.id}`,
       position: { lat: point.latitude, lng: point.longitude },
       title: point.adresse ? `${point.nom} — ${point.adresse}` : point.nom,
@@ -104,7 +118,7 @@ export function AgentHomePage() {
       })
     }
     return reperes
-  }, [pointsDepot, maPosition, adresseRecherchee])
+  }, [depotsLivraisons, depotRoute, maPosition, adresseRecherchee])
 
   const { reload: reloadObjectifs } = objectifs
   const { reload: reloadTournee } = tournee
@@ -182,9 +196,7 @@ export function AgentHomePage() {
   }
 
   async function calculerItineraire(): Promise<void> {
-    const depotId = depotRouteId ?? pointsDepot[0]?.id ?? null
-    const depot = pointsDepot.find((p) => p.id === depotId) ?? null
-    if (!depot) {
+    if (!depotRoute) {
       setItineraireErreur('Aucun dépôt sélectionné pour le calcul.')
       return
     }
@@ -203,7 +215,7 @@ export function AgentHomePage() {
     try {
       const resultat = await agentApiRoutes.route({
         origin: origine,
-        destination: { lat: depot.latitude, lon: depot.longitude },
+        destination: { lat: depotRoute.latitude, lon: depotRoute.longitude },
       })
       setItineraireCalcule(resultat)
     } catch (erreur) {
@@ -299,7 +311,7 @@ export function AgentHomePage() {
             </button>
           </div>
           <p className="mt-1 text-[11px] text-slate-400">
-            Repères verts : dépôts de vos livraisons. Repère bleu : votre
+            Repères verts : dépôts de vos livraisons et dépôt choisi. Repère bleu : votre
             position. Chaque livraison propose un lien d’itinéraire.
           </p>
           {localisationErreur ? (
@@ -348,7 +360,7 @@ export function AgentHomePage() {
               <label className="block text-xs text-slate-500">
                 Dépôt destination (itinéraire)
                 <select
-                  value={depotRouteId ?? pointsDepot[0]?.id ?? ''}
+                  value={depotRoute?.id ?? ''}
                   onChange={(event) => {
                     setDepotRouteId(Number(event.target.value))
                     setItineraireCalcule(null)
