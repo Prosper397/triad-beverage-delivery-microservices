@@ -288,7 +288,6 @@ def list_clients(user: Utilisateur = Depends(require_role("manager")), db: Sessi
                 "id": c.id,
                 "nom": c.nom,
                 "telephone": c.telephone,
-                "visite_3d_debloquee": bool(c.visite_3d_debloquee),
                 "cree_le": _iso(c.cree_le),
                 "nb_commandes": int(nb_commandes or 0),
                 "chiffre_affaires": float(chiffre_affaires or 0),

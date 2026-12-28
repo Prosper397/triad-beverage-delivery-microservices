@@ -55,7 +55,6 @@ export interface ClientGestion {
   id: number
   nom: string
   telephone: string
-  visite_3d_debloquee: boolean
   cree_le: string | null
   nb_commandes: number
   chiffre_affaires: number

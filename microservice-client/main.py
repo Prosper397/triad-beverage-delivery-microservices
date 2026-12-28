@@ -158,7 +158,6 @@ def mon_profil(user: Utilisateur = Depends(require_role("client"))):
         "telephone": user.telephone,
         "role": user.role,
         "deux_fa_actif": bool(user.deux_fa_actif),
-        "visite_3d_debloquee": bool(user.visite_3d_debloquee),
     }
 
 
@@ -276,17 +275,3 @@ def mes_commandes(user: Utilisateur = Depends(require_role("client")), db: Sessi
             }
         )
     return out
-
-
-# -------- Visite 3D (simulée) --------
-@app.post("/visite-3d/debloquer")
-def debloquer_visite_3d(user: Utilisateur = Depends(require_role("client")), db: Session = Depends(get_db)):
-    # Paiement simulé : 200 FCFA
-    user.visite_3d_debloquee = True
-    db.commit()
-    return {"visite_3d_debloquee": True, "montant_fcfa": 200, "message": "Visite 360° débloquée (paiement simulé)"}
-
-
-@app.get("/visite-3d/statut")
-def statut_visite_3d(user: Utilisateur = Depends(require_role("client"))):
-    return {"visite_3d_debloquee": bool(user.visite_3d_debloquee)}

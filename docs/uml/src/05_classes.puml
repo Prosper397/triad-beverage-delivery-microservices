@@ -19,7 +19,6 @@ class Utilisateur {
   - role : Role
   - deuxFaActif : Boolean
   - totpSecret : String
-  - visite3dDebloquee : Boolean
   - creeLe : DateTime
   + seConnecter() : Boolean
   + activerDeuxFa() : void

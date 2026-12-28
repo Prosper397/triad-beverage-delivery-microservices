@@ -19,7 +19,7 @@ Date : 3 décembre 2026. **Décision appliquée : option A.** `database/schema.s
 | `utilisateur.telephone` | `unique=True` | `UniqueConstraint` | `unique` | Conforme |
 | `utilisateur.role` | CHECK `ck_role` | CHECK `ck_role` | CHECK inline | Conforme |
 | `utilisateur.deux_fa_actif` | `server_default=false` + défaut Python | `server_default=false` | `default false` | Conforme |
-| `utilisateur.visite_3d_debloquee` | `server_default=false` + défaut Python | `server_default=false` | `default false` | Conforme |
+| `utilisateur.visite_3d_debloquee` (colonne conservée, plus utilisée) | `server_default=false` + défaut Python | `server_default=false` | `default false` | Conforme |
 | `utilisateur.cree_le` | `server_default=now()` | `server_default=now()` | `default now()` | Conforme |
 | `produit.prix` | `Numeric(12,2)` + CHECK `ck_produit_prix` | `Numeric(12,2)` + CHECK `ck_produit_prix` | `numeric(12,2)` + CHECK | Conforme |
 | `produit.image_url` | `Text`, nullable | migration `c63b90335318` (`ADD COLUMN IF NOT EXISTS`) | `text` + `add column if not exists` | Conforme |

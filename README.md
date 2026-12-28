@@ -27,7 +27,7 @@ ESSIVIVI-Sarl livre des boissons à des bars et des restaurants. Le cahier des c
 
 | | Interface | Utilisateur | Ce qu'elle permet |
 |---|---|---|---|
-| <img src="docs/icons/shopping-bag.svg" height="22"> | Client | Le client final | Parcourir le catalogue, remplir un panier, valider une commande si l'on est assez près du point de dépôt, débloquer la visite 360° (200 FCFA) |
+| <img src="docs/icons/shopping-bag.svg" height="22"> | Client | Le client final | Parcourir le catalogue, remplir un panier, valider une commande si l'on est assez près du point de dépôt |
 | <img src="docs/icons/truck.svg" height="22"> | Agent | Le commercial | Voir sa tournée, saisir une vente, capturer la position GPS du point de dépôt |
 | <img src="docs/icons/layout-dashboard.svg" height="22"> | Gestionnaire | Le responsable | Suivre le chiffre d'affaires, les livraisons, les agents, le point de dépôt le plus rentable |
 
@@ -63,14 +63,13 @@ Chaque service a ses propres routes et son propre port. Les trois partagent une 
 | Administration gestionnaire | CRUD produits et points de dépôt, paramètres métier stockés en base | Le gestionnaire pilote le catalogue, les dépôts et les règles (distance, objectif) sans redéploiement |
 | Images produits | Photos libres stockées en local, mapping JSON et visuel par défaut | Pas de hotlinking, licences tracées dans `docs/CREDITS.md`, fallback pour les produits sans photo |
 | Temps réel | WebSocket | Les nouvelles ventes apparaissent sur le dashboard sans recharger la page |
-| Paiement de la visite 3D | Simulé | Le cahier des charges ne précise aucune passerelle de paiement |
 | Interfaces | React + Vite + Tailwind, servies par Nginx | Trois espaces connectés aux API, avec géolocalisation du navigateur |
 
 ## <img src="docs/icons/panels-top-left.svg" height="24" align="top"> La maquette
 
 Le fichier `index.html` est un prototype interactif sans backend : trois boutons en haut de page permettent de passer d'une interface à l'autre. Les données sont fictives.
 
-- **Client** : catalogue (Coca-Cola, Sprite, jus d'orange, bière locale), panier avec total, message de distance (2,5 km, validation bloquée tant que l'on est à plus de 1 km), bouton de visite 360° à 200 FCFA, connexion 2FA dans une fenêtre dédiée (code de démonstration : `123456`).
+- **Client** : catalogue (Coca-Cola, Sprite, jus d'orange, bière locale), panier avec total, message de distance (2,5 km, validation bloquée tant que l'on est à plus de 1 km), connexion 2FA dans une fenêtre dédiée (code de démonstration : `123456`).
 - **Gestionnaire** : menu latéral complet (tableau de bord, livraisons, agents, clients, produits, paramètres), chiffre d'affaires, graphique des ventes sur 7 jours, répartition des boissons, point de dépôt le plus rentable, tableau des dernières transactions (agent, téléphone, adresse, GPS, quantité, montant, heure). L'administration permet de filtrer les livraisons, rechercher un client, gérer le catalogue et les points de dépôt, et modifier les paramètres métier.
 - **Agent** : ventes et livraisons du jour, objectif quotidien, liste des livraisons à faire, et un bouton « + » qui ouvre le formulaire de saisie d'une vente avec capture de la position GPS (géolocalisation du navigateur, position simulée en secours).
 
@@ -78,11 +77,11 @@ Charte : vert profond `#145c45`, orange `#f28c28`, fond crème `#f7f5ef`, police
 
 ## <img src="docs/icons/network.svg" height="24" align="top"> Diagrammes UML
 
-Les cinq diagrammes du projet sont disponibles dans `docs/uml/`, avec le PDF complet, les exports PNG et SVG, et les sources PlantUML dans `docs/uml/src/`. Ils couvrent la vérification de distance au dépôt, le tableau de bord (KPI, graphiques, meilleur dépôt), l'export CSV, les événements WebSocket, la visite 360° Mapillary et OpenStreetMap.
+Les cinq diagrammes du projet sont disponibles dans `docs/uml/`, avec le PDF complet, les exports PNG et SVG, et les sources PlantUML dans `docs/uml/src/`. Ils couvrent la vérification de distance au dépôt, le tableau de bord (KPI, graphiques, meilleur dépôt), l'export CSV, les événements WebSocket et OpenStreetMap.
 
 | Diagramme | Contenu | Aperçu | Source |
 |---|---|---|---|
-| Cas d'utilisation | Acteurs principaux et secondaires (OpenStreetMap, Mapillary, TOTP, géolocalisation) | [PNG](docs/uml/01_cas_utilisation.png) · [SVG](docs/uml/01_cas_utilisation.svg) | [PlantUML](docs/uml/src/01_cas_utilisation.puml) |
+| Cas d'utilisation | Acteurs principaux et secondaires (OpenStreetMap, TOTP, géolocalisation) | [PNG](docs/uml/01_cas_utilisation.png) · [SVG](docs/uml/01_cas_utilisation.svg) | [PlantUML](docs/uml/src/01_cas_utilisation.puml) |
 | Séquence — commande client | Vérification de distance, création, prise en charge, événements WebSocket | [PNG](docs/uml/02_sequence_commande.png) · [SVG](docs/uml/02_sequence_commande.svg) | [PlantUML](docs/uml/src/02_sequence_commande.puml) |
 | Séquence — livraison agent | GPS, contrôle de distance, diffusion de l'événement au dashboard manager | [PNG](docs/uml/03_sequence_livraison.png) · [SVG](docs/uml/03_sequence_livraison.svg) | [PlantUML](docs/uml/src/03_sequence_livraison.puml) |
 | Activités | Cycle de vie d'une commande, refus hors rayon, notifications temps réel | [PNG](docs/uml/04_activites.png) · [SVG](docs/uml/04_activites.svg) | [PlantUML](docs/uml/src/04_activites.puml) |
@@ -139,7 +138,7 @@ cd triad-beverage-delivery-microservices
 
 Le fichier `.env` contient des secrets : il ne doit jamais être commité.
 
-Les cartes ne demandent aucune configuration : elles reposent sur OpenStreetMap et ses tuiles libres, sans clé API ni compte. La recherche d'adresse (géocodage / géocodage inverse) passe par Nominatim et le calcul d'itinéraire par OSRM, exposés par le backend sur `GET /api/v1/geocode?q=...`, `GET /api/v1/reverse?lat=...&lon=...` et `POST /api/v1/route` (cache mémoire 1 h, limitation Nominatim 1 req/s). Les itinéraires peuvent aussi s'ouvrir sur le site OpenStreetMap et la visite 360° utilise l'imagerie de rue libre Mapillary.
+Les cartes ne demandent aucune configuration : elles reposent sur OpenStreetMap et ses tuiles libres, sans clé API ni compte. La recherche d'adresse (géocodage / géocodage inverse) passe par Nominatim et le calcul d'itinéraire par OSRM, exposés par le backend sur `GET /api/v1/geocode?q=...`, `GET /api/v1/reverse?lat=...&lon=...` et `POST /api/v1/route` (cache mémoire 1 h, limitation Nominatim 1 req/s). Les itinéraires peuvent aussi s'ouvrir sur le site OpenStreetMap.
 
 ### 2. Lancer avec Docker Compose (recommandé)
 
@@ -240,7 +239,7 @@ La suite pytest utilise une base SQLite isolée : elle n'a donc pas besoin de Su
 - Aucun linter Python n'est installé dans l'environnement (`ruff` absent) : `compileall` sert de contrôle syntaxique.
 - Le compilateur TypeScript 7 est natif (Go) : sous Windows, sans `GOMAXPROCS=1`, le build peut échouer avec `VirtualAlloc ... failed with errno=1455` / `out of memory`. `GOMAXPROCS=1` est déjà positionné dans le Dockerfile du frontend.
 - `oxlint` signale un avertissement non bloquant `react(set-state-in-effect)` dans `frontend/src/hooks/useApiResource.ts`.
-- Les cartes utilisent les tuiles publiques d'OpenStreetMap via Leaflet : aucune clé n'est nécessaire, mais le serveur de tuiles communautaire est prévu pour un usage modéré. Pour une charge de production, pointez `TUILE_OSM` vers un fournisseur de tuiles (MapTiler, Thunderforest, serveur auto-hébergé) et conservez l'attribution. Les itinéraires passent par le site public OpenStreetMap (moteur OSRM) et la visite 360° par Mapillary, tous deux gratuits. Le paiement de la visite est simulé.
+- Les cartes utilisent les tuiles publiques d'OpenStreetMap via Leaflet : aucune clé n'est nécessaire, mais le serveur de tuiles communautaire est prévu pour un usage modéré. Pour une charge de production, pointez `TUILE_OSM` vers un fournisseur de tuiles (MapTiler, Thunderforest, serveur auto-hébergé) et conservez l'attribution. Les itinéraires passent par le site public OpenStreetMap (moteur OSRM), gratuit.
 - `DATABASE_URL` doit être joignable depuis les conteneurs : utilisez l'hôte public Supabase (`db.xxxxxxxx.supabase.co`), jamais `localhost`.
 
 ## <img src="docs/icons/users.svg" height="24" align="top"> Équipe

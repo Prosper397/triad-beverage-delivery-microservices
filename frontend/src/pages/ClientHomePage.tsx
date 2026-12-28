@@ -9,11 +9,7 @@ import { OsmMap, type MapMarker } from '../components/maps/OsmMap'
 import { RetryError } from '../components/RetryError'
 import { useApiResource } from '../hooks/useApiResource'
 import { lirePosition } from '../utils/geolocation'
-import {
-  lienCarteOsm,
-  lienItineraire,
-  lienVisite360,
-} from '../utils/openStreetMap'
+import { lienItineraire } from '../utils/openStreetMap'
 import { visuelProduit } from '../utils/produitImage'
 import {
   formatDateTime,
@@ -40,7 +36,6 @@ export function ClientHomePage() {
   const produits = useApiResource(clientApiRoutes.produits)
   const depots = useApiResource(clientApiRoutes.pointsDepot)
   const commandes = useApiResource(clientApiRoutes.mesCommandes)
-  const visite = useApiResource(clientApiRoutes.statutVisite3d)
 
   const [recherche, setRecherche] = useState('')
   const [quantites, setQuantites] = useState<Record<number, number>>({})
@@ -53,9 +48,6 @@ export function ClientHomePage() {
   const [derniereCommande, setDerniereCommande] = useState<CommandeCreee | null>(
     null,
   )
-  const [debloquetEnCours, setDebloquetEnCours] = useState(false)
-  const [visiteErreur, setVisiteErreur] = useState<string | null>(null)
-  const [visiteMessage, setVisiteMessage] = useState<string | null>(null)
 
   const [rechercheAdresse, setRechercheAdresse] = useState('')
   const [adresseRecherchee, setAdresseRecherchee] = useState<GeocodeResult | null>(null)
@@ -243,21 +235,6 @@ export function ClientHomePage() {
       setCommandeErreur(getErrorMessage(erreur, 'Commande impossible.'))
     } finally {
       setCommandeEnCours(false)
-    }
-  }
-
-  async function debloquerVisite(): Promise<void> {
-    setDebloquetEnCours(true)
-    setVisiteErreur(null)
-    setVisiteMessage(null)
-    try {
-      const resultat = await clientApiRoutes.debloquerVisite3d()
-      setVisiteMessage(resultat.message)
-      await visite.reload()
-    } catch (erreur) {
-      setVisiteErreur(getErrorMessage(erreur, 'Déblocage impossible.'))
-    } finally {
-      setDebloquetEnCours(false)
     }
   }
 
@@ -625,92 +602,6 @@ export function ClientHomePage() {
             <p className="mt-3 text-xs text-slate-400">
               Chargement des points de dépôt…
             </p>
-          )}
-        </section>
-
-        <section className="rounded-2xl bg-slate-900 p-4 text-white shadow-sm">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-semibold">Visite guidée 360°</h2>
-              <p className="mt-1 text-[11px] text-slate-300">
-                Découvrez le dépôt en 3D
-              </p>
-            </div>
-            <span className="rounded-lg bg-accent-500 px-3 py-2 text-center text-[11px] font-bold">
-              {visite.data?.visite_3d_debloquee ? 'Débloquée' : '200 FCFA'}
-            </span>
-          </div>
-
-          {visite.error && !visite.data ? (
-            <div className="mt-3">
-              <RetryError
-                message={visite.error}
-                onRetry={() => {
-                  void visite.reload()
-                }}
-              />
-            </div>
-          ) : (
-            <>
-              {visite.data?.visite_3d_debloquee ? (
-                <div className="mt-3 space-y-2">
-                  <p className="text-[11px] text-slate-300">
-                    Accès débloqué. Explorez le dépôt et ses environs à 360°
-                    grâce à l’imagerie de rue libre Mapillary.
-                  </p>
-                  {depot ? (
-                    <div className="flex flex-wrap gap-2">
-                      <a
-                        href={lienVisite360({
-                          latitude: depot.latitude,
-                          longitude: depot.longitude,
-                        })}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex rounded-lg bg-white px-3 py-2 text-[11px] font-semibold text-slate-900 transition hover:bg-slate-100"
-                      >
-                        Ouvrir la visite 360° ↗
-                      </a>
-                      <a
-                        href={lienCarteOsm(
-                          {
-                            latitude: depot.latitude,
-                            longitude: depot.longitude,
-                          },
-                          18,
-                        )}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex rounded-lg border border-white/30 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-white/10"
-                      >
-                        Voir sur OpenStreetMap ↗
-                      </a>
-                    </div>
-                  ) : null}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    void debloquerVisite()
-                  }}
-                  disabled={debloquetEnCours}
-                  className="mt-3 w-full rounded-lg bg-white py-2.5 text-xs font-semibold text-slate-900 transition hover:bg-slate-100 disabled:opacity-50"
-                >
-                  {debloquetEnCours
-                    ? 'Déblocage en cours…'
-                    : 'Débloquer pour 200 FCFA (paiement simulé)'}
-                </button>
-              )}
-              {visiteErreur ? (
-                <div className="mt-3">
-                  <FormAlert variant="error">{visiteErreur}</FormAlert>
-                </div>
-              ) : null}
-              {visiteMessage ? (
-                <p className="mt-3 text-[11px] text-emerald-300">{visiteMessage}</p>
-              ) : null}
-            </>
           )}
         </section>
 

@@ -30,7 +30,6 @@ export interface ProfilClient {
   telephone: string
   role: 'client'
   deux_fa_actif: boolean
-  visite_3d_debloquee: boolean
 }
 
 export interface DistanceResult {
@@ -43,16 +42,6 @@ export interface CommandeCreee {
   id: number
   statut: string
   montant_total: number
-}
-
-export interface VisiteStatut {
-  visite_3d_debloquee: boolean
-}
-
-export interface VisiteDebloquee {
-  visite_3d_debloquee: boolean
-  montant_fcfa: number
-  message: string
 }
 
 export interface DistancePayload {
@@ -113,8 +102,6 @@ export const clientApiRoutes = {
   creerCommande: (payload: CommandePayload) =>
     post<CommandeCreee>('/commandes', payload),
   mesCommandes: () => get<Commande[]>('/mes-commandes'),
-  statutVisite3d: () => get<VisiteStatut>('/visite-3d/statut'),
-  debloquerVisite3d: () => post<VisiteDebloquee>('/visite-3d/debloquer'),
   geocode: (q: string) =>
     get<GeocodeResult>(`/api/v1/geocode?q=${encodeURIComponent(q)}`),
   reverse: (lat: number, lon: number) =>

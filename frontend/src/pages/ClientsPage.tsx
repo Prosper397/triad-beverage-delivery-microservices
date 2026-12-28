@@ -33,7 +33,6 @@ export function ClientsPage() {
     return {
       total: liste.length,
       commandes: liste.reduce((total, client) => total + client.nb_commandes, 0),
-      visite3d: liste.filter((client) => client.visite_3d_debloquee).length,
       chiffreAffaires: liste.reduce(
         (total, client) => total + client.chiffre_affaires,
         0,
@@ -44,10 +43,10 @@ export function ClientsPage() {
   return (
     <DashboardShell
       title="Clients"
-      subtitle="Comptes clients, commandes et visites 360°"
+      subtitle="Comptes clients et commandes"
     >
       <div className="mx-auto max-w-6xl space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <AdminStatCard
             label="Clients"
             value={String(stats.total)}
@@ -57,11 +56,6 @@ export function ClientsPage() {
             label="Commandes"
             value={String(stats.commandes)}
             hint="Toutes périodes"
-          />
-          <AdminStatCard
-            label="Visite 360°"
-            value={String(stats.visite3d)}
-            hint="Accès débloqués"
           />
           <AdminStatCard
             label="Chiffre d’affaires"
@@ -118,7 +112,6 @@ export function ClientsPage() {
                     <th className="py-2 pr-3 text-right font-semibold">
                       Chiffre d’affaires
                     </th>
-                    <th className="py-2 pr-3 font-semibold">Visite 360°</th>
                     <th className="py-2 pr-3 font-semibold">Inscrit le</th>
                     <th className="py-2 font-semibold">Dernière commande</th>
                   </tr>
@@ -140,17 +133,6 @@ export function ClientsPage() {
                       </td>
                       <td className="py-2.5 pr-3 text-right font-semibold text-slate-800">
                         {formatFcfa(client.chiffre_affaires)}
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                            client.visite_3d_debloquee
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-slate-100 text-slate-500'
-                          }`}
-                        >
-                          {client.visite_3d_debloquee ? 'Débloquée' : 'Non'}
-                        </span>
                       </td>
                       <td className="py-2.5 pr-3 text-slate-500">
                         {formatDate(client.cree_le)}

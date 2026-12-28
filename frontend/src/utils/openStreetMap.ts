@@ -37,14 +37,3 @@ export function lienItineraire(
     `?engine=fossgis_osrm_car&route=${encodeURIComponent(route)}`
   )
 }
-
-/**
- * Lien vers l'imagerie de rue libre Mapillary, utilisée pour la visite 360°
- * à la place de Google Street View (pas de clé API, pas de facturation).
- */
-export function lienVisite360(point: PointCarte): string {
-  return (
-    'https://www.mapillary.com/app/' +
-    `?lat=${point.latitude}&lng=${point.longitude}&z=17`
-  )
-}

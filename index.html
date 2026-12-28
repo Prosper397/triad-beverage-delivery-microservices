@@ -85,10 +85,6 @@ h1,h2,h3,.brand{font-family:Poppins,sans-serif}
     <button id="ok" onclick="order()" class="btn w-full mt-2" disabled>Valider la commande</button>
     <button onclick="demoPos()" class="text-[11px] text-slate-400 underline mt-2">Démo : simuler une autre distance</button>
    </div>
-   <button onclick="tour()" class="w-full mt-4 rounded-xl p-4 text-left text-white bg-[#17231f] flex items-center justify-between gap-3">
-    <span><b class="block text-sm"><i class="fa-solid fa-vr-cardboard mr-2"></i>Visite guidée à 360°</b><small class="text-slate-300 text-[11px]">Découvrez le dépôt en 3D</small></span>
-    <span id="tourTag" class="bg-[#f28c28] text-white rounded-lg px-3 py-2 text-[11px] font-bold text-center"></span>
-   </button>
   </div>
   <nav class="bnav" aria-label="Navigation client"><div class="text-[#145c45]"><i class="fa-solid fa-house"></i>Accueil</div><div><i class="fa-solid fa-list"></i>Catalogue</div><div><i class="fa-solid fa-cart-shopping"></i>Panier</div><div><i class="fa-regular fa-user"></i>Profil</div></nav>
  </div></div>
@@ -179,14 +175,6 @@ h1,h2,h3,.brand{font-family:Poppins,sans-serif}
  <p class="text-xs text-slate-400 text-center mt-3">Maquette : le code de test est 123456.</p>
 </div></div>
 
-<div id="mtour" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="ttour"><div class="modal">
- <h2 id="ttour" class="text-xl font-bold">Débloquer la visite 360°</h2>
- <p class="text-sm text-slate-500 mt-1">Accès à la visite guidée du dépôt pour 200 FCFA, payé une seule fois.</p>
- <select id="pay" class="field mt-5"><option>Flooz</option><option>T-Money</option></select>
- <div class="flex gap-2 mt-4"><button onclick="closeM('mtour')" class="field text-center font-semibold">Annuler</button><button onclick="payTour()" class="btn-g w-full">Payer 200 FCFA</button></div>
- <p class="text-xs text-slate-400 text-center mt-3">Maquette : aucun paiement réel n’est effectué.</p>
-</div></div>
-
 <div id="msale" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="tsale"><div class="modal">
  <div class="flex justify-between items-start"><div><h2 id="tsale" class="text-xl font-bold">Enregistrer une vente</h2><p class="text-sm text-slate-500 mt-1">Saisie rapide sur le terrain</p></div><button onclick="closeM('msale')" aria-label="Fermer" class="text-slate-400"><i class="fa-solid fa-xmark text-xl"></i></button></div>
  <form id="saleForm" class="space-y-3 mt-5" onsubmit="saveSale(event)">
@@ -213,7 +201,7 @@ const P=[
  ['Bière locale','65 cl',800,'fa-beer-mug-empty','#fef3c7','#b45309'],
  ['Eau minérale','1,5 L',500,'fa-droplet','#e0f2fe','#0369a1']];
 const ST={livree:['Livrée','bg-emerald-50 text-emerald-800'],en_cours:['En cours','bg-amber-50 text-amber-800'],en_attente:['En attente','bg-slate-100 text-slate-600']};
-let cart={},dist=null,sim=0,tourOn=false,gps=null,tt;
+let cart={},dist=null,sim=0,gps=null,tt;
 
 /* Navigation et fenêtres */
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
@@ -247,9 +235,6 @@ function checkPos(){
  if(!navigator.geolocation)return demoPos();
  navigator.geolocation.getCurrentPosition(p=>{dist=hav(p.coords.latitude,p.coords.longitude,...DEPOT);renderCart()},()=>{toast('GPS indisponible, position simulée');demoPos()},{timeout:6000})}
 function order(){toast('Commande envoyée, statut « en attente »');cart={};renderCart()}
-function tour(){tourOn?toast('Ouverture de la visite 360° (non incluse dans la maquette)'):openM('mtour')}
-function payTour(){tourOn=true;closeM('mtour');renderTour();toast('Visite 360° débloquée')}
-function renderTour(){$('tourTag').innerHTML=tourOn?'<i class="fa-solid fa-lock-open mr-1"></i>Débloquée':'200 FCFA<br>à débloquer'}
 function verify(){const c=$('otp').value;
  if(c.length<6)return toast('Saisissez les 6 chiffres du code');
  if(c==='123456'){closeM('m2fa');$('otp').value='';toast('Code validé, vous êtes connecté')}else toast('Code incorrect, réessayez')}
@@ -299,7 +284,7 @@ function saveSale(e){
  renderAgent();toast('Vente enregistrée : '+f(m)+' FCFA')}
 
 $('drink').innerHTML=P.map(p=>`<option>${p[0]}</option>`).join('');
-renderCat();renderCart();renderTour();renderMgr();renderAgent();
+renderCat();renderCart();renderMgr();renderAgent();
 </script>
 </body>
 </html>

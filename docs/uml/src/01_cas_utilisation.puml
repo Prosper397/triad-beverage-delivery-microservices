@@ -27,8 +27,6 @@ rectangle "Système Triad-Beverage-Delivery" {
   usecase "Consulter la carte\net l’itinéraire" as UC24
   usecase "Suivre sa commande" as UC6
   usecase "Consulter son historique" as UC7
-  usecase "Accéder à la visite 3D" as UC8
-  usecase "Visiter en 360°" as UC23
   usecase "Consulter les commandes\nen attente" as UC9
   usecase "Prendre une commande\nen charge" as UC10
   usecase "Livrer la commande" as UC11
@@ -47,7 +45,6 @@ rectangle "Système Triad-Beverage-Delivery" {
 actor "Service de géolocalisation\n<<secondaire, externe>>" as G #F2A0B8
 actor "Application TOTP (2FA)\n<<secondaire, externe>>" as T #F2A0B8
 actor "OpenStreetMap\n<<secondaire, externe>>" as OSM #F2A0B8
-actor "Mapillary\n<<secondaire, externe>>" as MAP #F2A0B8
 
 C -- UC0
 C -- UC1
@@ -55,7 +52,6 @@ C -- UC3
 C -- UC4
 C -- UC6
 C -- UC7
-C -- UC8
 C -- UC24
 A -- UC1
 A -- UC9
@@ -77,11 +73,9 @@ UC11 .> UC12 : <<include>>
 UC11 .> UC13 : <<include>>
 UC2 .> UC1 : <<extend>>
 UC5 .> UC24 : <<include>>
-UC8 .> UC23 : <<include>>
 UC20 .> UC22 : <<include>>
 UC12 -- G
 UC19 -- G
 UC24 -- OSM
-UC23 -- MAP
 UC2 -- T
 @enduml

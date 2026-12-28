@@ -29,7 +29,7 @@ L'application démarre sur http://127.0.0.1:5173.
 Les cartes client et agent utilisent **OpenStreetMap** via `leaflet` et ses
 tuiles publiques. Aucune clé API, aucun compte et aucune variable
 d'environnement ne sont nécessaires. Les itinéraires ouvrent le site public
-OpenStreetMap et la visite 360° s'appuie sur l'imagerie de rue libre Mapillary.
+OpenStreetMap.
 
 ## Structure
 
