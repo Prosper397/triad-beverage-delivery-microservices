@@ -8,6 +8,7 @@ import { Avatar } from '../ui/Avatar'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Logo } from './Logo'
+import { SkipLink } from './SkipLink'
 
 export interface NavSection {
   href: `#${string}`
@@ -50,96 +51,99 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
   const nom = profil?.nom ?? ROLE_LABEL[role]
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
-        <Logo />
-        <Badge tone="brand">{ROLE_LABEL[role]}</Badge>
+    <>
+      <SkipLink />
+      <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
+          <Logo />
+          <Badge tone="brand">{ROLE_LABEL[role]}</Badge>
 
-        <nav aria-label="Sections de la page" className="ml-4 hidden gap-1 lg:flex">
-          {sections.map((section) => (
-            <a
-              key={section.href}
-              href={section.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
+          <nav aria-label="Sections de la page" className="ml-4 hidden gap-1 lg:flex">
+            {sections.map((section) => (
+              <a
+                key={section.href}
+                href={section.href}
+                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
+              >
+                {section.label}
+              </a>
+            ))}
+          </nav>
+
+          <div ref={conteneur} className="relative ml-auto">
+            <button
+              ref={bouton}
+              type="button"
+              aria-expanded={ouvert}
+              aria-controls={menuId}
+              aria-label={`Menu de ${nom}`}
+              onClick={() => setOuvert((valeur) => !valeur)}
+              className="flex min-h-11 items-center gap-2 rounded-xl px-2 transition hover:bg-brand-50"
             >
-              {section.label}
-            </a>
-          ))}
-        </nav>
+              <Avatar nom={nom} />
+              <span className="hidden text-sm font-semibold text-slate-900 sm:block">{nom}</span>
+              <ChevronDown
+                aria-hidden="true"
+                className={`hidden size-4 text-slate-600 transition-transform lg:block ${ouvert ? 'rotate-180' : ''}`}
+              />
+              {ouvert ? (
+                <X aria-hidden="true" className="size-5 text-slate-700 lg:hidden" />
+              ) : (
+                <Menu aria-hidden="true" className="size-5 text-slate-700 lg:hidden" />
+              )}
+            </button>
 
-        <div ref={conteneur} className="relative ml-auto">
-          <button
-            ref={bouton}
-            type="button"
-            aria-expanded={ouvert}
-            aria-controls={menuId}
-            aria-label={`Menu de ${nom}`}
-            onClick={() => setOuvert((valeur) => !valeur)}
-            className="flex min-h-11 items-center gap-2 rounded-xl px-2 transition hover:bg-brand-50"
-          >
-            <Avatar nom={nom} />
-            <span className="hidden text-sm font-semibold text-slate-900 sm:block">{nom}</span>
-            <ChevronDown
-              aria-hidden="true"
-              className={`hidden size-4 text-slate-600 transition-transform lg:block ${ouvert ? 'rotate-180' : ''}`}
-            />
             {ouvert ? (
-              <X aria-hidden="true" className="size-5 text-slate-700 lg:hidden" />
-            ) : (
-              <Menu aria-hidden="true" className="size-5 text-slate-700 lg:hidden" />
-            )}
-          </button>
-
-          {ouvert ? (
-            <div
-              id={menuId}
-              className="absolute right-0 top-full mt-2 w-72 animate-rise rounded-2xl border border-line bg-white p-2 shadow-overlay"
-            >
-              <div className="flex items-center gap-3 p-3">
-                <Avatar nom={nom} className="size-11" />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-900">{nom}</p>
-                  <p className="text-sm text-slate-600">
-                    {profil?.telephone ?? 'Profil indisponible'}
+              <div
+                id={menuId}
+                className="absolute right-0 top-full mt-2 w-72 animate-rise rounded-2xl border border-line bg-white p-2 shadow-overlay"
+              >
+                <div className="flex items-center gap-3 p-3">
+                  <Avatar nom={nom} className="size-11" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-900">{nom}</p>
+                    <p className="text-sm text-slate-600">
+                      {profil?.telephone ?? 'Profil indisponible'}
+                    </p>
+                  </div>
+                </div>
+                {profil ? (
+                  <p className="flex items-center justify-between gap-2 px-3 pb-3 text-xs text-slate-600">
+                    Double authentification
+                    <Badge
+                      tone={profil.deux_fa_actif ? 'success' : 'neutral'}
+                      icon={profil.deux_fa_actif ? ShieldCheck : ShieldOff}
+                    >
+                      {profil.deux_fa_actif ? 'Activée' : 'Désactivée'}
+                    </Badge>
                   </p>
+                ) : null}
+                <nav
+                  aria-label="Sections de la page"
+                  className="border-t border-line py-2 lg:hidden"
+                >
+                  {sections.map(({ href, label, icon: Icon }) => (
+                    <a
+                      key={href}
+                      href={href}
+                      onClick={() => setOuvert(false)}
+                      className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-800 hover:bg-brand-50"
+                    >
+                      <Icon aria-hidden="true" className="size-4 text-brand-600" />
+                      {label}
+                    </a>
+                  ))}
+                </nav>
+                <div className="border-t border-line pt-2">
+                  <Button variant="ghost" icon={LogOut} onClick={signOut} className="w-full">
+                    Déconnexion
+                  </Button>
                 </div>
               </div>
-              {profil ? (
-                <p className="flex items-center justify-between gap-2 px-3 pb-3 text-xs text-slate-600">
-                  Double authentification
-                  <Badge
-                    tone={profil.deux_fa_actif ? 'success' : 'neutral'}
-                    icon={profil.deux_fa_actif ? ShieldCheck : ShieldOff}
-                  >
-                    {profil.deux_fa_actif ? 'Activée' : 'Désactivée'}
-                  </Badge>
-                </p>
-              ) : null}
-              <nav
-                aria-label="Sections de la page"
-                className="border-t border-line py-2 lg:hidden"
-              >
-                {sections.map(({ href, label, icon: Icon }) => (
-                  <a
-                    key={href}
-                    href={href}
-                    onClick={() => setOuvert(false)}
-                    className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-800 hover:bg-brand-50"
-                  >
-                    <Icon aria-hidden="true" className="size-4 text-brand-600" />
-                    {label}
-                  </a>
-                ))}
-              </nav>
-              <div className="border-t border-line pt-2">
-                <Button variant="ghost" icon={LogOut} onClick={signOut} className="w-full">
-                  Déconnexion
-                </Button>
-              </div>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   )
 }

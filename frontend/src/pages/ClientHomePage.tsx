@@ -68,7 +68,7 @@ export function ClientHomePage() {
       <title>Espace client — Triad</title>
       <AppHeader role="client" profil={profil.data} sections={SECTIONS} />
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:grid-rows-[auto_1fr] lg:gap-8 lg:py-8">
+      <main id="contenu" tabIndex={-1} className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:grid-rows-[auto_1fr] lg:gap-8 lg:py-8">
         <section id="catalogue" aria-labelledby="titre-catalogue" className="min-w-0">
           <h1 id="titre-catalogue" className="text-2xl font-bold text-slate-900 sm:text-3xl">
             Bonjour{profil.data ? `, ${profil.data.nom}` : ''}
@@ -153,20 +153,19 @@ export function ClientHomePage() {
         <div className="min-w-0">
           <CommandesCard commandes={commandes} />
         </div>
+        {articles > 0 ? (
+          <a
+            href="#panier"
+            className="fixed inset-x-4 bottom-4 z-20 flex min-h-14 animate-rise items-center justify-between gap-3 rounded-2xl bg-brand-700 px-5 text-sm font-semibold text-white shadow-overlay lg:hidden"
+          >
+            <span className="flex items-center gap-2">
+              <ShoppingBasket aria-hidden="true" className="size-5 text-accent-400" />
+              Voir le panier ({articles})
+            </span>
+            <span className="font-display text-base font-bold">{formatFcfa(total)}</span>
+          </a>
+        ) : null}
       </main>
-
-      {articles > 0 ? (
-        <a
-          href="#panier"
-          className="fixed inset-x-4 bottom-4 z-20 flex min-h-14 animate-rise items-center justify-between gap-3 rounded-2xl bg-brand-700 px-5 text-sm font-semibold text-white shadow-overlay lg:hidden"
-        >
-          <span className="flex items-center gap-2">
-            <ShoppingBasket aria-hidden="true" className="size-5 text-accent-400" />
-            Voir le panier ({articles})
-          </span>
-          <span className="font-display text-base font-bold">{formatFcfa(total)}</span>
-        </a>
-      ) : null}
     </div>
   )
 }

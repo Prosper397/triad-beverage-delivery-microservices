@@ -30,9 +30,9 @@ export function ProduitCard({ produit, quantite, onChange }: ProduitCardProps) {
         <div>
           <Badge tone="brand">{libelleType(produit.type)}</Badge>
         </div>
-        <h3 className="mt-2 text-sm font-semibold leading-snug text-slate-900 sm:min-h-10">
+        <h2 className="mt-2 text-sm font-semibold leading-snug text-slate-900 sm:min-h-10">
           {produit.nom}
-        </h3>
+        </h2>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-2 pt-2">
           <p className="text-base font-bold text-slate-900">{formatFcfa(produit.prix)}</p>
           <Stepper nom={produit.nom} quantite={quantite} onChange={onChange} />

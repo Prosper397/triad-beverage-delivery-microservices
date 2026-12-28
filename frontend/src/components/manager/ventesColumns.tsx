@@ -3,7 +3,10 @@ import { formatDateTime, formatFcfa } from '../../utils/format'
 import { StatusBadge } from '../ui/Badge'
 import type { Column } from '../ui/DataTable'
 
-/** Colonnes partagées par le tableau de bord et la page Livraisons. */
+/**
+ * Colonnes partagées par le tableau de bord et la page Livraisons. Statut et
+ * montant viennent en premier : ils restent visibles sans défiler sur mobile.
+ */
 export const VENTES_COLUMNS: ReadonlyArray<Column<Sale>> = [
   {
     key: 'id',
@@ -20,6 +23,23 @@ export const VENTES_COLUMNS: ReadonlyArray<Column<Sale>> = [
     ),
   },
   {
+    key: 'statut',
+    header: 'Statut',
+    sortValue: (vente) => vente.statut,
+    render: (vente) => <StatusBadge statut={vente.statut} />,
+  },
+  {
+    key: 'montant',
+    header: 'Montant',
+    align: 'right',
+    sortValue: (vente) => vente.montant_percu,
+    render: (vente) => (
+      <span className="whitespace-nowrap font-semibold text-slate-900">
+        {formatFcfa(vente.montant_percu)}
+      </span>
+    ),
+  },
+  {
     key: 'client',
     header: 'Client',
     sortValue: (vente) => vente.client_telephone,
@@ -29,7 +49,9 @@ export const VENTES_COLUMNS: ReadonlyArray<Column<Sale>> = [
     key: 'agent',
     header: 'Agent',
     sortValue: (vente) => vente.agent,
-    render: (vente) => vente.agent ?? <span className="text-slate-600">Non assigné</span>,
+    render: (vente) => (
+      <span className="whitespace-nowrap">{vente.agent ?? 'Non assigné'}</span>
+    ),
   },
   {
     key: 'depot',
@@ -45,6 +67,13 @@ export const VENTES_COLUMNS: ReadonlyArray<Column<Sale>> = [
     ),
   },
   {
+    key: 'quantite',
+    header: 'Quantité',
+    align: 'right',
+    sortValue: (vente) => vente.quantite,
+    render: (vente) => vente.quantite,
+  },
+  {
     key: 'gps',
     header: 'GPS',
     render: (vente) =>
@@ -55,29 +84,5 @@ export const VENTES_COLUMNS: ReadonlyArray<Column<Sale>> = [
       ) : (
         '—'
       ),
-  },
-  {
-    key: 'quantite',
-    header: 'Quantité',
-    align: 'right',
-    sortValue: (vente) => vente.quantite,
-    render: (vente) => vente.quantite,
-  },
-  {
-    key: 'montant',
-    header: 'Montant',
-    align: 'right',
-    sortValue: (vente) => vente.montant_percu,
-    render: (vente) => (
-      <span className="whitespace-nowrap font-semibold text-slate-900">
-        {formatFcfa(vente.montant_percu)}
-      </span>
-    ),
-  },
-  {
-    key: 'statut',
-    header: 'Statut',
-    sortValue: (vente) => vente.statut,
-    render: (vente) => <StatusBadge statut={vente.statut} />,
   },
 ]

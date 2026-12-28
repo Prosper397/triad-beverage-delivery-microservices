@@ -164,7 +164,7 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
           ) : null}
         </div>
 
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="mb-1.5 text-sm font-medium text-slate-800">Boissons</legend>
           <FiltreCatalogue
             produits={produits.data ?? []}

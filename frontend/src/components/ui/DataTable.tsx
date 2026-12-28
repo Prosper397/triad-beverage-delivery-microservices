@@ -80,7 +80,7 @@ export function DataTable<T>({
                     aria-sort={
                       active ? (sort.descending ? 'descending' : 'ascending') : undefined
                     }
-                    className={`sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface px-4 py-2 text-xs font-semibold text-slate-700 ${
+                    className={`sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface px-3 py-2 text-xs font-semibold text-slate-700 ${
                       column.align === 'right' ? 'text-right' : ''
                     }`}
                   >
@@ -116,7 +116,7 @@ export function DataTable<T>({
                 {columns.map((column) => (
                   <td
                     key={column.key}
-                    className={`border-b border-line px-4 py-3 text-slate-700 group-last:border-b-0 ${
+                    className={`border-b border-line px-3 py-3 text-slate-700 group-last:border-b-0 ${
                       column.align === 'right' ? 'text-right tabular-nums' : ''
                     }`}
                   >

@@ -20,6 +20,7 @@ import { useAuth } from '../../auth/useAuth'
 import { useApiResource } from '../../hooks/useApiResource'
 import { useManagerDashboardSocket } from '../../hooks/useManagerDashboardSocket'
 import { Logo } from '../layout/Logo'
+import { SkipLink } from '../layout/SkipLink'
 import { PageLoader } from '../PageLoader'
 import { Avatar } from '../ui/Avatar'
 import { IconButton } from '../ui/Button'
@@ -179,6 +180,7 @@ export function ManagerLayout() {
 
   return (
     <div className="min-h-dvh lg:pl-64">
+      <SkipLink />
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col overflow-y-auto bg-brand-900 px-4 py-6 lg:flex">
         <div className="px-1">
           <Logo inverse />
@@ -195,7 +197,7 @@ export function ManagerLayout() {
         <SocketBadge status={status} />
       </header>
 
-      <main key={pathname} className="mx-auto max-w-7xl animate-fade px-4 py-6 sm:px-6 lg:py-8">
+      <main key={pathname} id="contenu" tabIndex={-1} className="mx-auto max-w-7xl animate-fade px-4 py-6 sm:px-6 lg:py-8">
         <Suspense fallback={<PageLoader />}>
           <Outlet context={contexte} />
         </Suspense>
