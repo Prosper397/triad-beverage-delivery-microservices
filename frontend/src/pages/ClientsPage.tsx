@@ -1,153 +1,116 @@
+import { ReceiptText, SearchX, UserCheck, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { managerApiRoutes } from '../api/manager'
-import { AdminStatCard } from '../components/admin/AdminStatCard'
-import { DashboardShell } from '../components/dashboard/DashboardShell'
-import {
-  EmptyHint,
-  SectionError,
-  Skeleton,
-} from '../components/dashboard/DashboardStates'
-import { useManagerResource } from '../hooks/useManagerResource'
+import { managerApiRoutes, type ClientGestion } from '../api/manager'
+import { useManagerEvents } from '../components/manager/managerContext'
+import { PageHeader } from '../components/manager/PageHeader'
+import { ResourceView } from '../components/ResourceView'
+import { Card } from '../components/ui/Card'
+import { DataTable, type Column } from '../components/ui/DataTable'
+import { EmptyState } from '../components/ui/EmptyState'
+import { SearchInput } from '../components/ui/Field'
+import { StatCard } from '../components/ui/StatCard'
+import { useApiResource } from '../hooks/useApiResource'
+import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { formatDate, formatDateTime, formatFcfa } from '../utils/format'
 
-const CARD = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm'
+const COLONNES: ReadonlyArray<Column<ClientGestion>> = [
+  {
+    key: 'nom',
+    header: 'Client',
+    sortValue: (client) => client.nom,
+    render: (client) => <span className="font-semibold text-slate-900">{client.nom}</span>,
+  },
+  { key: 'telephone', header: 'Téléphone', render: (client) => client.telephone },
+  {
+    key: 'commandes',
+    header: 'Commandes',
+    align: 'right',
+    sortValue: (client) => client.nb_commandes,
+    render: (client) => client.nb_commandes,
+  },
+  {
+    key: 'ca',
+    header: 'Montant livré',
+    align: 'right',
+    sortValue: (client) => client.chiffre_affaires,
+    render: (client) => (
+      <span className="font-semibold text-slate-900">{formatFcfa(client.chiffre_affaires)}</span>
+    ),
+  },
+  {
+    key: 'inscription',
+    header: 'Inscrit le',
+    sortValue: (client) => client.cree_le,
+    render: (client) => formatDate(client.cree_le),
+  },
+  {
+    key: 'derniere',
+    header: 'Dernière commande',
+    sortValue: (client) => client.derniere_commande,
+    render: (client) => formatDateTime(client.derniere_commande),
+  },
+]
 
 export function ClientsPage() {
-  const clients = useManagerResource(managerApiRoutes.clients)
+  const clients = useApiResource(managerApiRoutes.clients)
   const [recherche, setRecherche] = useState('')
+  const rechercheStable = useDebouncedValue(recherche)
+  useManagerEvents(() => {
+    void clients.reload()
+  })
 
   const lignes = useMemo(() => {
-    const terme = recherche.trim().toLowerCase()
-    const liste = clients.data ?? []
-    if (!terme) return liste
-    return liste.filter((client) =>
-      [client.nom, client.telephone].some((valeur) =>
-        valeur.toLowerCase().includes(terme),
-      ),
+    const terme = rechercheStable.trim().toLowerCase()
+    return (clients.data ?? []).filter((client) =>
+      [client.nom, client.telephone].some((valeur) => valeur.toLowerCase().includes(terme)),
     )
-  }, [clients.data, recherche])
+  }, [clients.data, rechercheStable])
 
-  const stats = useMemo(() => {
-    const liste = clients.data ?? []
-    return {
-      total: liste.length,
-      commandes: liste.reduce((total, client) => total + client.nb_commandes, 0),
-      chiffreAffaires: liste.reduce(
-        (total, client) => total + client.chiffre_affaires,
-        0,
-      ),
-    }
-  }, [clients.data])
+  const somme = (valeur: (client: ClientGestion) => number) =>
+    clients.data ? String(clients.data.reduce((total, client) => total + valeur(client), 0)) : '…'
 
   return (
-    <DashboardShell
-      title="Clients"
-      subtitle="Comptes clients et commandes"
-    >
-      <div className="mx-auto max-w-6xl space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <AdminStatCard
-            label="Clients"
-            value={String(stats.total)}
-            hint="Comptes enregistrés"
-          />
-          <AdminStatCard
-            label="Commandes"
-            value={String(stats.commandes)}
-            hint="Toutes périodes"
-          />
-          <AdminStatCard
-            label="Chiffre d’affaires"
-            value={formatFcfa(stats.chiffreAffaires)}
-            hint="Commandes livrées"
-          />
-        </div>
-
-        <section className={CARD}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-semibold text-slate-900">
-                Base clients
-              </h2>
-              <p className="text-[11px] text-slate-400">
-                {lignes.length} client{lignes.length > 1 ? 's' : ''} affiché
-                {lignes.length > 1 ? 's' : ''}
-              </p>
-            </div>
-            <input
-              type="search"
-              value={recherche}
-              onChange={(event) => setRecherche(event.target.value)}
-              placeholder="Nom ou téléphone…"
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 sm:w-64"
-            />
-          </div>
-
-          {clients.error && !clients.data ? (
-            <div className="mt-4">
-              <SectionError
-                message={clients.error}
-                onRetry={() => {
-                  void clients.reload()
-                }}
-              />
-            </div>
-          ) : clients.loading && !clients.data ? (
-            <div className="mt-4 space-y-2">
-              {[0, 1, 2].map((index) => (
-                <Skeleton key={index} className="h-10 w-full" />
-              ))}
-            </div>
-          ) : lignes.length === 0 ? (
-            <EmptyHint>Aucun client ne correspond à la recherche.</EmptyHint>
-          ) : (
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[760px] border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-200 text-[10px] uppercase tracking-wide text-slate-400">
-                    <th className="py-2 pr-3 font-semibold">Client</th>
-                    <th className="py-2 pr-3 font-semibold">Téléphone</th>
-                    <th className="py-2 pr-3 text-right font-semibold">Commandes</th>
-                    <th className="py-2 pr-3 text-right font-semibold">
-                      Chiffre d’affaires
-                    </th>
-                    <th className="py-2 pr-3 font-semibold">Inscrit le</th>
-                    <th className="py-2 font-semibold">Dernière commande</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {lignes.map((client) => (
-                    <tr
-                      key={client.id}
-                      className="border-b border-slate-100 last:border-0"
-                    >
-                      <td className="py-2.5 pr-3 font-medium text-slate-700">
-                        {client.nom}
-                      </td>
-                      <td className="py-2.5 pr-3 text-slate-600">
-                        {client.telephone}
-                      </td>
-                      <td className="py-2.5 pr-3 text-right text-slate-600">
-                        {client.nb_commandes}
-                      </td>
-                      <td className="py-2.5 pr-3 text-right font-semibold text-slate-800">
-                        {formatFcfa(client.chiffre_affaires)}
-                      </td>
-                      <td className="py-2.5 pr-3 text-slate-500">
-                        {formatDate(client.cree_le)}
-                      </td>
-                      <td className="py-2.5 text-slate-500">
-                        {formatDateTime(client.derniere_commande)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+    <>
+      <PageHeader title="Clients" subtitle="Comptes clients et commandes, depuis l’ouverture" />
+      <div className="mb-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
+        <StatCard label="Clients" value={somme(() => 1)} icon={Users} />
+        <StatCard
+          label="Clients ayant commandé"
+          value={somme((client) => (client.nb_commandes > 0 ? 1 : 0))}
+          icon={UserCheck}
+        />
+        <StatCard
+          label="Commandes"
+          value={somme((client) => client.nb_commandes)}
+          icon={ReceiptText}
+        />
       </div>
-    </DashboardShell>
+      <Card>
+        <SearchInput
+          value={recherche}
+          onChange={setRecherche}
+          label="Rechercher par nom ou téléphone"
+          className="mb-4"
+        />
+        <ResourceView resource={clients}>
+          {() => (
+            <DataTable
+              label="Clients"
+              rows={lignes}
+              columns={COLONNES}
+              rowKey={(client) => client.id}
+              initialSort={{ key: 'derniere', descending: true }}
+              minWidth="min-w-[50rem]"
+              empty={
+                <EmptyState icon={SearchX} title="Aucun client trouvé">
+                  Modifiez la recherche.
+                </EmptyState>
+              }
+            />
+          )}
+        </ResourceView>
+      </Card>
+    </>
   )
 }

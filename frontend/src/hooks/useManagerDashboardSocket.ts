@@ -16,8 +16,6 @@ export interface DashboardSocketMessage {
 
 export interface DashboardSocketState {
   status: DashboardSocketStatus
-  /** Vrai dès qu'une trame métier (vente, livraison) a été reçue. */
-  hasBusinessEvent: boolean
 }
 
 /** Accepte une URL d'API absolue (local) ou relative au domaine courant (proxy). */
@@ -37,13 +35,11 @@ export function useManagerDashboardSocket(
   onMessage: (message: DashboardSocketMessage) => void,
 ): DashboardSocketState {
   const [status, setStatus] = useState<DashboardSocketStatus>('connecting')
-  const [hasBusinessEvent, setHasBusinessEvent] = useState(false)
   const [previousToken, setPreviousToken] = useState(token)
   const onMessageRef = useRef(onMessage)
 
   if (previousToken !== token) {
     setPreviousToken(token)
-    setHasBusinessEvent(false)
     setStatus(token ? 'connecting' : 'disconnected')
   }
 
@@ -71,9 +67,6 @@ export function useManagerDashboardSocket(
       socket.onmessage = (event) => {
         try {
           const message = JSON.parse(String(event.data)) as DashboardSocketMessage
-          if (message.type !== 'connected') {
-            setHasBusinessEvent(true)
-          }
           onMessageRef.current(message)
         } catch {
           // Message non JSON : ignoré.
@@ -104,5 +97,5 @@ export function useManagerDashboardSocket(
     }
   }, [token])
 
-  return { status, hasBusinessEvent }
+  return { status }
 }

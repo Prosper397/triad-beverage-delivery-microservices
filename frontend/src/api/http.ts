@@ -44,7 +44,9 @@ function toApiError(error: AxiosError<FastApiErrorBody>): ApiError {
     return {
       status,
       message:
-        'API injoignable. Vérifiez que le microservice est démarré et que l’URL est correcte.',
+        error.code === AxiosError.ECONNABORTED
+          ? 'Le serveur met trop de temps à répondre. Réessayez.'
+          : 'Serveur injoignable. Vérifiez votre connexion, puis réessayez.',
     }
   }
 

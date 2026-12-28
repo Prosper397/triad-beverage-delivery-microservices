@@ -142,8 +142,8 @@ export interface RouteResult {
   duration: number
 }
 
-async function get<T>(path: string): Promise<T> {
-  const { data } = await managerApi.get<T>(path)
+async function get<T>(path: string, timeout?: number): Promise<T> {
+  const { data } = await managerApi.get<T>(path, { timeout })
   return data
 }
 
@@ -168,7 +168,8 @@ export const managerApiRoutes = {
   salesLast7Days: () => get<DailySales[]>('/ventes/7jours'),
   beverageSplit: () => get<BeverageSplit[]>('/repartition-boissons'),
   profitableDepots: () => get<ProfitableDepot[]>('/points-depot/rentables'),
-  sales: () => get<Sale[]>('/ventes'),
+  // Requête la plus lente de l'API (détail de 200 livraisons) : délai allongé.
+  sales: () => get<Sale[]>('/ventes', 45_000),
 
   clients: () => get<ClientGestion[]>('/clients'),
   agents: () => get<AgentGestion[]>('/agents'),

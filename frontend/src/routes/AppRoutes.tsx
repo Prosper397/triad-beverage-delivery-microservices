@@ -22,6 +22,11 @@ const AgentHomePage = lazy(() =>
     default: module.AgentHomePage,
   })),
 )
+const ManagerLayout = lazy(() =>
+  import('../components/manager/ManagerLayout').then((module) => ({
+    default: module.ManagerLayout,
+  })),
+)
 const ManagerHomePage = lazy(() =>
   import('../pages/ManagerHomePage').then((module) => ({
     default: module.ManagerHomePage,
@@ -45,6 +50,11 @@ const ClientsPage = lazy(() =>
 const ProduitsPage = lazy(() =>
   import('../pages/ProduitsPage').then((module) => ({
     default: module.ProduitsPage,
+  })),
+)
+const DepotsPage = lazy(() =>
+  import('../pages/DepotsPage').then((module) => ({
+    default: module.DepotsPage,
   })),
 )
 const ParametresPage = lazy(() =>
@@ -97,50 +107,18 @@ export function AppRoutes() {
           path="/manager"
           element={
             <Suspense fallback={<PageLoader />}>
-              <ManagerHomePage />
+              <ManagerLayout />
             </Suspense>
           }
-        />
-        <Route
-          path="/manager/livraisons"
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <LivraisonsPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/manager/agents"
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <AgentsPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/manager/clients"
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <ClientsPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/manager/produits"
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <ProduitsPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/manager/parametres"
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <ParametresPage />
-            </Suspense>
-          }
-        />
+        >
+          <Route index element={<ManagerHomePage />} />
+          <Route path="livraisons" element={<LivraisonsPage />} />
+          <Route path="agents" element={<AgentsPage />} />
+          <Route path="clients" element={<ClientsPage />} />
+          <Route path="produits" element={<ProduitsPage />} />
+          <Route path="depots" element={<DepotsPage />} />
+          <Route path="parametres" element={<ParametresPage />} />
+        </Route>
       </Route>
 
       <Route path="/unauthorized" element={<UnauthorizedPage />} />

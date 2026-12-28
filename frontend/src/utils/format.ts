@@ -83,9 +83,3 @@ export const SALE_STATUS_LABELS: Record<string, string> = {
   en_cours: 'En cours',
   livree: 'Livrée',
 }
-
-export const SALE_STATUS_CLASSES: Record<string, string> = {
-  en_attente: 'bg-amber-50 text-amber-700',
-  en_cours: 'bg-sky-50 text-sky-700',
-  livree: 'bg-emerald-50 text-emerald-700',
-}

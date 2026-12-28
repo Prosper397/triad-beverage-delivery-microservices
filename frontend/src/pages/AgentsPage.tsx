@@ -1,144 +1,100 @@
-import { useMemo } from 'react'
+import { Bike, PackageCheck, Truck } from 'lucide-react'
 
-import { managerApiRoutes } from '../api/manager'
-import { AdminStatCard } from '../components/admin/AdminStatCard'
-import { DashboardShell } from '../components/dashboard/DashboardShell'
-import {
-  EmptyHint,
-  SectionError,
-  Skeleton,
-} from '../components/dashboard/DashboardStates'
-import { useManagerResource } from '../hooks/useManagerResource'
+import { managerApiRoutes, type AgentGestion } from '../api/manager'
+import { useManagerEvents } from '../components/manager/managerContext'
+import { PageHeader } from '../components/manager/PageHeader'
+import { ResourceView } from '../components/ResourceView'
+import { Avatar } from '../components/ui/Avatar'
+import { Card } from '../components/ui/Card'
+import { DataTable, type Column } from '../components/ui/DataTable'
+import { EmptyState } from '../components/ui/EmptyState'
+import { StatCard } from '../components/ui/StatCard'
+import { useApiResource } from '../hooks/useApiResource'
 import { formatDateTime, formatFcfa } from '../utils/format'
 
-const CARD = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm'
+const COLONNES: ReadonlyArray<Column<AgentGestion>> = [
+  {
+    key: 'nom',
+    header: 'Agent',
+    sortValue: (agent) => agent.nom,
+    render: (agent) => (
+      <span className="flex items-center gap-3 font-semibold text-slate-900">
+        <Avatar nom={agent.nom} />
+        {agent.nom}
+      </span>
+    ),
+  },
+  { key: 'telephone', header: 'Téléphone', render: (agent) => agent.telephone },
+  {
+    key: 'livrees',
+    header: 'Livrées',
+    align: 'right',
+    sortValue: (agent) => agent.ventes_livrees,
+    render: (agent) => agent.ventes_livrees,
+  },
+  {
+    key: 'encours',
+    header: 'En cours',
+    align: 'right',
+    sortValue: (agent) => agent.livraisons_en_cours,
+    render: (agent) => agent.livraisons_en_cours,
+  },
+  {
+    key: 'ca',
+    header: 'Montant livré',
+    align: 'right',
+    sortValue: (agent) => agent.chiffre_affaires,
+    render: (agent) => (
+      <span className="font-semibold text-slate-900">{formatFcfa(agent.chiffre_affaires)}</span>
+    ),
+  },
+  {
+    key: 'derniere',
+    header: 'Dernière livraison',
+    sortValue: (agent) => agent.derniere_livraison,
+    render: (agent) => formatDateTime(agent.derniere_livraison),
+  },
+]
 
 export function AgentsPage() {
-  const agents = useManagerResource(managerApiRoutes.agents)
+  const agents = useApiResource(managerApiRoutes.agents)
+  useManagerEvents(() => {
+    void agents.reload()
+  })
 
-  const stats = useMemo(() => {
-    const liste = agents.data ?? []
-    return {
-      total: liste.length,
-      livrees: liste.reduce((total, agent) => total + agent.ventes_livrees, 0),
-      enCours: liste.reduce(
-        (total, agent) => total + agent.livraisons_en_cours,
-        0,
-      ),
-      chiffreAffaires: liste.reduce(
-        (total, agent) => total + agent.chiffre_affaires,
-        0,
-      ),
-    }
-  }, [agents.data])
+  const somme = (valeur: (agent: AgentGestion) => number) =>
+    agents.data ? String(agents.data.reduce((total, agent) => total + valeur(agent), 0)) : '…'
 
   return (
-    <DashboardShell
-      title="Agents"
-      subtitle="Performance et activité des commerciaux"
-    >
-      <div className="mx-auto max-w-6xl space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <AdminStatCard
-            label="Agents"
-            value={String(stats.total)}
-            hint="Comptes agent enregistrés"
-          />
-          <AdminStatCard
-            label="Livraisons livrées"
-            value={String(stats.livrees)}
-            hint="Toutes périodes"
-          />
-          <AdminStatCard
-            label="En cours"
-            value={String(stats.enCours)}
-            hint="Tournées actives"
-          />
-          <AdminStatCard
-            label="Chiffre d’affaires"
-            value={formatFcfa(stats.chiffreAffaires)}
-            hint="Montant perçu cumulé"
-          />
-        </div>
-
-        <section className={CARD}>
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900">
-              Équipe commerciale
-            </h2>
-            <p className="text-[11px] text-slate-400">
-              Classement par chiffre d’affaires livré
-            </p>
-          </div>
-
-          {agents.error && !agents.data ? (
-            <div className="mt-4">
-              <SectionError
-                message={agents.error}
-                onRetry={() => {
-                  void agents.reload()
-                }}
-              />
-            </div>
-          ) : agents.loading && !agents.data ? (
-            <div className="mt-4 space-y-2">
-              {[0, 1, 2].map((index) => (
-                <Skeleton key={index} className="h-10 w-full" />
-              ))}
-            </div>
-          ) : (agents.data ?? []).length === 0 ? (
-            <EmptyHint>Aucun agent enregistré.</EmptyHint>
-          ) : (
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[720px] border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-200 text-[10px] uppercase tracking-wide text-slate-400">
-                    <th className="py-2 pr-3 font-semibold">Rang</th>
-                    <th className="py-2 pr-3 font-semibold">Agent</th>
-                    <th className="py-2 pr-3 font-semibold">Téléphone</th>
-                    <th className="py-2 pr-3 text-right font-semibold">Livrées</th>
-                    <th className="py-2 pr-3 text-right font-semibold">En cours</th>
-                    <th className="py-2 pr-3 text-right font-semibold">
-                      Chiffre d’affaires
-                    </th>
-                    <th className="py-2 font-semibold">Dernière livraison</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(agents.data ?? []).map((agent, index) => (
-                    <tr
-                      key={agent.id}
-                      className="border-b border-slate-100 last:border-0"
-                    >
-                      <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-400">
-                        {index + 1}
-                      </td>
-                      <td className="py-2.5 pr-3 font-medium text-slate-700">
-                        {agent.nom}
-                      </td>
-                      <td className="py-2.5 pr-3 text-slate-600">
-                        {agent.telephone}
-                      </td>
-                      <td className="py-2.5 pr-3 text-right text-slate-600">
-                        {agent.ventes_livrees}
-                      </td>
-                      <td className="py-2.5 pr-3 text-right text-slate-600">
-                        {agent.livraisons_en_cours}
-                      </td>
-                      <td className="py-2.5 pr-3 text-right font-semibold text-slate-800">
-                        {formatFcfa(agent.chiffre_affaires)}
-                      </td>
-                      <td className="py-2.5 text-slate-500">
-                        {formatDateTime(agent.derniere_livraison)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+    <>
+      <PageHeader title="Agents" subtitle="Performance de l’équipe, depuis l’ouverture" />
+      <div className="mb-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
+        <StatCard label="Agents" value={somme(() => 1)} icon={Bike} />
+        <StatCard
+          label="Livraisons terminées"
+          value={somme((agent) => agent.ventes_livrees)}
+          icon={PackageCheck}
+        />
+        <StatCard
+          label="Livraisons en cours"
+          value={somme((agent) => agent.livraisons_en_cours)}
+          icon={Truck}
+        />
       </div>
-    </DashboardShell>
+      <Card>
+        <ResourceView resource={agents}>
+          {(liste) => (
+            <DataTable
+              label="Agents"
+              rows={liste}
+              columns={COLONNES}
+              rowKey={(agent) => agent.id}
+              initialSort={{ key: 'ca', descending: true }}
+              empty={<EmptyState icon={Bike} title="Aucun agent enregistré" />}
+            />
+          )}
+        </ResourceView>
+      </Card>
+    </>
   )
 }
