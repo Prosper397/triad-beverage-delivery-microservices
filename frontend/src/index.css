@@ -1,23 +1,131 @@
 @import "tailwindcss";
+/* Polices servies par l'application : aucun appel à un CDN. */
+@import "@fontsource-variable/inter";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-700.css";
 
 @theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", "Inter Variable", ui-sans-serif, sans-serif;
+
+  /* Vert Triad : couleur principale (600). */
   --color-brand-50: #eef7f3;
   --color-brand-100: #d6ece2;
   --color-brand-200: #aed9c6;
+  --color-brand-300: #7cbfa3;
+  --color-brand-400: #459c7c;
   --color-brand-500: #1d7a5c;
   --color-brand-600: #145c45;
   --color-brand-700: #0f4735;
+  --color-brand-800: #0c3629;
+  --color-brand-900: #0a2a20;
+
+  /* Orange : accent. Toujours avec un texte brand-900 (le blanc est illisible). */
+  --color-accent-50: #fff6eb;
+  --color-accent-100: #fee8cc;
   --color-accent-400: #f7a64b;
   --color-accent-500: #f28c28;
-  --color-accent-600: #d97706;
+  --color-accent-600: #de7a15;
+  --color-accent-800: #92400e;
+
+  /* Fonds et traits. */
+  --color-surface: #f7f5ef;
+  --color-surface-sunken: #efece3;
+  --color-line: #e5e1d6;
+  --color-line-strong: #8a8778;
+
+  /* Couleurs sémantiques : texte AA sur leur fond « soft ». */
+  --color-success: #047857;
+  --color-success-soft: #ecfdf5;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-warning: #92400e;
+  --color-warning-soft: #fffbeb;
+  --color-info: #1d4ed8;
+  --color-info-soft: #eff6ff;
+
+  --shadow-card: 0 1px 2px rgb(10 42 32 / 0.05), 0 1px 3px rgb(10 42 32 / 0.04);
+  --shadow-raised: 0 4px 10px -2px rgb(10 42 32 / 0.1), 0 2px 4px -2px rgb(10 42 32 / 0.06);
+  --shadow-overlay: 0 20px 40px -12px rgb(10 42 32 / 0.28), 0 4px 12px rgb(10 42 32 / 0.08);
+
+  --animate-fade: fade 0.25s ease-out both;
+  --animate-rise: rise 0.3s ease-out both;
+  --animate-drawer: drawer 0.22s ease-out both;
+  --animate-pop: pop 0.18s ease-out;
+  --animate-grow: grow 0.6s ease-out both;
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes drawer {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes pop {
+    50% {
+      transform: scale(1.25);
+    }
+  }
+  /* Barres de progression et graphiques : la largeur est portée par le style. */
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
 }
 
 @layer base {
-  body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+  html {
+    scroll-padding-top: 5.5rem;
   }
 
-  button {
+  body {
+    @apply bg-surface font-sans text-slate-900 antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
     @apply cursor-pointer;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+
+  dialog::backdrop {
+    background: rgb(10 42 32 / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

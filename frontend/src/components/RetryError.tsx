@@ -1,4 +1,6 @@
-import { FormAlert } from './FormAlert'
+import { RotateCw, WifiOff } from 'lucide-react'
+
+import { Button } from './ui/Button'
 
 interface RetryErrorProps {
   message: string
@@ -8,15 +10,15 @@ interface RetryErrorProps {
 /** Erreur de chargement d'une section, avec bouton de nouvelle tentative. */
 export function RetryError({ message, onRetry }: RetryErrorProps) {
   return (
-    <div className="space-y-2">
-      <FormAlert variant="error">{message}</FormAlert>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="text-xs font-semibold text-brand-600 underline"
-      >
+    <div
+      role="alert"
+      className="flex animate-fade flex-col items-center rounded-xl bg-danger-soft px-4 py-6 text-center"
+    >
+      <WifiOff aria-hidden="true" className="size-6 text-danger" />
+      <p className="mt-2 text-sm font-medium text-danger">{message}</p>
+      <Button variant="secondary" size="sm" icon={RotateCw} onClick={onRetry} className="mt-3">
         Réessayer
-      </button>
+      </Button>
     </div>
   )
 }

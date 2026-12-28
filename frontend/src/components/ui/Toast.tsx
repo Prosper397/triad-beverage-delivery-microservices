@@ -1,0 +1,79 @@
+import { CircleAlert, CircleCheck, Info, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+
+import { ToastContext, type ShowToast, type ToastTone } from './toastContext'
+
+interface ToastItem {
+  id: number
+  message: string
+  tone: ToastTone
+}
+
+const DUREE_MS = 4_000
+const MAX_TOASTS = 4
+
+const STYLES = {
+  success: { icon: CircleCheck, classes: 'text-success' },
+  error: { icon: CircleAlert, classes: 'text-danger' },
+  info: { icon: Info, classes: 'text-info' },
+} as const
+
+function Toast({ toast, onClose }: { toast: ToastItem; onClose: (id: number) => void }) {
+  const [pause, setPause] = useState(false)
+  const { icon: Icon, classes } = STYLES[toast.tone]
+
+  useEffect(() => {
+    if (pause) return
+    const timer = window.setTimeout(() => onClose(toast.id), DUREE_MS)
+    return () => window.clearTimeout(timer)
+  }, [pause, onClose, toast.id])
+
+  return (
+    <li
+      onMouseEnter={() => setPause(true)}
+      onMouseLeave={() => setPause(false)}
+      className="pointer-events-auto flex animate-rise items-center gap-3 rounded-xl border border-line bg-white py-2 pl-4 pr-1 shadow-overlay"
+    >
+      <Icon aria-hidden="true" className={`size-5 shrink-0 ${classes}`} />
+      <p className="min-w-0 flex-1 text-sm font-medium text-slate-900">{toast.message}</p>
+      <button
+        type="button"
+        aria-label="Fermer la notification"
+        onClick={() => onClose(toast.id)}
+        className="grid size-9 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100"
+      >
+        <X aria-hidden="true" className="size-4" />
+      </button>
+    </li>
+  )
+}
+
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [toasts, setToasts] = useState<ToastItem[]>([])
+  const nextId = useRef(0)
+
+  const close = useCallback((id: number) => {
+    setToasts((courants) => courants.filter((toast) => toast.id !== id))
+  }, [])
+
+  const show = useCallback<ShowToast>((message, tone = 'success') => {
+    nextId.current += 1
+    const toast = { id: nextId.current, message, tone }
+    setToasts((courants) => [...courants, toast].slice(-MAX_TOASTS))
+  }, [])
+
+  return (
+    <ToastContext value={show}>
+      {children}
+      <ul
+        aria-live="polite"
+        aria-label="Notifications"
+        className="pointer-events-none fixed inset-x-4 top-20 z-50 space-y-2 sm:left-auto sm:w-96"
+      >
+        {toasts.map((toast) => (
+          <Toast key={toast.id} toast={toast} onClose={close} />
+        ))}
+      </ul>
+    </ToastContext>
+  )
+}
