@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 
 import { agentApiRoutes, type ProduitAgent } from '../../api/agent'
 import { getErrorMessage } from '../../api/errors'
+import { FiltreCatalogue } from '../FiltreCatalogue'
 import { FormAlert } from '../FormAlert'
+import { filtrerProduits } from '../../utils/catalogue'
 import { lirePosition, type Coordonnees } from '../../utils/geolocation'
 import { formatFcfa } from '../../utils/format'
 
@@ -17,6 +19,8 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
   const [telephone, setTelephone] = useState('')
   const [depotId, setDepotId] = useState('')
   const [quantites, setQuantites] = useState<Record<number, number>>({})
+  const [recherche, setRecherche] = useState('')
+  const [typeChoisi, setTypeChoisi] = useState<string | null>(null)
   const [coordonnees, setCoordonnees] = useState<Coordonnees | null>(null)
   const [localisationEnCours, setLocalisationEnCours] = useState(false)
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
@@ -31,6 +35,10 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
         return produit ? [{ produit, quantite }] : []
       }),
     [quantites, produits],
+  )
+  const produitsFiltres = useMemo(
+    () => filtrerProduits(produits, recherche, typeChoisi),
+    [produits, recherche, typeChoisi],
   )
   const total = lignes.reduce(
     (somme, ligne) => somme + ligne.produit.prix * ligne.quantite,
@@ -131,12 +139,21 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
         </label>
       ) : null}
 
-      <div className="mt-4 space-y-2">
-        <p className="text-xs font-semibold text-slate-700">Boissons</p>
+      <p className="mt-4 text-xs font-semibold text-slate-700">Boissons</p>
+      <FiltreCatalogue
+        produits={produits}
+        recherche={recherche}
+        onRecherche={setRecherche}
+        type={typeChoisi}
+        onType={setTypeChoisi}
+      />
+      <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
         {produits.length === 0 ? (
           <p className="text-xs text-slate-400">Chargement du catalogue…</p>
+        ) : produitsFiltres.length === 0 ? (
+          <p className="text-xs text-slate-400">Aucune boisson trouvée.</p>
         ) : (
-          produits.map((produit) => {
+          produitsFiltres.map((produit) => {
             const quantite = quantites[produit.id] ?? 0
             return (
               <div

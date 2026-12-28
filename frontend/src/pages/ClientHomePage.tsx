@@ -4,10 +4,12 @@ import { clientApiRoutes, type CommandeCreee, type GeocodeResult, type RouteResu
 import { getErrorMessage } from '../api/errors'
 import { ROLE_LABEL } from '../auth/roles'
 import { useAuth } from '../auth/useAuth'
+import { FiltreCatalogue } from '../components/FiltreCatalogue'
 import { FormAlert } from '../components/FormAlert'
 import { OsmMap, type MapMarker } from '../components/maps/OsmMap'
 import { RetryError } from '../components/RetryError'
 import { useApiResource } from '../hooks/useApiResource'
+import { filtrerProduits, libelleType } from '../utils/catalogue'
 import { lirePosition } from '../utils/geolocation'
 import { lienItineraire } from '../utils/openStreetMap'
 import { visuelProduit } from '../utils/produitImage'
@@ -38,6 +40,7 @@ export function ClientHomePage() {
   const commandes = useApiResource(clientApiRoutes.mesCommandes)
 
   const [recherche, setRecherche] = useState('')
+  const [typeChoisi, setTypeChoisi] = useState<string | null>(null)
   const [quantites, setQuantites] = useState<Record<number, number>>({})
   const [depotChoisi, setDepotChoisi] = useState<number | null>(null)
   const [position, setPosition] = useState<PositionVerifiee | null>(null)
@@ -61,12 +64,10 @@ export function ClientHomePage() {
   const depot =
     listeDepots.find((point) => point.id === depotChoisi) ?? listeDepots[0] ?? null
 
-  const produitsFiltres = useMemo(() => {
-    const terme = recherche.trim().toLowerCase()
-    return (produits.data ?? []).filter((produit) =>
-      produit.nom.toLowerCase().includes(terme),
-    )
-  }, [produits.data, recherche])
+  const produitsFiltres = useMemo(
+    () => filtrerProduits(produits.data ?? [], recherche, typeChoisi),
+    [produits.data, recherche, typeChoisi],
+  )
 
   const panier = useMemo(
     () =>
@@ -296,19 +297,13 @@ export function ClientHomePage() {
 
         <section className={CARD}>
           <h2 className="text-sm font-semibold text-slate-900">Catalogue</h2>
-          <label className="mt-3 flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3">
-            <span aria-hidden="true" className="text-slate-400">
-              ⌕
-            </span>
-            <input
-              type="search"
-              value={recherche}
-              onChange={(event) => setRecherche(event.target.value)}
-              placeholder="Rechercher une boisson"
-              aria-label="Rechercher une boisson"
-              className="w-full bg-transparent p-3 text-sm outline-none placeholder:text-slate-400"
-            />
-          </label>
+          <FiltreCatalogue
+            produits={produits.data ?? []}
+            recherche={recherche}
+            onRecherche={setRecherche}
+            type={typeChoisi}
+            onType={setTypeChoisi}
+          />
 
           {produits.error && !produits.data ? (
             <div className="mt-3">
@@ -324,7 +319,7 @@ export function ClientHomePage() {
           ) : produitsFiltres.length === 0 ? (
             <p className="mt-3 text-xs text-slate-400">Aucune boisson trouvée.</p>
           ) : (
-            <div className="mt-3 grid grid-cols-2 gap-3">
+            <div className="mt-3 grid max-h-[36rem] grid-cols-2 gap-3 overflow-y-auto">
               {produitsFiltres.map((produit) => {
                 const quantite = quantites[produit.id] ?? 0
                 const visuel = visuelProduit(produit.nom, produit.image_url)
@@ -343,7 +338,7 @@ export function ClientHomePage() {
                       className="mb-2 aspect-[4/3] w-full rounded-lg bg-slate-100 object-cover"
                     />
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-600">
-                      {produit.type}
+                      {libelleType(produit.type)}
                     </p>
                     <h3 className="mt-1 min-h-10 text-sm font-semibold text-slate-800">
                       {produit.nom}

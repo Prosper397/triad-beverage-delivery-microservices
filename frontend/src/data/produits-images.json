@@ -10,5 +10,53 @@
   "jus-d-orange-1l": {
     "fichier": "jus-orange.webp",
     "alt": "Jus d'orange servi dans un verre"
+  },
+  "fanta-orange-33cl": {
+    "fichier": "soda-orange.svg",
+    "alt": "Soda à l'orange servi dans un verre"
+  },
+  "coca-cola-1-5l": {
+    "fichier": "soda-cola.webp",
+    "alt": "Soda cola servi dans un verre"
+  },
+  "youki-cocktail-30cl": {
+    "fichier": "soda-cocktail.svg",
+    "alt": "Soda cocktail de fruits servi dans un verre"
+  },
+  "eau-vitale-1-5l": {
+    "fichier": "eau.svg",
+    "alt": "Bouteille d'eau minérale"
+  },
+  "eau-voltic-1-5l": {
+    "fichier": "eau.svg",
+    "alt": "Bouteille d'eau minérale"
+  },
+  "bissap-50cl": {
+    "fichier": "jus-bissap.svg",
+    "alt": "Jus de bissap servi dans un verre"
+  },
+  "gnamankoudji-gingembre-50cl": {
+    "fichier": "jus-gingembre.svg",
+    "alt": "Jus de gingembre servi dans un verre"
+  },
+  "jus-d-ananas-50cl": {
+    "fichier": "jus-ananas.svg",
+    "alt": "Jus d'ananas servi dans un verre"
+  },
+  "awooyo-33cl": {
+    "fichier": "biere.svg",
+    "alt": "Bière servie dans une chope"
+  },
+  "flag-33cl": {
+    "fichier": "biere.svg",
+    "alt": "Bière servie dans une chope"
+  },
+  "red-bull-25cl": {
+    "fichier": "energisant.svg",
+    "alt": "Canette de boisson énergisante"
+  },
+  "yogo-33cl": {
+    "fichier": "laitier.svg",
+    "alt": "Bouteille de yaourt à boire"
   }
 }

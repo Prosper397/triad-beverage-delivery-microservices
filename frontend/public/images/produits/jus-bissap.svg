@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-labelledby="titre">
+  <title id="titre">Jus de bissap (fleur d'hibiscus)</title>
+  <rect width="800" height="600" fill="#f7f5ef"/>
+  <circle cx="400" cy="300" r="230" fill="#ffe4e6"/>
+  <ellipse cx="400" cy="512" rx="130" ry="14" fill="#145c45" opacity="0.15"/>
+  <path d="M310 150h180l-24 332c-1 16-13 28-29 28h-74c-16 0-28-12-29-28z" fill="#ffffff" opacity="0.85"/>
+  <path d="M320 215h160l-19 262c-1 12-10 20-22 20h-78c-12 0-21-8-22-20z" fill="#9f1239"/>
+  <g transform="translate(492 158)">
+    <g fill="#e11d48">
+      <ellipse cx="0" cy="-32" rx="18" ry="30"/>
+      <ellipse cx="0" cy="-32" rx="18" ry="30" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-32" rx="18" ry="30" transform="rotate(144)"/>
+      <ellipse cx="0" cy="-32" rx="18" ry="30" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-32" rx="18" ry="30" transform="rotate(288)"/>
+    </g>
+    <circle r="11" fill="#facc15"/>
+  </g>
+  <path d="M310 150h180l-24 332c-1 16-13 28-29 28h-74c-16 0-28-12-29-28z" fill="none" stroke="#145c45" stroke-width="8" stroke-linejoin="round"/>
+</svg>

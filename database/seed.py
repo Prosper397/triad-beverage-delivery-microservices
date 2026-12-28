@@ -4,6 +4,8 @@ Usage (depuis la racine du dépôt, Git Bash) :
     PYTHONPATH=. python database/seed.py
 
 Idempotent : relancé plusieurs fois, il ne crée pas de doublons.
+Un produit déjà présent (repéré par son nom) garde son identifiant ; son type,
+son prix et son image sont réalignés sur le catalogue ci-dessous.
 Refusé si ENV=production.
 """
 import os
@@ -30,6 +32,8 @@ DEPOT = {
     "longitude": 1.2228,
 }
 
+# Boissons vendues à Lomé. Prix de détail indicatifs en FCFA, à ajuster par le
+# gestionnaire. Les trois premières sont référencées par seed_demo.py.
 PRODUITS = [
     {
         "nom": "Coca-Cola 33cl",
@@ -48,6 +52,78 @@ PRODUITS = [
         "type": "jus",
         "prix": Decimal("1200.00"),
         "image_url": "/images/produits/jus-orange.webp",
+    },
+    {
+        "nom": "Fanta Orange 33cl",
+        "type": "soda",
+        "prix": Decimal("400.00"),
+        "image_url": "/images/produits/soda-orange.svg",
+    },
+    {
+        "nom": "Coca-Cola 1,5L",
+        "type": "soda",
+        "prix": Decimal("1000.00"),
+        "image_url": "/images/produits/soda-cola.webp",
+    },
+    {
+        "nom": "Youki Cocktail 30cl",
+        "type": "soda",
+        "prix": Decimal("300.00"),
+        "image_url": "/images/produits/soda-cocktail.svg",
+    },
+    {
+        "nom": "Eau Vitale 1,5L",
+        "type": "eau",
+        "prix": Decimal("500.00"),
+        "image_url": "/images/produits/eau.svg",
+    },
+    {
+        "nom": "Eau Voltic 1,5L",
+        "type": "eau",
+        "prix": Decimal("500.00"),
+        "image_url": "/images/produits/eau.svg",
+    },
+    {
+        "nom": "Bissap 50cl",
+        "type": "jus",
+        "prix": Decimal("500.00"),
+        "image_url": "/images/produits/jus-bissap.svg",
+    },
+    {
+        "nom": "Gnamankoudji (gingembre) 50cl",
+        "type": "jus",
+        "prix": Decimal("500.00"),
+        "image_url": "/images/produits/jus-gingembre.svg",
+    },
+    {
+        "nom": "Jus d'ananas 50cl",
+        "type": "jus",
+        "prix": Decimal("600.00"),
+        "image_url": "/images/produits/jus-ananas.svg",
+    },
+    {
+        "nom": "Awooyo 33cl",
+        "type": "biere",
+        "prix": Decimal("450.00"),
+        "image_url": "/images/produits/biere.svg",
+    },
+    {
+        "nom": "Flag 33cl",
+        "type": "biere",
+        "prix": Decimal("450.00"),
+        "image_url": "/images/produits/biere.svg",
+    },
+    {
+        "nom": "Red Bull 25cl",
+        "type": "energisant",
+        "prix": Decimal("1000.00"),
+        "image_url": "/images/produits/energisant.svg",
+    },
+    {
+        "nom": "Yogo 33cl",
+        "type": "laitier",
+        "prix": Decimal("500.00"),
+        "image_url": "/images/produits/laitier.svg",
     },
 ]
 
@@ -94,9 +170,21 @@ def seed_depot(db: Session) -> PointDepot:
 
 def seed_produits(db: Session) -> None:
     for data in PRODUITS:
-        produit = db.scalar(select(Produit).where(Produit.nom == data["nom"]))
+        produit = db.scalar(
+            select(Produit).where(Produit.nom == data["nom"]).order_by(Produit.id)
+        )
         if produit:
-            print(f"[=] Produit déjà présent : {produit.nom} (id={produit.id})")
+            ecarts = [
+                champ
+                for champ in ("type", "prix", "image_url")
+                if getattr(produit, champ) != data[champ]
+            ]
+            for champ in ecarts:
+                setattr(produit, champ, data[champ])
+            if ecarts:
+                print(f"[~] Produit mis à jour : {produit.nom} (id={produit.id}, {', '.join(ecarts)})")
+            else:
+                print(f"[=] Produit déjà présent : {produit.nom} (id={produit.id})")
             continue
         produit = Produit(**data)
         db.add(produit)

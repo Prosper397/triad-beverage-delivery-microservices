@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-labelledby="titre">
+  <title id="titre">Canette de boisson énergisante</title>
+  <rect width="800" height="600" fill="#f7f5ef"/>
+  <circle cx="400" cy="300" r="230" fill="#e0e7ff"/>
+  <ellipse cx="400" cy="512" rx="130" ry="14" fill="#145c45" opacity="0.15"/>
+  <path d="M335 110h130l18 34v332l-18 34H335l-18-34V144z" fill="#1e3a8a"/>
+  <path d="M335 110h130l18 34H317z" fill="#cbd5e1"/>
+  <path d="M317 476h166l-18 34H335z" fill="#cbd5e1"/>
+  <path d="M424 190l-70 130h44l-22 110 78-140h-46z" fill="#facc15"/>
+  <path d="M338 165v290" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.3"/>
+</svg>
