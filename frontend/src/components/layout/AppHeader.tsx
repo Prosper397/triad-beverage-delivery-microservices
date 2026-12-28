@@ -7,6 +7,7 @@ import { useAuth } from '../../auth/useAuth'
 import { Avatar } from '../ui/Avatar'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
+import { AideButton } from './AideButton'
 import { Logo } from './Logo'
 import { SkipLink } from './SkipLink'
 
@@ -56,7 +57,9 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
       <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <Logo />
-          <Badge tone="brand">{ROLE_LABEL[role]}</Badge>
+          <span className="hidden sm:block">
+            <Badge tone="brand">{ROLE_LABEL[role]}</Badge>
+          </span>
 
           <nav aria-label="Sections de la page" className="ml-4 hidden gap-1 lg:flex">
             {sections.map((section) => (
@@ -70,7 +73,10 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
             ))}
           </nav>
 
-          <div ref={conteneur} className="relative ml-auto">
+          <div className="ml-auto">
+            <AideButton role={role} />
+          </div>
+          <div ref={conteneur} className="relative">
             <button
               ref={bouton}
               type="button"
@@ -109,7 +115,7 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
                 </div>
                 {profil ? (
                   <p className="flex items-center justify-between gap-2 px-3 pb-3 text-xs text-slate-600">
-                    Double authentification
+                    Connexion en deux étapes
                     <Badge
                       tone={profil.deux_fa_actif ? 'success' : 'neutral'}
                       icon={profil.deux_fa_actif ? ShieldCheck : ShieldOff}

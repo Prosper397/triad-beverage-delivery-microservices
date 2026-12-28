@@ -30,7 +30,7 @@ function classer(data: BeverageSplit[]): BeverageSplit[] {
 export function BoissonsChartCard({ drinks }: { drinks: ApiResource<BeverageSplit[]> }) {
   return (
     <Card className="h-full">
-      <CardHeader icon={Wine} title="Boissons les plus vendues" subtitle="Unités livrées" />
+      <CardHeader icon={Wine} title="Boissons les plus vendues" subtitle="Nombre de boissons livrées" />
       <div className="mt-5">
         <ResourceView resource={drinks} skeleton={<Skeleton className="h-72 w-full" />}>
           {(data) => {
@@ -61,7 +61,7 @@ export function BoissonsChartCard({ drinks }: { drinks: ApiResource<BeverageSpli
                         axisLine={false}
                         tick={TICK}
                       />
-                      <Tooltip {...INFOBULLE} formatter={(value) => `${Number(value)} unités`} />
+                      <Tooltip {...INFOBULLE} formatter={(value) => `${Number(value)} boissons`} />
                       <Bar
                         dataKey="quantite"
                         name="Quantité"
@@ -81,10 +81,14 @@ export function BoissonsChartCard({ drinks }: { drinks: ApiResource<BeverageSpli
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
+                <p className="mt-3 text-sm text-slate-600">
+                  La préférée des clients :{' '}
+                  <strong className="text-slate-900">{barres[0].produit}</strong>.
+                </p>
                 <ul className="sr-only">
                   {barres.map((item) => (
                     <li key={item.produit}>
-                      {item.produit} : {item.quantite} unités
+                      {item.produit} : {item.quantite} boissons
                     </li>
                   ))}
                 </ul>

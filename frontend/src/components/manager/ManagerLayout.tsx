@@ -19,6 +19,7 @@ import { managerApiRoutes } from '../../api/manager'
 import { useAuth } from '../../auth/useAuth'
 import { useApiResource } from '../../hooks/useApiResource'
 import { useManagerDashboardSocket } from '../../hooks/useManagerDashboardSocket'
+import { AideButton } from '../layout/AideButton'
 import { Logo } from '../layout/Logo'
 import { SkipLink } from '../layout/SkipLink'
 import { PageLoader } from '../PageLoader'
@@ -95,7 +96,7 @@ function Sidebar({ profil, onNavigate }: SidebarProps) {
             ) : (
               <ShieldOff aria-hidden="true" className="size-4" />
             )}
-            2FA {profil.deux_fa_actif ? 'activée' : 'désactivée'}
+            Connexion en deux étapes {profil.deux_fa_actif ? 'activée' : 'désactivée'}
           </p>
         ) : null}
         <button
@@ -202,12 +203,15 @@ export function ManagerLayout() {
       </aside>
 
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white/95 px-4 backdrop-blur sm:px-6">
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-1 sm:gap-2 lg:hidden">
           <IconButton icon={Menu} label="Ouvrir le menu" onClick={() => setMenuOuvert(true)} />
           <Logo />
         </div>
         <p className="hidden text-sm font-medium text-slate-600 lg:block">Espace gestionnaire</p>
-        <SocketBadge status={status} />
+        <div className="flex items-center gap-2">
+          <SocketBadge status={status} />
+          <AideButton role="manager" />
+        </div>
       </header>
 
       <main key={pathname} id="contenu" tabIndex={-1} className="mx-auto max-w-7xl animate-fade px-4 py-6 sm:px-6 lg:py-8">

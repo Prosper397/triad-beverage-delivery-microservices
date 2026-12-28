@@ -20,6 +20,7 @@ function ReglesForm({ initiales }: { initiales: ParametresGestion }) {
   const toast = useToast()
   const [distance, setDistance] = useState(String(initiales.distance_max_km))
   const [objectif, setObjectif] = useState(String(initiales.objectif_livraisons_jour))
+  const [actuels, setActuels] = useState(initiales)
   const [soumis, setSoumis] = useState(false)
   const [busy, setBusy] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
@@ -40,9 +41,10 @@ function ReglesForm({ initiales }: { initiales: ParametresGestion }) {
         distance_max_km: km,
         objectif_livraisons_jour: nombre,
       })
+      setActuels(enregistres)
       setDistance(String(enregistres.distance_max_km))
       setObjectif(String(enregistres.objectif_livraisons_jour))
-      toast('Règles enregistrées et appliquées')
+      toast('C’est enregistré ! Les nouvelles règles sont appliquées.')
     } catch (caught) {
       setErreur(getErrorMessage(caught, 'Enregistrement impossible.'))
     } finally {
@@ -57,15 +59,19 @@ function ReglesForm({ initiales }: { initiales: ParametresGestion }) {
           <CardHeader icon={Ruler} title="Distance maximale" />
           <div className="mt-4 space-y-3">
             <Input
-              label="Rayon autour du dépôt (km)"
+              label="Distance maximale (en km)"
               inputMode="decimal"
               value={distance}
               onChange={(event) => setDistance(event.target.value)}
               error={soumis && !kmValide ? 'Saisissez une distance entre 0,01 et 1000 km.' : null}
             />
             <p className="text-sm leading-relaxed text-slate-600">
-              À plus de <strong>{kmValide ? formatDistance(km) : '…'}</strong> du dépôt, un client
-              ne peut pas valider sa commande et un agent ne peut pas terminer la livraison.
+              C’est la distance maximale entre le client et le point de dépôt pour pouvoir
+              commander. L’agent doit aussi respecter cette distance pour confirmer une livraison.
+            </p>
+            <p className="rounded-xl bg-surface px-3 py-2 text-sm text-slate-700">
+              Actuellement : <strong>{formatDistance(actuels.distance_max_km)}</strong>. Pour la
+              démo, 1 km est la règle normale.
             </p>
           </div>
         </Card>
@@ -82,9 +88,12 @@ function ReglesForm({ initiales }: { initiales: ParametresGestion }) {
               }
             />
             <p className="text-sm leading-relaxed text-slate-600">
-              La barre de progression de chaque agent atteint 100 % à{' '}
-              <strong>{objectifValide ? nombre : '…'}</strong> livraison
-              {objectifValide && nombre === 1 ? '' : 's'} dans la journée.
+              C’est le nombre de livraisons visé par agent et par jour. Chaque agent voit sa
+              progression vers cet objectif sur son écran.
+            </p>
+            <p className="rounded-xl bg-surface px-3 py-2 text-sm text-slate-700">
+              Actuellement : <strong>{actuels.objectif_livraisons_jour} livraison
+              {actuels.objectif_livraisons_jour > 1 ? 's' : ''} par jour</strong>.
             </p>
           </div>
         </Card>
@@ -94,7 +103,7 @@ function ReglesForm({ initiales }: { initiales: ParametresGestion }) {
         <Button type="submit" loading={busy}>
           Enregistrer les règles
         </Button>
-        <p className="text-sm text-slate-600">Effet immédiat pour les clients et les agents.</p>
+        <p className="text-sm text-slate-600">Le changement s’applique tout de suite pour tout le monde.</p>
       </div>
     </form>
   )
@@ -106,7 +115,7 @@ export function ParametresPage() {
 
   return (
     <>
-      <PageHeader title="Paramètres" subtitle="Règles métier et profil" />
+      <PageHeader title="Paramètres" subtitle="Les règles appliquées aux clients et aux agents" />
       <div className="space-y-6">
         <ResourceView
           resource={parametres}
@@ -130,7 +139,7 @@ export function ParametresPage() {
                     <dd className="font-semibold text-slate-900">{data.telephone}</dd>
                   </div>
                   <div>
-                    <dt className="mb-1 text-slate-600">Double authentification</dt>
+                    <dt className="mb-1 text-slate-600">Connexion en deux étapes</dt>
                     <dd>
                       <Badge
                         tone={data.deux_fa_actif ? 'success' : 'warning'}

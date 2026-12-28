@@ -13,8 +13,8 @@ const VARIANTS = {
 } as const
 
 const SIZES = {
-  sm: 'min-h-9 gap-1.5 rounded-lg px-3 text-xs',
-  md: 'min-h-10 gap-2 rounded-xl px-4 text-sm',
+  sm: 'min-h-11 sm:min-h-9 gap-1.5 rounded-lg px-3 text-xs',
+  md: 'min-h-11 sm:min-h-10 gap-2 rounded-xl px-4 text-sm',
   lg: 'min-h-12 gap-2 rounded-xl px-5 text-base',
 } as const
 
@@ -84,7 +84,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       disabled={disabled || loading}
-      className={`grid size-10 shrink-0 place-items-center rounded-xl transition disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`grid size-11 shrink-0 sm:size-10 place-items-center rounded-xl transition disabled:cursor-not-allowed disabled:opacity-50 ${
         tone === 'danger'
           ? 'text-danger hover:bg-danger-soft'
           : 'text-slate-700 hover:bg-brand-50 hover:text-brand-700'

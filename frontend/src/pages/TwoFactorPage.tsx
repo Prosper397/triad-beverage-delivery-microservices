@@ -46,7 +46,7 @@ export function TwoFactorPage() {
 
     const cleaned = code.replace(/\D/g, '')
     if (cleaned.length !== 6) {
-      setError('Saisissez le code à 6 chiffres de votre application d’authentification.')
+      setError('Le code doit contenir 6 chiffres.')
       return
     }
 
@@ -59,7 +59,7 @@ export function TwoFactorPage() {
 
       if (result.role !== activeChallenge.role) {
         setError(
-          `Ce compte n’appartient pas à l’espace ${ROLE_LABEL[activeChallenge.role]}. Recommencez depuis l’espace correspondant à votre rôle.`,
+          `Ce compte n’appartient pas à l’espace ${ROLE_LABEL[activeChallenge.role]}. Revenez à la connexion et choisissez un autre espace.`,
         )
         return
       }
@@ -89,8 +89,8 @@ export function TwoFactorPage() {
       </span>
       <h1 className="mt-4 text-2xl font-bold text-slate-900">Vérification en deux étapes</h1>
       <p className="mt-1 text-sm leading-relaxed text-slate-600">
-        Espace {ROLE_LABEL[activeChallenge.role]}. Saisissez le code à 6 chiffres
-        de votre application d’authentification.
+        Espace {ROLE_LABEL[activeChallenge.role]}. Ouvrez l’application de codes
+        de votre téléphone et recopiez le code à 6 chiffres.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">

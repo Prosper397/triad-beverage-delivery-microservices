@@ -49,7 +49,7 @@ export function RechercheAdresse({ geocode, onResultat }: RechercheAdresseProps)
   return (
     <div className="space-y-2">
       <Input
-        label="Rechercher une adresse"
+        label="Rechercher une adresse (facultatif)"
         type="text"
         value={texte}
         onChange={(event) => setTexte(event.target.value)}
@@ -68,7 +68,6 @@ export function RechercheAdresse({ geocode, onResultat }: RechercheAdresseProps)
             onClick={() => {
               void rechercher()
             }}
-            className="size-9"
           />
         }
       />

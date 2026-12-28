@@ -74,6 +74,9 @@ export function DepotModal({ depot, onClose, onSaved }: DepotModalProps) {
           onChange={(event) => setAdresse(event.target.value)}
           placeholder="Boulevard du 13 Janvier, Lomé"
         />
+        <p className="text-sm text-slate-700">
+          Recherchez l’adresse ci-dessous : la position sur la carte se remplit toute seule.
+        </p>
         <RechercheAdresse
           geocode={managerApiRoutes.geocode}
           onResultat={(resultat) => {
@@ -89,7 +92,7 @@ export function DepotModal({ depot, onClose, onSaved }: DepotModalProps) {
             value={latitude}
             onChange={(event) => setLatitude(event.target.value)}
             placeholder="6.131900"
-            error={soumis && lat === null ? 'Latitude entre -90 et 90.' : null}
+            error={soumis && lat === null ? 'Recherchez une adresse, ou saisissez un nombre entre -90 et 90.' : null}
           />
           <Input
             label="Longitude"
@@ -97,7 +100,7 @@ export function DepotModal({ depot, onClose, onSaved }: DepotModalProps) {
             value={longitude}
             onChange={(event) => setLongitude(event.target.value)}
             placeholder="1.222800"
-            error={soumis && lng === null ? 'Longitude entre -180 et 180.' : null}
+            error={soumis && lng === null ? 'Recherchez une adresse, ou saisissez un nombre entre -180 et 180.' : null}
           />
         </div>
         {lat !== null && lng !== null ? (
@@ -109,7 +112,7 @@ export function DepotModal({ depot, onClose, onSaved }: DepotModalProps) {
           />
         ) : (
           <p className="text-sm text-slate-600">
-            Recherchez une adresse ou saisissez les coordonnées pour voir la carte.
+            La carte s’affichera dès que la position sera connue.
           </p>
         )}
         {erreur ? <FormAlert variant="error">{erreur}</FormAlert> : null}

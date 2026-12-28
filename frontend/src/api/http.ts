@@ -2,6 +2,12 @@ import axios, { AxiosError, type AxiosInstance } from 'axios'
 
 import { AUTH_UNAUTHORIZED_EVENT } from '../auth/events'
 import { clearToken, readToken } from '../auth/storage'
+import {
+  MESSAGE_INTERNET,
+  MESSAGE_SAISIE,
+  MESSAGE_SERVEUR,
+  traduireMessage,
+} from './messages'
 
 export interface ApiError {
   status: number
@@ -24,16 +30,10 @@ function extractMessage(
 ): string {
   const detail = body?.detail
   if (typeof detail === 'string' && detail.trim()) {
-    return detail
+    return traduireMessage(detail)
   }
-  if (Array.isArray(detail)) {
-    const messages = detail
-      .map((issue) => issue.msg)
-      .filter((msg): msg is string => Boolean(msg))
-    if (messages.length > 0) {
-      return messages.join(' ; ')
-    }
-  }
+  // Validation technique, en anglais : le détail reste dans `details`.
+  if (Array.isArray(detail)) return MESSAGE_SAISIE
   return fallback
 }
 
@@ -45,17 +45,14 @@ function toApiError(error: AxiosError<FastApiErrorBody>): ApiError {
       status,
       message:
         error.code === AxiosError.ECONNABORTED
-          ? 'Le serveur ne répond pas pour le moment. Réessayez dans un instant.'
-          : 'Connexion au serveur impossible. Vérifiez votre connexion internet, puis réessayez.',
+          ? MESSAGE_SERVEUR
+          : MESSAGE_INTERNET,
     }
   }
 
   return {
     status,
-    message: extractMessage(
-      error.response?.data,
-      error.message || 'Erreur API inattendue.',
-    ),
+    message: extractMessage(error.response?.data, MESSAGE_SERVEUR),
     details: error.response?.data,
   }
 }

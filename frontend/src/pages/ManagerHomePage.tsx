@@ -21,7 +21,7 @@ export function ManagerHomePage() {
   const sales7d = useApiResource(managerApiRoutes.salesLast7Days)
   const drinks = useApiResource(managerApiRoutes.beverageSplit)
   const depots = useApiResource(managerApiRoutes.profitableDepots)
-  const { ventes: sales } = useManagerContext()
+  const { profil, ventes: sales } = useManagerContext()
   const [aujourdhui] = useState(() => formatLongDate())
   const [refreshing, setRefreshing] = useState(false)
 
@@ -53,7 +53,8 @@ export function ManagerHomePage() {
     <>
       <PageHeader
         title="Tableau de bord"
-        subtitle={`Activité du ${aujourdhui}`}
+        heading={profil.data ? `Bonjour, ${profil.data.nom}` : 'Bonjour'}
+        subtitle={`Voici l’activité du ${aujourdhui}.`}
         actions={
           <Button
             variant="secondary"

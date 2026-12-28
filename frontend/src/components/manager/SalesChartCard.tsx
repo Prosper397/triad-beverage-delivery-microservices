@@ -48,13 +48,20 @@ function buildSevenDaySeries(data: DailySales[]): ChartPoint[] {
   return points
 }
 
+function meilleurJour(series: ChartPoint[]): string {
+  const meilleur = series.reduce((max, point) =>
+    point.chiffre_affaires > max.chiffre_affaires ? point : max,
+  )
+  return `${meilleur.label} (${formatFcfa(meilleur.chiffre_affaires)})`
+}
+
 export function SalesChartCard({ sales }: { sales: ApiResource<DailySales[]> }) {
   return (
     <Card className="h-full">
       <CardHeader
         icon={ChartColumn}
-        title="Chiffre d’affaires par jour"
-        subtitle="Livraisons livrées, 7 derniers jours, en FCFA"
+        title="Ventes des 7 derniers jours"
+        subtitle="Chiffre d’affaires par jour, en FCFA"
       />
       <div className="mt-5">
         <ResourceView resource={sales} skeleton={<Skeleton className="h-72 w-full" />}>
@@ -97,6 +104,10 @@ export function SalesChartCard({ sales }: { sales: ApiResource<DailySales[]> }) 
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
+                <p className="mt-3 text-sm text-slate-600">
+                  Chaque barre montre l’argent encaissé dans la journée. Meilleur jour :{' '}
+                  <strong className="text-slate-900">{meilleurJour(series)}</strong>.
+                </p>
                 <ul className="sr-only">
                   {series.map((point) => (
                     <li key={point.key}>

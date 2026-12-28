@@ -11,6 +11,7 @@ import { Card } from '../components/ui/Card'
 import { DataTable, type Column } from '../components/ui/DataTable'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ConfirmDialog } from '../components/ui/Modal'
+import { Skeleton } from '../components/ui/Skeleton'
 import { useToast } from '../components/ui/toastContext'
 import { useApiResource } from '../hooks/useApiResource'
 import { useSuppression } from '../hooks/useSuppression'
@@ -61,7 +62,7 @@ export function DepotsPage() {
     },
     {
       key: 'gps',
-      header: 'Coordonnées',
+      header: 'Position (carte)',
       render: (depot) => (
         <span className="whitespace-nowrap font-mono text-xs">
           {depot.latitude.toFixed(4)} / {depot.longitude.toFixed(4)}
@@ -80,7 +81,7 @@ export function DepotsPage() {
     },
     {
       key: 'voisin',
-      header: 'Dépôt voisin',
+      header: 'Dépôt le plus proche',
       render: (depot) => {
         const proche = voisin(depot)
         return proche ? `${proche.nom} (${formatDistance(distanceKm(depot, proche))})` : '—'
@@ -112,14 +113,22 @@ export function DepotsPage() {
     <>
       <PageHeader
         title="Dépôts"
-        subtitle="Points de référence pour valider et terminer les commandes"
+        subtitle="Les lieux où les commandes sont préparées et remises aux clients"
         actions={
           <Button icon={Plus} onClick={() => setEdition('nouveau')}>
             Ajouter un dépôt
           </Button>
         }
       />
-      <ResourceView resource={depots}>
+      <ResourceView
+        resource={depots}
+        skeleton={
+          <div role="status" aria-label="Chargement des dépôts" className="space-y-6">
+            <Skeleton className="h-80 rounded-2xl" />
+            <Skeleton className="h-72 rounded-2xl" />
+          </div>
+        }
+      >
         {() => (
           <div className="space-y-6">
             {liste.length > 0 ? (

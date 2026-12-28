@@ -13,7 +13,7 @@ import type { Coordonnees } from '../utils/geolocation'
 
 const SECTIONS: readonly NavSection[] = [
   { href: '#livraisons', label: 'Livraisons', icon: PackageCheck },
-  { href: '#carte', label: 'Carte', icon: MapIcon },
+  { href: '#carte', label: 'Carte et trajet', icon: MapIcon },
   { href: '#vente', label: 'Saisir une vente', icon: ShoppingCart },
   { href: '#ventes', label: 'Mes ventes', icon: Receipt },
 ]
@@ -84,6 +84,8 @@ export function AgentHomePage() {
         <AgentObjectifsCard
           nom={profil.data?.nom ?? null}
           objectifs={objectifs.data}
+          aLivrer={tournee.data?.length ?? null}
+          disponibles={disponibles.data?.length ?? null}
           loading={objectifs.loading}
           error={objectifs.error}
           onRetry={() => {

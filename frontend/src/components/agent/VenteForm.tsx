@@ -78,7 +78,7 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
       setCoordonnees(await lirePosition())
     } catch (capture) {
       setCoordonnees(null)
-      setGpsErreur(getErrorMessage(capture, 'Capture GPS impossible.'))
+      setGpsErreur(getErrorMessage(capture, 'Impossible de lire votre position.'))
     } finally {
       setLocalisationEnCours(false)
     }
@@ -126,7 +126,7 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
       <CardHeader
         icon={ShoppingCart}
         title="Saisir une vente"
-        subtitle="Vente directe, sans commande préalable"
+        subtitle="Pour un client qui achète sans avoir commandé"
       />
       <form
         noValidate
@@ -227,14 +227,14 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
             }}
           >
             {localisationEnCours
-              ? 'Capture en cours…'
+              ? 'Localisation…'
               : coordonnees
-                ? 'Recapturer la position'
-                : 'Capturer la position GPS'}
+                ? 'Actualiser ma position'
+                : 'Ajouter ma position'}
           </Button>
           <p className="text-sm text-slate-600">
             {coordonnees
-              ? `${coordonnees.latitude.toFixed(5)} / ${coordonnees.longitude.toFixed(5)}`
+              ? 'Position ajoutée à la vente'
               : 'Facultatif'}
           </p>
         </div>

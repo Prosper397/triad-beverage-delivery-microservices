@@ -55,7 +55,7 @@ export const VENTES_COLUMNS: ReadonlyArray<Column<Sale>> = [
   },
   {
     key: 'depot',
-    header: 'Dépôt',
+    header: 'Point de dépôt',
     sortValue: (vente) => vente.point_depot,
     render: (vente) => (
       <span className="block max-w-56">
@@ -75,7 +75,7 @@ export const VENTES_COLUMNS: ReadonlyArray<Column<Sale>> = [
   },
   {
     key: 'gps',
-    header: 'GPS',
+    header: 'Position (carte)',
     render: (vente) =>
       vente.latitude !== null && vente.longitude !== null ? (
         <span className="whitespace-nowrap font-mono text-xs">

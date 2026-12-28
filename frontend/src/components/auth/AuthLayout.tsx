@@ -5,8 +5,8 @@ import { Logo } from '../layout/Logo'
 
 const ATOUTS = [
   { icon: Wine, texte: 'Sodas, jus, eaux et bières du marché togolais' },
-  { icon: MapPin, texte: 'Commande validée au point de dépôt, par GPS' },
-  { icon: Radio, texte: 'Ventes et livraisons suivies en temps réel' },
+  { icon: MapPin, texte: 'Des points de dépôt près de chez vous' },
+  { icon: Radio, texte: 'Votre commande suivie en direct' },
 ] as const
 
 /** Cadre commun à la connexion et à la vérification en deux étapes. */

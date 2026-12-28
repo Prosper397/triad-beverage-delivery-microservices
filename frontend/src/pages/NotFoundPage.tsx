@@ -18,7 +18,7 @@ export function NotFoundPage() {
           title="Page introuvable"
           action={<Button onClick={() => navigate('/')}>Retour à l’accueil</Button>}
         >
-          Cette adresse ne correspond à aucun écran de l’application.
+          Cette page n’existe pas ou a été déplacée.
         </EmptyState>
       </Card>
     </main>

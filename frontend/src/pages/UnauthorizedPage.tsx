@@ -32,7 +32,7 @@ export function UnauthorizedPage() {
             </div>
           }
         >
-          Votre session ne permet pas d’ouvrir cet espace.
+          Cette page est réservée à un autre type de compte. Retournez dans votre espace.
         </EmptyState>
       </Card>
     </main>

@@ -105,30 +105,37 @@ export function LivraisonsPanel({
         const { latitude, longitude } = await lirePosition()
         await agentApiRoutes.livrer(livraison.id, latitude, longitude)
       },
-      `Livraison #${livraison.id} terminée`,
-      'Livraison non terminée.',
+      `Livraison #${livraison.id} confirmée. Bravo !`,
+      'La livraison n’est pas encore confirmée.',
     )
 
   const cartes = (livraisons: Livraison[], mode: 'prendre' | 'livrer') => (
-    <div className="grid gap-3 sm:grid-cols-2">
-      {livraisons.map((livraison) => (
-        <LivraisonCard
-          key={livraison.id}
-          livraison={livraison}
-          nomsProduits={nomsProduits}
-          positionAgent={positionAgent}
-          actionLabel={mode === 'prendre' ? 'Prendre en charge' : 'Terminer avec GPS'}
-          actionIcon={mode === 'prendre' ? Hand : MapPinCheck}
-          variant={mode === 'prendre' ? 'primary' : 'accent'}
-          busy={enCours === livraison.id}
-          disabled={enCours !== null}
-          erreur={echec?.livraisonId === livraison.id ? echec.message : null}
-          onAction={(selection) => {
-            void (mode === 'prendre' ? prendre(selection) : livrer(selection))
-          }}
-        />
-      ))}
-    </div>
+    <>
+      <p className="mb-3 text-sm text-slate-700">
+        {mode === 'prendre'
+          ? 'Choisissez une commande à livrer. Elle passera dans votre tournée.'
+          : 'Une fois au point de dépôt, confirmez. Votre position sera vérifiée automatiquement.'}
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {livraisons.map((livraison) => (
+          <LivraisonCard
+            key={livraison.id}
+            livraison={livraison}
+            nomsProduits={nomsProduits}
+            positionAgent={positionAgent}
+            actionLabel={mode === 'prendre' ? 'Prendre en charge' : 'Confirmer la livraison'}
+            actionIcon={mode === 'prendre' ? Hand : MapPinCheck}
+            variant={mode === 'prendre' ? 'primary' : 'accent'}
+            busy={enCours === livraison.id}
+            disabled={enCours !== null}
+            erreur={echec?.livraisonId === livraison.id ? echec.message : null}
+            onAction={(selection) => {
+              void (mode === 'prendre' ? prendre(selection) : livrer(selection))
+            }}
+          />
+        ))}
+      </div>
+    </>
   )
 
   return (

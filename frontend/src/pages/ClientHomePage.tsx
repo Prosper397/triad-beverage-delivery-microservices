@@ -3,13 +3,14 @@ import { useMemo, useState } from 'react'
 
 import { clientApiRoutes } from '../api/client'
 import { CommandesCard } from '../components/client/CommandesCard'
-import { LivraisonPanel } from '../components/client/LivraisonPanel'
+import { LivraisonPanel, type PositionVerifiee } from '../components/client/LivraisonPanel'
 import { PanierCard, type LignePanier } from '../components/client/PanierCard'
 import { ProduitCard } from '../components/client/ProduitCard'
 import { FiltreCatalogue } from '../components/FiltreCatalogue'
 import { AppHeader, type NavSection } from '../components/layout/AppHeader'
 import { RetryError } from '../components/RetryError'
 import { Button } from '../components/ui/Button'
+import { Etapes } from '../components/ui/Etapes'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Skeleton } from '../components/ui/Skeleton'
 import { useApiResource } from '../hooks/useApiResource'
@@ -20,9 +21,26 @@ import { formatFcfa } from '../utils/format'
 const SECTIONS: readonly NavSection[] = [
   { href: '#catalogue', label: 'Catalogue', icon: Wine },
   { href: '#panier', label: 'Panier', icon: ShoppingBasket },
-  { href: '#livraison', label: 'Livraison', icon: MapPin },
+  { href: '#livraison', label: 'Point de dépôt', icon: MapPin },
   { href: '#commandes', label: 'Mes commandes', icon: ReceiptText },
 ]
+
+const ETAPES = [
+  { titre: 'Boissons', href: '#catalogue' },
+  { titre: 'Point de dépôt', href: '#livraison' },
+  { titre: 'Ma position', href: '#livraison' },
+  { titre: 'Validation', href: '#livraison' },
+] as const
+
+const CONSIGNES = [
+  'choisissez vos boissons avec le bouton +.',
+  'choisissez votre point de dépôt, ou laissez-nous trouver le plus proche.',
+  'appuyez sur « Vérifier ma position ». Il faut être près du point de dépôt.',
+  'tout est prêt, appuyez sur « Valider la commande ».',
+] as const
+
+const CONSIGNE_TROP_LOIN =
+  'vous êtes trop loin du point de dépôt. Rapprochez-vous, ou changez de point de dépôt.'
 
 const GRILLE = 'mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3'
 
@@ -35,6 +53,8 @@ export function ClientHomePage() {
   const [recherche, setRecherche] = useState('')
   const [typeChoisi, setTypeChoisi] = useState<string | null>(null)
   const [quantites, setQuantites] = useState<Record<number, number>>({})
+  const [depotChoisi, setDepotChoisi] = useState<number | null>(null)
+  const [position, setPosition] = useState<PositionVerifiee | null>(null)
   const rechercheStable = useDebouncedValue(recherche)
 
   const produitsFiltres = useMemo(
@@ -52,6 +72,19 @@ export function ClientHomePage() {
   )
   const total = panier.reduce((somme, ligne) => somme + ligne.sousTotal, 0)
   const articles = panier.reduce((somme, ligne) => somme + ligne.quantite, 0)
+
+  const positionValide =
+    position !== null &&
+    position.autorise &&
+    (depotChoisi === null || depotChoisi === position.depotId)
+  const etape =
+    articles === 0 ? 0 : positionValide ? 3 : depotChoisi === null && !position ? 1 : 2
+
+  const tropLoin =
+    etape === 2 &&
+    position !== null &&
+    !position.autorise &&
+    (depotChoisi === null || depotChoisi === position.depotId)
 
   function ajusterQuantite(produitId: number, delta: number): void {
     setQuantites((courantes) => {
@@ -73,9 +106,17 @@ export function ClientHomePage() {
           <h1 id="titre-catalogue" className="text-2xl font-bold text-slate-900 sm:text-3xl">
             Bonjour{profil.data ? `, ${profil.data.nom}` : ''}
           </h1>
-          <p className="mb-5 mt-1 text-sm text-slate-600 sm:text-base">
-            Choisissez vos boissons, puis validez au point de dépôt.
+          <p className="mb-4 mt-1 text-sm text-slate-600 sm:text-base">
+            Commandez en 4 étapes simples.
           </p>
+          <div className="mb-6">
+            <Etapes
+              label="Étapes de la commande"
+              etapes={ETAPES}
+              courante={etape}
+              consigne={tropLoin ? CONSIGNE_TROP_LOIN : CONSIGNES[etape]}
+            />
+          </div>
           <FiltreCatalogue
             produits={produits.data ?? []}
             recherche={recherche}
@@ -143,6 +184,10 @@ export function ClientHomePage() {
             depots={depots}
             lignes={panier}
             total={total}
+            depotChoisi={depotChoisi}
+            onDepotChoisi={setDepotChoisi}
+            position={position}
+            onPosition={setPosition}
             onCommandePassee={() => {
               setQuantites({})
               void commandes.reload()

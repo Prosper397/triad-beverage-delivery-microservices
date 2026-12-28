@@ -16,6 +16,9 @@ export function RetryError({ message, onRetry }: RetryErrorProps) {
     >
       <WifiOff aria-hidden="true" className="size-6 text-danger" />
       <p className="mt-2 text-sm font-medium text-danger">{message}</p>
+      <p className="mt-1 text-sm text-slate-700">
+        Vos données sont en sécurité. Si le problème continue, vérifiez votre connexion internet.
+      </p>
       <Button variant="secondary" size="sm" icon={RotateCw} onClick={onRetry} className="mt-3">
         Réessayer
       </Button>

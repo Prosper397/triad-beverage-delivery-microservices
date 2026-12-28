@@ -5,19 +5,27 @@ import { downloadSalesCsv } from '../../utils/csv'
 import { Button } from '../ui/Button'
 import { useToast } from '../ui/toastContext'
 
-export function ExportCsvButton({ ventes }: { ventes: Sale[] }) {
+/** `ventes` vaut null pendant le chargement. */
+export function ExportCsvButton({ ventes }: { ventes: Sale[] | null }) {
   const toast = useToast()
   return (
-    <Button
-      variant="secondary"
-      icon={Download}
-      disabled={ventes.length === 0}
-      onClick={() => {
-        downloadSalesCsv(ventes)
-        toast(`${ventes.length} livraison${ventes.length > 1 ? 's exportées' : ' exportée'} en CSV`)
-      }}
-    >
-      Exporter en CSV
-    </Button>
+    <div>
+      <Button
+        variant="secondary"
+        icon={Download}
+        loading={ventes === null}
+        disabled={ventes?.length === 0}
+        onClick={() => {
+          if (!ventes) return
+          downloadSalesCsv(ventes)
+          toast(`Fichier Excel téléchargé (${ventes.length} livraison${ventes.length > 1 ? 's' : ''})`)
+        }}
+      >
+        Télécharger pour Excel
+      </Button>
+      {ventes?.length === 0 ? (
+        <p className="mt-1 text-xs text-slate-600">Aucune livraison à télécharger.</p>
+      ) : null}
+    </div>
   )
 }

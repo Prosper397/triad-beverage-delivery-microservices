@@ -187,7 +187,7 @@ export function OsmMap({
       href={directionsUrl}
       target="_blank"
       rel="noreferrer"
-      className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand-700 underline underline-offset-2"
+      className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 underline underline-offset-2 sm:min-h-0"
     >
       {directionsLabel}
       <ExternalLink aria-hidden="true" className="size-3.5" />

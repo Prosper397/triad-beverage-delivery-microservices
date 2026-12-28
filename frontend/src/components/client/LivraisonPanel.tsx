@@ -27,7 +27,7 @@ import { Skeleton } from '../ui/Skeleton'
 import { useToast } from '../ui/toastContext'
 import type { LignePanier } from './PanierCard'
 
-interface PositionVerifiee {
+export interface PositionVerifiee {
   depotId: number
   latitude: number
   longitude: number
@@ -40,6 +40,11 @@ interface LivraisonPanelProps {
   depots: ApiResource<PointDepot[]>
   lignes: LignePanier[]
   total: number
+  depotChoisi: number | null
+  onDepotChoisi: (id: number) => void
+  /** Dernière position vérifiée, valable pour un seul dépôt. */
+  position: PositionVerifiee | null
+  onPosition: (position: PositionVerifiee | null) => void
   onCommandePassee: () => void
 }
 
@@ -48,13 +53,15 @@ export function LivraisonPanel({
   depots,
   lignes,
   total,
+  depotChoisi,
+  onDepotChoisi,
+  position,
+  onPosition,
   onCommandePassee,
 }: LivraisonPanelProps) {
   const toast = useToast()
   const raisonId = useId()
 
-  const [depotChoisi, setDepotChoisi] = useState<number | null>(null)
-  const [position, setPosition] = useState<PositionVerifiee | null>(null)
   const [verification, setVerification] = useState<'position' | 'proche' | null>(null)
   const [positionErreur, setPositionErreur] = useState<string | null>(null)
   const [adresse, setAdresse] = useState<AdresseTrouvee | null>(null)
@@ -72,6 +79,14 @@ export function LivraisonPanel({
   const positionCourante = depot && position?.depotId === depot.id ? position : null
   const positionValide = positionCourante?.autorise ?? false
   const plusProche = position ? depotLePlusProche(position, listeDepots) : null
+  // Ne proposer un autre dépôt que s'il permet vraiment de commander.
+  const alternative =
+    position &&
+    plusProche &&
+    plusProche.id !== depot?.id &&
+    distanceKm(position, plusProche) <= position.distanceMaxKm
+      ? plusProche
+      : null
 
   const reperes = useMemo<MapMarker[]>(() => {
     if (!depot) return []
@@ -101,7 +116,7 @@ export function LivraisonPanel({
   }, [depot, positionCourante, adresse])
 
   function choisirDepot(id: number): void {
-    setDepotChoisi(id)
+    onDepotChoisi(id)
     setPositionErreur(null)
     setItineraire(null)
     setItineraireErreur(null)
@@ -120,7 +135,7 @@ export function LivraisonPanel({
         point_depot_id: cible.id,
         ...coordonnees,
       })
-      setPosition({
+      onPosition({
         depotId: cible.id,
         ...coordonnees,
         distanceKm: resultat.distance_km,
@@ -128,7 +143,7 @@ export function LivraisonPanel({
         autorise: resultat.autorise,
       })
     } catch (erreur) {
-      setPosition(null)
+      onPosition(null)
       setPositionErreur(getErrorMessage(erreur, 'Vérification de position impossible.'))
     } finally {
       setVerification(null)
@@ -153,7 +168,7 @@ export function LivraisonPanel({
         }),
       )
     } catch (erreur) {
-      setItineraireErreur(getErrorMessage(erreur, 'Calcul d’itinéraire impossible.'))
+      setItineraireErreur(getErrorMessage(erreur, 'Impossible de calculer le trajet.'))
     } finally {
       setItineraireEnCours(false)
     }
@@ -175,7 +190,7 @@ export function LivraisonPanel({
       toast(`Commande #${resultat.id} enregistrée`)
       onCommandePassee()
     } catch (erreur) {
-      setCommandeErreur(getErrorMessage(erreur, 'Commande impossible.'))
+      setCommandeErreur(getErrorMessage(erreur, 'La commande n’a pas pu être envoyée. Réessayez.'))
     } finally {
       setCommandeEnCours(false)
     }
@@ -183,19 +198,19 @@ export function LivraisonPanel({
 
   const raisonBlocage =
     lignes.length === 0
-      ? 'Ajoutez au moins une boisson à votre panier.'
+      ? 'Ajoutez d’abord une boisson à votre panier.'
       : !positionCourante
-        ? 'Vérifiez votre position pour pouvoir valider.'
+        ? 'Appuyez d’abord sur « Vérifier ma position ».'
         : !positionValide
-          ? 'Vous êtes trop loin du dépôt choisi.'
+          ? 'Vous êtes trop loin du point de dépôt choisi.'
           : null
 
   return (
     <Card id="livraison">
       <CardHeader
         icon={MapPin}
-        title="Point de livraison"
-        subtitle="La commande se valide à proximité du dépôt"
+        title="Point de dépôt"
+        subtitle="L’endroit où votre commande est préparée et remise"
       />
       <div className="mt-4">
         {depots.error && !depots.data ? (
@@ -216,7 +231,7 @@ export function LivraisonPanel({
           <div className="space-y-4">
             <div>
               <Select
-                label="Dépôt"
+                label="Choisissez votre point de dépôt"
                 value={depot.id}
                 onChange={(event) => choisirDepot(Number(event.target.value))}
                 hint={depot.adresse}
@@ -239,7 +254,7 @@ export function LivraisonPanel({
                 }}
                 className="mt-1"
               >
-                Choisir le dépôt le plus proche
+                Trouver le plus proche
               </Button>
             </div>
 
@@ -284,9 +299,14 @@ export function LivraisonPanel({
                   void calculerItineraire()
                 }}
               >
-                Calculer l’itinéraire
+                Voir le trajet
               </Button>
             </div>
+            {!positionCourante && !adresse ? (
+              <p className="text-center text-sm text-slate-600">
+                Pour voir le trajet, vérifiez votre position ou recherchez une adresse.
+              </p>
+            ) : null}
 
             {itineraireErreur ? <FormAlert variant="error">{itineraireErreur}</FormAlert> : null}
             {itineraire ? <ResumeItineraire itineraire={itineraire} /> : null}
@@ -295,29 +315,34 @@ export function LivraisonPanel({
             {positionCourante ? (
               positionValide ? (
                 <FormAlert variant="success">
-                  Position vérifiée : vous êtes à {formatDistance(positionCourante.distanceKm)} du
-                  dépôt (maximum {formatDistance(positionCourante.distanceMaxKm)}).
+                  C’est bon ! Vous êtes à {formatDistance(positionCourante.distanceKm)} du point
+                  de dépôt. Vous pouvez valider votre commande.
                 </FormAlert>
               ) : (
                 <FormAlert variant="error">
                   <p>
-                    Vous êtes à {formatDistance(positionCourante.distanceKm)} du dépôt. Le maximum
-                    est de {formatDistance(positionCourante.distanceMaxKm)}.
+                    Vous êtes à {formatDistance(positionCourante.distanceKm)} du point de dépôt.
+                    Pour commander, il faut être à {formatDistance(positionCourante.distanceMaxKm)}{' '}
+                    au maximum.{' '}
+                    {alternative
+                      ? 'Rapprochez-vous ou choisissez un point plus proche :'
+                      : `Aucun point de dépôt n’est assez près de vous. Rapprochez-vous de ${(plusProche ?? depot).nom}, puis vérifiez à nouveau.`}
                   </p>
-                  {plusProche && plusProche.id !== depot.id ? (
-                    <button
-                      type="button"
+                  {alternative ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon={MapPin}
+                      loading={verification === 'proche'}
                       onClick={() => {
                         void verifierPosition('proche')
                       }}
-                      className="mt-1 text-left font-semibold underline"
+                      className="mt-2"
                     >
-                      Choisir {plusProche.nom}, à{' '}
-                      {formatDistance(distanceKm(positionCourante, plusProche))}
-                    </button>
-                  ) : (
-                    <p className="mt-1">C’est déjà le dépôt le plus proche de vous.</p>
-                  )}
+                      Choisir {alternative.nom} (
+                      {formatDistance(distanceKm(positionCourante, alternative))})
+                    </Button>
+                  ) : null}
                 </FormAlert>
               )
             ) : null}

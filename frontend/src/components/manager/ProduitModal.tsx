@@ -2,11 +2,10 @@ import { useId, useState, type FormEvent } from 'react'
 
 import { getErrorMessage } from '../../api/errors'
 import { managerApiRoutes, type ProduitGestion } from '../../api/manager'
-import { libelleType } from '../../utils/catalogue'
 import { formatFcfa } from '../../utils/format'
 import { FormAlert } from '../FormAlert'
 import { ProduitImage } from '../ProduitImage'
-import { Badge } from '../ui/Badge'
+import { TypeBadge } from '../TypeBoisson'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Field'
 import { Modal } from '../ui/Modal'
@@ -95,12 +94,12 @@ export function ProduitModal({ produit, types, onClose, onSaved }: ProduitModalP
             />
           </div>
           <Input
-            label="Image"
+            label="Photo (facultatif)"
             maxLength={500}
             value={imageUrl}
             onChange={(event) => setImageUrl(event.target.value)}
-            placeholder="/images/produits/soda-cola.webp"
-            hint="Chemin local ou adresse https. Vide : image par défaut."
+            placeholder="https://…"
+            hint="Collez le lien de la photo. Laissez vide pour l’image habituelle."
           />
         </div>
 
@@ -109,7 +108,7 @@ export function ProduitModal({ produit, types, onClose, onSaved }: ProduitModalP
           <div className="overflow-hidden rounded-2xl border border-line">
             <ProduitImage decorative nom={nom} imageUrl={imageUrl} className="w-full" />
             <div className="p-3">
-              <Badge tone="brand">{libelleType(type) || 'Type'}</Badge>
+              <TypeBadge type={type || 'Type'} />
               <p className="mt-2 break-words text-sm font-semibold text-slate-900">
                 {nom || 'Nom du produit'}
               </p>

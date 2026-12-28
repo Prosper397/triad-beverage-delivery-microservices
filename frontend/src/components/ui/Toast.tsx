@@ -40,7 +40,7 @@ function Toast({ toast, onClose }: { toast: ToastItem; onClose: (id: number) => 
         type="button"
         aria-label="Fermer la notification"
         onClick={() => onClose(toast.id)}
-        className="grid size-9 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100"
+        className="grid size-11 shrink-0 sm:size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100"
       >
         <X aria-hidden="true" className="size-4" />
       </button>

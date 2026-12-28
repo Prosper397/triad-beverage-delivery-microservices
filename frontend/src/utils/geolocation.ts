@@ -9,16 +9,16 @@ export class PositionError extends Error {}
 
 function messagePosition(code: number): string {
   if (code === 1) {
-    return 'Accès à la position refusé. Autorisez la géolocalisation dans votre navigateur, puis réessayez.'
+    return 'Nous n’avons pas accès à votre position. Autorisez-la dans les réglages de votre navigateur, puis réessayez.'
   }
   if (code === 2) return 'Position indisponible pour le moment. Réessayez dans un instant.'
-  if (code === 3) return 'La géolocalisation a mis trop de temps à répondre. Réessayez.'
+  if (code === 3) return 'Votre position met du temps à arriver. Activez la localisation du téléphone, puis réessayez.'
   return 'Impossible de lire votre position.'
 }
 
 export async function lirePosition(): Promise<Coordonnees> {
   if (!navigator.geolocation) {
-    throw new PositionError('Géolocalisation indisponible sur ce navigateur.')
+    throw new PositionError('Ce navigateur ne peut pas indiquer votre position. Essayez avec un autre.')
   }
   return new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
@@ -28,7 +28,8 @@ export async function lirePosition(): Promise<Coordonnees> {
           longitude: position.coords.longitude,
         }),
       (error) => reject(new PositionError(messagePosition(error.code))),
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
+      // Toujours une position fraîche : l'utilisateur vient peut-être de se rapprocher.
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 },
     )
   })
 }

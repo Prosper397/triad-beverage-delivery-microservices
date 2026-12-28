@@ -94,7 +94,7 @@ export function DataTable<T>({
                           })
                           setPage(0)
                         }}
-                        className="inline-flex min-h-8 items-center gap-1 rounded hover:text-brand-700"
+                        className="inline-flex min-h-11 sm:min-h-8 items-center gap-1 rounded hover:text-brand-700"
                       >
                         {column.header}
                         <Icone

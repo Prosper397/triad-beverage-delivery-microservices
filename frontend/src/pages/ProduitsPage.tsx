@@ -7,7 +7,7 @@ import { PageHeader } from '../components/manager/PageHeader'
 import { ProduitModal } from '../components/manager/ProduitModal'
 import { ProduitImage } from '../components/ProduitImage'
 import { ResourceView } from '../components/ResourceView'
-import { Badge } from '../components/ui/Badge'
+import { TypeBadge } from '../components/TypeBoisson'
 import { Button, IconButton } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { DataTable, type Column } from '../components/ui/DataTable'
@@ -75,7 +75,7 @@ export function ProduitsPage() {
       key: 'type',
       header: 'Type',
       sortValue: (produit) => libelleType(produit.type),
-      render: (produit) => <Badge tone="brand">{libelleType(produit.type)}</Badge>,
+      render: (produit) => <TypeBadge type={produit.type} />,
     },
     {
       key: 'prix',

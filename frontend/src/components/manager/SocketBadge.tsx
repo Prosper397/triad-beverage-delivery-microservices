@@ -12,8 +12,8 @@ const STATUTS: Record<
     pastille: 'bg-accent-500 animate-pulse',
   },
   connected: {
-    libelle: 'Temps réel connecté',
-    court: 'Temps réel',
+    libelle: 'Mises à jour en direct',
+    court: 'En direct',
     tone: 'success',
     pastille: 'bg-emerald-500',
   },
@@ -24,8 +24,8 @@ const STATUTS: Record<
     pastille: 'bg-accent-500 animate-pulse',
   },
   denied: {
-    libelle: 'Temps réel refusé',
-    court: 'Refusé',
+    libelle: 'Mises à jour en direct indisponibles',
+    court: 'Indisponible',
     tone: 'danger',
     pastille: 'bg-danger',
   },

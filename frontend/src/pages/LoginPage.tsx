@@ -27,6 +27,12 @@ const ROLE_ICON = {
   manager: LayoutDashboard,
 } as const satisfies Record<Role, unknown>
 
+const ROLE_DESCRIPTION: Record<Role, string> = {
+  client: 'Je commande des boissons et je suis mes commandes.',
+  agent: 'Je livre les commandes et j’enregistre des ventes.',
+  manager: 'Je suis l’activité et je gère le catalogue.',
+}
+
 interface LocationState {
   from?: string
 }
@@ -73,7 +79,7 @@ export function LoginPage() {
 
       if (result.role !== role) {
         setError(
-          `Ce compte n’appartient pas à l’espace ${ROLE_LABEL[role]}. Choisissez l’espace correspondant à votre rôle.`,
+          `Ce compte n’appartient pas à l’espace ${ROLE_LABEL[role]}. Choisissez un autre espace ci-dessus.`,
         )
         return
       }
@@ -94,9 +100,9 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <title>Connexion — Triad</title>
-      <h1 className="text-2xl font-bold text-slate-900">Bienvenue</h1>
+      <h1 className="text-2xl font-bold text-slate-900">Bienvenue sur Triad</h1>
       <p className="mt-1 text-sm text-slate-600">
-        Choisissez votre espace, puis connectez-vous.
+        Vos boissons préférées, près de chez vous.
       </p>
       {from ? (
         <div className="mt-4">
@@ -106,7 +112,7 @@ export function LoginPage() {
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-slate-800">Espace</legend>
+          <legend className="mb-1.5 text-sm font-medium text-slate-800">Vous êtes…</legend>
           <div className="grid grid-cols-3 gap-2">
             {SELECTABLE_ROLES.map((value) => {
               const selected = value === role
@@ -129,6 +135,9 @@ export function LoginPage() {
               )
             })}
           </div>
+          <p role="status" className="mt-2 text-sm text-slate-600">
+            {ROLE_DESCRIPTION[role]}
+          </p>
         </fieldset>
 
         <Input
@@ -155,7 +164,6 @@ export function LoginPage() {
               icon={visible ? EyeOff : Eye}
               label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
               onClick={() => setVisible((valeur) => !valeur)}
-              className="size-9"
             />
           }
         />

@@ -1,4 +1,5 @@
 import { libelleType, typesDuCatalogue } from '../utils/catalogue'
+import { TypeIcon } from './TypeBoisson'
 import { SearchInput } from './ui/Field'
 
 interface FiltreCatalogueProps {
@@ -36,12 +37,13 @@ export function FiltreCatalogue({
                   type="button"
                   aria-pressed={actif}
                   onClick={() => onType(valeur)}
-                  className={`min-h-9 rounded-full border px-3.5 text-sm font-medium transition ${
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition sm:min-h-9 ${
                     actif
                       ? 'border-brand-600 bg-brand-600 text-white'
                       : 'border-line bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50'
                   }`}
                 >
+                  {valeur === null ? null : <TypeIcon type={valeur} />}
                   {valeur === null ? 'Tous' : libelleType(valeur)}
                 </button>
               )

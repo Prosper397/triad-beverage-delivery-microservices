@@ -1,0 +1,134 @@
+import { CircleHelp } from 'lucide-react'
+import { useState } from 'react'
+
+import type { Role } from '../../auth/types'
+import { Button } from '../ui/Button'
+import { Modal } from '../ui/Modal'
+
+interface GuideContenu {
+  titre: string
+  etapes: ReadonlyArray<{ titre: string; texte: string }>
+  astuces: ReadonlyArray<string>
+}
+
+const POINT_DE_DEPOT =
+  'Le point de dépôt est l’endroit où la commande est préparée et remise.'
+
+const GUIDES: Record<Role, GuideContenu> = {
+  client: {
+    titre: 'Comment commander ?',
+    etapes: [
+      {
+        titre: 'Choisissez vos boissons',
+        texte: 'Appuyez sur + pour en ajouter. Le panier calcule le total.',
+      },
+      {
+        titre: 'Choisissez un point de dépôt',
+        texte: 'Le bouton « Trouver le plus proche » le fait pour vous.',
+      },
+      {
+        titre: 'Vérifiez votre position',
+        texte: 'Autorisez votre téléphone à indiquer où vous êtes : il faut être près du dépôt.',
+      },
+      {
+        titre: 'Validez la commande',
+        texte: 'Suivez-la ensuite dans « Mes commandes » : En attente, En cours, puis Livrée.',
+      },
+    ],
+    astuces: [
+      POINT_DE_DEPOT,
+      'La recherche d’adresse et l’itinéraire sont facultatifs : ils aident à trouver le chemin.',
+    ],
+  },
+  agent: {
+    titre: 'Comment livrer ?',
+    etapes: [
+      {
+        titre: 'Prenez une livraison en charge',
+        texte: 'Dans « Disponibles », choisissez une commande. Elle passe dans votre tournée.',
+      },
+      {
+        titre: 'Rendez-vous au point de dépôt',
+        texte: 'Appuyez sur le nom du dépôt pour ouvrir le trajet.',
+      },
+      {
+        titre: 'Confirmez la livraison',
+        texte: 'Une fois sur place, appuyez sur « Confirmer la livraison ».',
+      },
+    ],
+    astuces: [
+      'Votre position est vérifiée au moment de confirmer : restez près du point de dépôt.',
+      'Un client achète sans avoir commandé ? Utilisez « Saisir une vente ».',
+    ],
+  },
+  manager: {
+    titre: 'Comment suivre l’activité ?',
+    etapes: [
+      {
+        titre: 'Consultez le tableau de bord',
+        texte: 'Il montre les ventes, les livraisons et les boissons préférées des clients.',
+      },
+      {
+        titre: 'Suivez les livraisons',
+        texte: 'Filtrez par statut et téléchargez la liste pour Excel.',
+      },
+      {
+        titre: 'Gérez le catalogue et les dépôts',
+        texte: 'Ajoutez, modifiez ou supprimez une boisson ou un point de dépôt.',
+      },
+      {
+        titre: 'Réglez les règles',
+        texte: 'Dans « Paramètres » : la distance maximale et l’objectif des agents.',
+      },
+    ],
+    astuces: [
+      POINT_DE_DEPOT,
+      '« Mises à jour en direct » : les nouvelles commandes s’affichent toutes seules.',
+    ],
+  },
+}
+
+/** Bouton « Aide » et mode d'emploi de l'espace. */
+export function AideButton({ role }: { role: Role }) {
+  const [ouvert, setOuvert] = useState(false)
+  const guide = GUIDES[role]
+
+  return (
+    <>
+      <Button variant="secondary" size="sm" icon={CircleHelp} onClick={() => setOuvert(true)}>
+        Aide
+      </Button>
+      {ouvert ? (
+        <Modal title={guide.titre} onClose={() => setOuvert(false)}>
+          <ol className="space-y-4">
+            {guide.etapes.map(({ titre, texte }, index) => (
+              <li key={titre} className="flex gap-3">
+                <span
+                  aria-hidden="true"
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-600 text-sm font-bold text-white"
+                >
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-900">{titre}</h3>
+                  <p className="text-sm leading-relaxed text-slate-700">{texte}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-5 rounded-xl bg-surface p-4">
+            <h3 className="text-sm font-semibold text-slate-900">Bon à savoir</h3>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">
+              {guide.astuces.map((astuce) => (
+                <li key={astuce}>{astuce}</li>
+              ))}
+            </ul>
+          </div>
+          <Button size="lg" onClick={() => setOuvert(false)} className="mt-5 w-full">
+            J’ai compris
+          </Button>
+        </Modal>
+      ) : null}
+    </>
+  )
+}

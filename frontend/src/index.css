@@ -134,3 +134,12 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Zoom de la carte : cible tactile de 44 px sur mobile. */
+@media (max-width: 40rem) {
+  .leaflet-container.leaflet-container .leaflet-bar a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+  }
+}

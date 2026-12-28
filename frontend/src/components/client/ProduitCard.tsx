@@ -1,8 +1,7 @@
 import type { Produit } from '../../api/client'
-import { libelleType } from '../../utils/catalogue'
 import { formatFcfa } from '../../utils/format'
 import { ProduitImage } from '../ProduitImage'
-import { Badge } from '../ui/Badge'
+import { TypeBadge } from '../TypeBoisson'
 import { Stepper } from '../ui/Stepper'
 
 interface ProduitCardProps {
@@ -19,7 +18,7 @@ export function ProduitCard({ produit, quantite, onChange }: ProduitCardProps) {
         quantite > 0 ? 'border-brand-500' : 'border-line'
       }`}
     >
-      <div className="relative w-24 shrink-0 overflow-hidden sm:w-full">
+      <div className="relative w-20 shrink-0 overflow-hidden sm:w-full">
         <ProduitImage
           nom={produit.nom}
           imageUrl={produit.image_url}
@@ -28,7 +27,7 @@ export function ProduitCard({ produit, quantite, onChange }: ProduitCardProps) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
         <div>
-          <Badge tone="brand">{libelleType(produit.type)}</Badge>
+          <TypeBadge type={produit.type} />
         </div>
         <h2 className="mt-2 text-sm font-semibold leading-snug text-slate-900 sm:min-h-10">
           {produit.nom}

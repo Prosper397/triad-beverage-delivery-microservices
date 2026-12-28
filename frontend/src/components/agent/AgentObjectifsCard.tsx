@@ -10,15 +10,31 @@ import { StatCard } from '../ui/StatCard'
 interface AgentObjectifsCardProps {
   nom: string | null
   objectifs: ObjectifsAgent | null
+  /** Livraisons dans la tournée et livraisons à prendre ; null au chargement. */
+  aLivrer: number | null
+  disponibles: number | null
   loading: boolean
   error: string | null
   onRetry: () => void
+}
+
+function tacheDuJour(aLivrer: number | null, disponibles: number | null): string {
+  if (aLivrer === null || disponibles === null) return 'Chargement de votre journée…'
+  if (aLivrer > 0) {
+    return `Vous avez ${aLivrer} livraison${aLivrer > 1 ? 's' : ''} à faire. Ouvrez « Ma tournée » pour continuer.`
+  }
+  if (disponibles > 0) {
+    return `${disponibles} livraison${disponibles > 1 ? 's vous attendent' : ' vous attend'}. Prenez-en une en charge.`
+  }
+  return 'Aucune livraison pour le moment. Les nouvelles commandes s’afficheront ici.'
 }
 
 /** Titre de l'espace agent, objectif du jour et indicateurs. */
 export function AgentObjectifsCard({
   nom,
   objectifs,
+  aLivrer,
+  disponibles,
   loading,
   error,
   onRetry,
@@ -39,6 +55,9 @@ export function AgentObjectifsCard({
           <h1 id="titre-objectifs" className="text-2xl font-bold text-slate-900 sm:text-3xl">
             Bonjour{nom ? `, ${nom}` : ''}
           </h1>
+          <p role="status" className="mt-1 text-base text-slate-700">
+            {tacheDuJour(aLivrer, disponibles)}
+          </p>
         </div>
         <Button
           variant="secondary"

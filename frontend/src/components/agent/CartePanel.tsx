@@ -103,7 +103,7 @@ export function CartePanel({
         }),
       )
     } catch (erreur) {
-      setItineraireErreur(getErrorMessage(erreur, 'Calcul d’itinéraire impossible.'))
+      setItineraireErreur(getErrorMessage(erreur, 'Impossible de calculer le trajet.'))
     } finally {
       setItineraireEnCours(false)
     }
@@ -115,7 +115,7 @@ export function CartePanel({
     <Card id="carte">
       <CardHeader
         icon={MapIcon}
-        title="Carte des dépôts"
+        title="Carte et trajet"
         action={
           <Button
             variant="secondary"
@@ -164,7 +164,7 @@ export function CartePanel({
 
         {depot ? (
           <Select
-            label="Dépôt de destination"
+            label="Où allez-vous ?"
             value={depot.id}
             onChange={(event) => {
               setDepotChoisi(Number(event.target.value))
@@ -192,11 +192,11 @@ export function CartePanel({
             }}
             className="w-full"
           >
-            Calculer l’itinéraire
+            Voir le trajet
           </Button>
           {sansOrigine ? (
             <p className="mt-2 text-center text-sm text-slate-600">
-              Localisez-vous ou recherchez une adresse d’abord.
+              Appuyez d’abord sur « Me localiser » ou recherchez une adresse.
             </p>
           ) : null}
         </div>

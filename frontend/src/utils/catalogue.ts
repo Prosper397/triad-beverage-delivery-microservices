@@ -22,6 +22,9 @@ function normaliser(texte: string): string {
     .trim()
 }
 
+/** Clé stable d'un type : sans accent ni majuscule. */
+export const cleType = normaliser
+
 /** Libellé affichable d'un type ; un type saisi librement est rendu tel quel. */
 export function libelleType(type: string): string {
   return LIBELLES_TYPE[normaliser(type)] ?? type
