@@ -1,39 +1,39 @@
+import { CalendarClock, ExternalLink, MapPin, Phone, type LucideIcon } from 'lucide-react'
+
 import type { Livraison } from '../../api/agent'
 import { formatDateTime, formatFcfa } from '../../utils/format'
 import { lienItineraire } from '../../utils/openStreetMap'
 import { FormAlert } from '../FormAlert'
+import { StatusBadge } from '../ui/Badge'
+import { Button } from '../ui/Button'
 
 interface LivraisonCardProps {
   livraison: Livraison
+  /** Nom des produits par identifiant, pour détailler la commande. */
+  nomsProduits: ReadonlyMap<number, string>
   actionLabel: string
+  actionIcon: LucideIcon
   busy: boolean
+  disabled: boolean
   erreur?: string | null
   onAction: (livraison: Livraison) => void
-  variant?: 'primary' | 'outline'
+  variant?: 'primary' | 'accent'
   positionAgent?: { latitude: number; longitude: number } | null
 }
-
-const BUTTON_CLASSES = {
-  primary:
-    'w-full rounded-lg bg-brand-600 py-2 text-xs font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50',
-  outline:
-    'w-full rounded-lg border border-emerald-300 bg-emerald-50 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50',
-} as const
 
 /** Carte de livraison utilisée par la tournée et les livraisons disponibles. */
 export function LivraisonCard({
   livraison,
+  nomsProduits,
   actionLabel,
+  actionIcon,
   busy,
+  disabled,
   erreur = null,
   onAction,
   variant = 'primary',
   positionAgent = null,
 }: LivraisonCardProps) {
-  const articles = livraison.lignes.reduce(
-    (total, ligne) => total + ligne.quantite,
-    0,
-  )
   const itineraire =
     livraison.depot_latitude !== null && livraison.depot_longitude !== null
       ? lienItineraire(
@@ -46,38 +46,52 @@ export function LivraisonCard({
       : null
 
   return (
-    <article className="rounded-xl border border-slate-200 p-3">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-slate-800">
-            #{livraison.id} · {livraison.client_telephone}
-          </p>
-          <p className="mt-1 truncate text-[11px] text-slate-500">
-            {livraison.point_depot ?? 'Dépôt non précisé'} · {articles} article(s)
-          </p>
-        </div>
-        <p className="shrink-0 text-xs font-semibold text-slate-700">
-          {formatFcfa(livraison.montant_percu)}
-        </p>
+    <article className="flex animate-fade flex-col rounded-xl border border-line p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-base font-semibold text-slate-900">Commande #{livraison.id}</h3>
+        <StatusBadge statut={livraison.statut} />
       </div>
 
-      <p className="mt-2 text-[10px] text-slate-400">
-        {formatDateTime(livraison.date_heure)}
-        {livraison.latitude !== null && livraison.longitude !== null
-          ? ` · GPS ${livraison.latitude.toFixed(4)} / ${livraison.longitude.toFixed(4)}`
-          : ''}
-      </p>
+      <ul className="mt-3 space-y-1.5 text-sm text-slate-700">
+        <li className="flex items-center gap-2">
+          <Phone aria-hidden="true" className="size-4 shrink-0 text-brand-500" />
+          <a href={`tel:${livraison.client_telephone}`} className="hover:underline">
+            {livraison.client_telephone}
+          </a>
+        </li>
+        <li className="flex items-center gap-2">
+          <MapPin aria-hidden="true" className="size-4 shrink-0 text-brand-500" />
+          {itineraire ? (
+            <a
+              href={itineraire}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Itinéraire vers ${livraison.point_depot ?? 'le dépôt'}`}
+              className="inline-flex min-w-0 items-center gap-1 text-brand-700 underline underline-offset-2"
+            >
+              {livraison.point_depot ?? 'Itinéraire vers le dépôt'}
+              <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
+            </a>
+          ) : (
+            (livraison.point_depot ?? 'Dépôt non précisé')
+          )}
+        </li>
+        <li className="flex items-center gap-2">
+          <CalendarClock aria-hidden="true" className="size-4 shrink-0 text-brand-500" />
+          Commande du {formatDateTime(livraison.date_heure)}
+        </li>
+      </ul>
 
-      {itineraire ? (
-        <a
-          href={itineraire}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-2 inline-block text-[11px] font-semibold text-brand-700 underline"
-        >
-          Itinéraire vers {livraison.point_depot ?? 'le dépôt'} ↗
-        </a>
-      ) : null}
+      <ul className="mt-3 rounded-lg bg-surface px-3 py-2 text-sm text-slate-700">
+        {livraison.lignes.map((ligne) => (
+          <li key={ligne.produit_id}>
+            {ligne.quantite} × {nomsProduits.get(ligne.produit_id) ?? 'Boisson'}
+          </li>
+        ))}
+        <li className="mt-1 flex items-center justify-between border-t border-line pt-1 font-semibold text-slate-900">
+          Total <span>{formatFcfa(livraison.montant_percu)}</span>
+        </li>
+      </ul>
 
       {erreur ? (
         <div className="mt-3">
@@ -85,14 +99,18 @@ export function LivraisonCard({
         </div>
       ) : null}
 
-      <button
-        type="button"
-        onClick={() => onAction(livraison)}
-        disabled={busy}
-        className={`mt-3 ${BUTTON_CLASSES[variant]}`}
-      >
-        {busy ? 'Traitement…' : actionLabel}
-      </button>
+      <div className="mt-auto pt-4">
+        <Button
+          variant={variant}
+          icon={actionIcon}
+          loading={busy}
+          disabled={disabled}
+          onClick={() => onAction(livraison)}
+          className="w-full"
+        >
+          {busy ? 'Traitement…' : actionLabel}
+        </Button>
+      </div>
     </article>
   )
 }

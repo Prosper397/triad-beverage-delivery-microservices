@@ -1,103 +1,128 @@
+import { Banknote, Bike, PackageCheck, RotateCw, ShoppingBag } from 'lucide-react'
+
 import type { ObjectifsAgent } from '../../api/agent'
-import { RetryError } from '../RetryError'
 import { formatFcfa, formatLongDate } from '../../utils/format'
+import { RetryError } from '../RetryError'
+import { Button } from '../ui/Button'
+import { Skeleton } from '../ui/Skeleton'
+import { StatCard } from '../ui/StatCard'
 
 interface AgentObjectifsCardProps {
+  nom: string | null
   objectifs: ObjectifsAgent | null
   loading: boolean
   error: string | null
   onRetry: () => void
 }
 
+/** Titre de l'espace agent, objectif du jour et indicateurs. */
 export function AgentObjectifsCard({
+  nom,
   objectifs,
   loading,
   error,
   onRetry,
 }: AgentObjectifsCardProps) {
+  const progression = objectifs
+    ? Math.min(100, Math.max(0, objectifs.pourcentage_objectif))
+    : 0
+
   return (
-    <section className="rounded-2xl bg-brand-600 p-4 text-white shadow-sm">
-      <div className="flex items-center justify-between gap-2">
+    <section id="objectifs" aria-labelledby="titre-objectifs">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-brand-100">
-            Objectifs du jour
-          </p>
-          <h2 className="mt-1 text-sm font-semibold">
+          <p className="text-sm font-medium text-slate-600 first-letter:uppercase">
             {objectifs
               ? formatLongDate(new Date(`${objectifs.date}T12:00:00`))
               : 'Aujourd’hui'}
-          </h2>
+          </p>
+          <h1 id="titre-objectifs" className="text-2xl font-bold text-slate-900 sm:text-3xl">
+            Bonjour{nom ? `, ${nom}` : ''}
+          </h1>
         </div>
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          icon={RotateCw}
+          loading={loading && objectifs !== null}
           onClick={onRetry}
-          className="rounded-lg border border-white/30 px-2.5 py-1.5 text-[11px] font-medium transition hover:bg-white/10"
         >
           Actualiser
-        </button>
+        </Button>
       </div>
 
-      {error && !objectifs ? (
-        <div className="mt-3 rounded-xl bg-white p-3 text-slate-900">
+      <div className="mt-5">
+        {error && !objectifs ? (
           <RetryError message={error} onRetry={onRetry} />
-        </div>
-      ) : !objectifs ? (
-        <p className="mt-3 text-xs text-brand-100">Chargement des objectifs…</p>
-      ) : (
-        <>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-[10px] text-brand-100">Ventes du jour</p>
-              <p className="mt-1 text-xl font-bold">{objectifs.ventes_jour}</p>
-            </div>
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-[10px] text-brand-100">Chiffre d’affaires</p>
-              <p className="mt-1 truncate text-lg font-bold">
-                {formatFcfa(objectifs.chiffre_affaires_jour)}
-              </p>
-            </div>
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-[10px] text-brand-100">Livraisons faites</p>
-              <p className="mt-1 text-xl font-bold">
-                {objectifs.livraisons_faites_jour}
-              </p>
-            </div>
-            <div className="rounded-xl bg-white/10 p-3">
-              <p className="text-[10px] text-brand-100">En cours</p>
-              <p className="mt-1 text-xl font-bold">
-                {objectifs.livraisons_en_cours}
-              </p>
+        ) : !objectifs ? (
+          <div role="status" aria-label="Chargement des objectifs" className="space-y-4">
+            <Skeleton className="h-24 rounded-2xl" />
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((index) => (
+                <Skeleton key={index} className="h-28 rounded-2xl" />
+              ))}
             </div>
           </div>
-
-          <div className="mt-4">
-            <div className="flex items-center justify-between text-[11px]">
-              <span>
-                {objectifs.livraisons_faites_jour} / {objectifs.objectif_livraisons}{' '}
-                livraisons
-              </span>
-              <span className="font-semibold">
-                {objectifs.pourcentage_objectif} %
-              </span>
-            </div>
-            <div
-              role="progressbar"
-              aria-valuenow={objectifs.pourcentage_objectif}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              className="mt-2 h-2 overflow-hidden rounded-full bg-white/20"
-            >
+        ) : (
+          <div className="space-y-3 sm:space-y-4">
+            <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-card">
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium text-brand-100">
+                    Objectif de livraisons du jour
+                  </p>
+                  <p className="mt-1 font-display text-2xl font-bold">
+                    {objectifs.livraisons_faites_jour} sur {objectifs.objectif_livraisons}
+                  </p>
+                </div>
+                <p className="font-display text-2xl font-bold text-accent-400">
+                  {objectifs.pourcentage_objectif} %
+                </p>
+              </div>
               <div
-                className="h-full rounded-full bg-accent-400"
-                style={{ width: `${objectifs.pourcentage_objectif}%` }}
+                role="progressbar"
+                aria-label="Objectif de livraisons du jour"
+                aria-valuenow={progression}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/20"
+              >
+                <div
+                  className="h-full origin-left animate-grow rounded-full bg-accent-500 transition-[width] duration-500"
+                  style={{ width: `${progression}%` }}
+                />
+              </div>
+              {objectifs.livraisons_faites_jour >= objectifs.objectif_livraisons ? (
+                <p className="mt-3 text-sm font-medium text-brand-50">
+                  Objectif atteint, bravo !
+                </p>
+              ) : null}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              <StatCard
+                label="Chiffre d’affaires du jour"
+                value={formatFcfa(objectifs.chiffre_affaires_jour)}
+                icon={Banknote}
+              />
+              <StatCard
+                label="Ventes du jour"
+                value={String(objectifs.ventes_jour)}
+                icon={ShoppingBag}
+              />
+              <StatCard
+                label="Livraisons faites"
+                value={String(objectifs.livraisons_faites_jour)}
+                icon={PackageCheck}
+              />
+              <StatCard
+                label="En cours"
+                value={String(objectifs.livraisons_en_cours)}
+                icon={Bike}
               />
             </div>
           </div>
-        </>
-      )}
-      {loading && objectifs ? (
-        <p className="mt-2 text-[10px] text-brand-100">Mise à jour…</p>
-      ) : null}
+        )}
+      </div>
     </section>
   )
 }
