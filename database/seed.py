@@ -158,7 +158,7 @@ PRODUITS = [
         "nom": "Red Bull 25cl",
         "type": "energisant",
         "prix": Decimal("1500.00"),
-        "image_url": "/images/produits/energisant.svg",
+        "image_url": "/images/produits/energisant.webp",
     },
     {
         "nom": "Yogo 33cl",
