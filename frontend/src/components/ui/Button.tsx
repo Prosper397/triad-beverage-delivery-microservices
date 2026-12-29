@@ -4,12 +4,12 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Spinner } from './Spinner'
 
 const VARIANTS = {
-  primary: 'bg-brand-600 text-white shadow-card inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] hover:bg-brand-700',
-  accent: 'bg-accent-500 text-brand-900 shadow-card inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] hover:bg-accent-400',
+  primary: 'bg-brand-600 text-on-brand shadow-card inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] hover:bg-brand-hover',
+  accent: 'bg-accent-500 text-on-accent shadow-card inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] hover:bg-accent-400',
   secondary:
     'border border-line bg-surface text-slate-800 shadow-card hover:border-brand-200 hover:bg-surface-sunken hover:text-brand-700',
   ghost: 'text-brand-700 hover:bg-surface-sunken',
-  danger: 'bg-danger text-white shadow-card inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] hover:brightness-90',
+  danger: 'bg-danger text-on-danger shadow-card inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] hover:brightness-90',
 } as const
 
 const SIZES = {

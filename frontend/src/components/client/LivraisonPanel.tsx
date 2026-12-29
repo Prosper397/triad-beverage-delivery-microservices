@@ -103,14 +103,14 @@ export function LivraisonPanel({
         id: 'ma-position',
         position: { lat: positionCourante.latitude, lng: positionCourante.longitude },
         title: 'Ma position',
-        couleur: '#234a8f',
+        couleur: 'var(--color-info)',
       })
     } else if (adresse) {
       liste.push({
         id: 'adresse-recherchee',
         position: { lat: adresse.lat, lng: adresse.lon },
         title: adresse.display_name,
-        couleur: '#f28c28',
+        couleur: 'var(--carte-adresse)',
       })
     }
     return liste

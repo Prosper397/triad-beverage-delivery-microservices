@@ -107,7 +107,7 @@ export function AgentObjectifsCard({
                 className="mt-4 h-2 overflow-hidden rounded-full bg-surface-sunken"
               >
                 <div
-                  className="h-full origin-left animate-grow rounded-full bg-brand-600 transition-[width] duration-500"
+                  className="h-full origin-left animate-grow rounded-full bg-brand-500 transition-[width] duration-500"
                   style={{ width: `${progression}%` }}
                 />
               </div>

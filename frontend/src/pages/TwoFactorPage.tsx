@@ -84,7 +84,7 @@ export function TwoFactorPage() {
   return (
     <AuthLayout>
       <title>Vérification — Triad</title>
-      <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600">
+      <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-700">
         <ShieldCheck aria-hidden="true" className="size-6" />
       </span>
       <h1 className="mt-4 titre-page">Vérification en deux étapes</h1>

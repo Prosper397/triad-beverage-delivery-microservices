@@ -10,6 +10,7 @@ import { Button } from '../ui/Button'
 import { AideButton } from './AideButton'
 import { Logo } from './Logo'
 import { SkipLink } from './SkipLink'
+import { ThemeSelector } from './ThemeSelector'
 
 export interface NavSection {
   href: `#${string}`
@@ -102,7 +103,7 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
             {ouvert ? (
               <div
                 id={menuId}
-                className="absolute right-0 top-full mt-2 w-72 origin-top-right animate-menu rounded-2xl border border-line bg-card p-2 shadow-overlay"
+                className="absolute right-0 top-full mt-2 max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto origin-top-right animate-menu rounded-2xl border border-line bg-card p-2 shadow-overlay"
               >
                 <div className="flex items-center gap-3 p-3">
                   <Avatar nom={nom} className="size-11" />
@@ -135,11 +136,14 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
                       onClick={() => setOuvert(false)}
                       className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-800 hover:bg-surface-sunken"
                     >
-                      <Icon aria-hidden="true" className="size-4 text-brand-600" />
+                      <Icon aria-hidden="true" className="size-4 text-brand-700" />
                       {label}
                     </a>
                   ))}
                 </nav>
+                <div className="border-t border-line p-3">
+                  <ThemeSelector />
+                </div>
                 <div className="border-t border-line pt-2">
                   <Button variant="ghost" icon={LogOut} onClick={signOut} className="w-full">
                     Déconnexion

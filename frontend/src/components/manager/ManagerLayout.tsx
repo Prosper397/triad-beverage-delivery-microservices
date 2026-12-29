@@ -22,6 +22,7 @@ import { useManagerDashboardSocket } from '../../hooks/useManagerDashboardSocket
 import { AideButton } from '../layout/AideButton'
 import { Logo } from '../layout/Logo'
 import { SkipLink } from '../layout/SkipLink'
+import { ThemeSelector } from '../layout/ThemeSelector'
 import { PageLoader } from '../PageLoader'
 import { Avatar } from '../ui/Avatar'
 import { IconButton } from '../ui/Button'
@@ -61,7 +62,7 @@ function Sidebar({ profil, onNavigate }: SidebarProps) {
             className={({ isActive }) =>
               `relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition ${
                 isActive
-                  ? 'bg-brand-50 font-semibold text-brand-700 before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-brand-600'
+                  ? 'bg-brand-50 font-semibold text-brand-700 before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-brand-500'
                   : 'font-medium text-slate-700 hover:bg-surface-sunken hover:text-slate-900'
               }`
             }
@@ -70,7 +71,7 @@ function Sidebar({ profil, onNavigate }: SidebarProps) {
               <>
                 <Icon
                   aria-hidden="true"
-                  className={`size-5 ${isActive ? 'text-brand-600' : 'text-slate-500'}`}
+                  className={`size-5 ${isActive ? 'text-brand-700' : 'text-slate-500'}`}
                 />
                 {label}
               </>
@@ -79,7 +80,8 @@ function Sidebar({ profil, onNavigate }: SidebarProps) {
         ))}
       </nav>
 
-      <div className="mt-6 border-t border-line pt-4">
+      <ThemeSelector className="mt-6" />
+      <div className="mt-4 border-t border-line pt-4">
         <div className="flex items-center gap-3 px-1">
           <Avatar nom={profil?.nom ?? 'Gestionnaire'} className="size-10" />
           <div className="min-w-0">

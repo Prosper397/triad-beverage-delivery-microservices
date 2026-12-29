@@ -1,8 +1,8 @@
 /** Couleurs partagées par les repères et la légende. */
 const ENTREES = [
-  { couleur: 'bg-brand-600', texte: 'Dépôt' },
+  { couleur: 'bg-(--carte-depot)', texte: 'Dépôt' },
   { couleur: 'bg-info', texte: 'Ma position' },
-  { couleur: 'bg-accent-500', texte: 'Adresse recherchée' },
+  { couleur: 'bg-(--carte-adresse)', texte: 'Adresse recherchée' },
 ] as const
 
 export function LegendeCarte() {

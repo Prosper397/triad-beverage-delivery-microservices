@@ -9,6 +9,19 @@
       name="description"
       content="Triad — livraison de boissons : espaces client, agent et gestionnaire."
     />
+    <script>
+      // Avant le premier rendu, pour éviter un flash de couleur (voir utils/theme.ts).
+      ;(function () {
+        var theme = null
+        try {
+          theme = localStorage.getItem('triad-theme')
+        } catch (e) {}
+        if (['foret', 'tropique', 'nuit', 'bissap'].indexOf(theme) < 0) {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'nuit' : 'foret'
+        }
+        document.documentElement.dataset.theme = theme
+      })()
+    </script>
     <title>Triad — Livraison de boissons</title>
   </head>
   <body>

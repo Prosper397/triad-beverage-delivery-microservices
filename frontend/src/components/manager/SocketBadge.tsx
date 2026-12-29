@@ -15,7 +15,7 @@ const STATUTS: Record<
     libelle: 'Mises à jour en direct',
     court: 'En direct',
     tone: 'success',
-    pastille: 'bg-brand-500',
+    pastille: 'bg-success',
   },
   disconnected: {
     libelle: 'Reconnexion en cours…',
@@ -38,7 +38,7 @@ export function SocketBadge({ status }: { status: DashboardSocketStatus }) {
       <Badge tone={tone}>
         <span aria-hidden="true" className="relative mx-1 grid size-2">
           {status === 'connected' ? (
-            <span className="absolute inset-0 animate-direct rounded-full bg-brand-500 motion-reduce:hidden" />
+            <span className="absolute inset-0 animate-direct rounded-full bg-success motion-reduce:hidden" />
           ) : null}
           <span className={`size-2 rounded-full ${pastille}`} />
         </span>

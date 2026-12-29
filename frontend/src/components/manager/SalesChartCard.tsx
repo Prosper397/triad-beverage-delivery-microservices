@@ -115,7 +115,13 @@ export function SalesChartCard({ sales }: { sales: ApiResource<DailySales[]> }) 
                   </ResponsiveContainer>
                 </div>
                 <p className="mt-3 text-sm text-slate-600">
-                  Chaque barre montre l’argent encaissé dans la journée. Meilleur jour, en orange :{' '}
+                  Chaque barre montre l’argent encaissé dans la journée. Meilleur jour{' '}
+                  <span
+                    aria-hidden="true"
+                    className="inline-block size-3 rounded-sm align-middle"
+                    style={{ backgroundColor: COULEUR_REPERE }}
+                  />{' '}
+                  :{' '}
                   <strong className="text-slate-900">
                     {meilleur.label} ({formatFcfa(meilleur.chiffre_affaires)})
                   </strong>

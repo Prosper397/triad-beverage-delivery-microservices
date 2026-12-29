@@ -28,7 +28,7 @@ export function CardHeader({ title, subtitle, icon: Icon, action }: CardHeaderPr
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
         {Icon ? (
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-sunken text-brand-600">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-sunken text-brand-700">
             <Icon aria-hidden="true" className="size-5" />
           </span>
         ) : null}

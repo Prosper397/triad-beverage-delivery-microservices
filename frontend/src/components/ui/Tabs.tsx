@@ -77,7 +77,7 @@ export function Tabs<T extends string>({
               aria-controls={`${id}-panneau`}
               tabIndex={actif ? 0 : -1}
               onClick={() => onChange(tab.value)}
-              className={`relative flex min-h-11 sm:min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2 text-xs font-semibold sm:px-3 sm:text-sm transition ${
+              className={`relative flex min-h-11 sm:min-h-10 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-1 text-xs font-semibold sm:gap-2 sm:px-3 sm:text-sm transition ${
                 actif
                   ? 'text-brand-700'
                   : 'text-slate-700 hover:text-brand-700'

@@ -155,7 +155,7 @@ export function BoissonsChartCard({ drinks, produits }: BoissonsChartCardProps) 
                         <LabelList
                           dataKey="quantite"
                           position="right"
-                          fill="#1c2621"
+                          fill="var(--color-slate-900)"
                           fontSize={12}
                           fontWeight={600}
                         />

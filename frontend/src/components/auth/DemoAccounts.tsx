@@ -19,7 +19,7 @@ export function DemoAccounts({ onSelect }: DemoAccountsProps) {
   return (
     <details className="group mt-6 rounded-xl border border-line bg-surface">
       <summary className="flex min-h-11 list-none items-center gap-2 px-4 text-sm font-medium text-slate-700">
-        <KeyRound aria-hidden="true" className="size-4 text-brand-600" />
+        <KeyRound aria-hidden="true" className="size-4 text-brand-700" />
         Comptes de démonstration
         <ChevronDown
           aria-hidden="true"

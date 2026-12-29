@@ -100,7 +100,7 @@ export function DataTable<T>({
                         <Icone
                           aria-hidden="true"
                           className={`size-4 transition-transform duration-200 ${
-                            active ? 'text-brand-600' : 'text-slate-500'
+                            active ? 'text-brand-700' : 'text-slate-500'
                           } ${active && sort.descending ? 'rotate-180' : ''}`}
                         />
                       </button>

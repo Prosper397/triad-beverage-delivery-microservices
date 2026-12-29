@@ -13,12 +13,12 @@ const ICONES: Record<string, LucideIcon> = {
 
 /** Un pastel par type ; l'icône et le texte portent l'information. */
 const TEINTES: Record<string, string> = {
-  soda: 'bg-peach text-[#8f3a10]',
+  soda: 'bg-peach text-peach-ink',
   jus: 'bg-warning-soft text-warning',
   eau: 'bg-info-soft text-info',
-  biere: 'bg-brand-50 text-brand-700',
-  energisant: 'bg-lilac text-[#553a94]',
-  laitier: 'bg-rose text-[#96284c]',
+  biere: 'bg-success-soft text-success',
+  energisant: 'bg-lilac text-lilac-ink',
+  laitier: 'bg-rose text-rose-ink',
 }
 
 export function TypeIcon({ type, className = 'size-4' }: { type: string; className?: string }) {

@@ -202,10 +202,10 @@ export function ClientHomePage() {
         {articles > 0 ? (
           <a
             href="#panier"
-            className="fixed inset-x-4 bottom-4 z-20 flex min-h-14 animate-rise items-center justify-between gap-3 rounded-2xl bg-brand-700 px-5 text-sm font-semibold text-white shadow-overlay lg:hidden"
+            className="fixed inset-x-4 bottom-4 z-20 flex min-h-14 animate-rise items-center justify-between gap-3 rounded-2xl bg-brand-600 px-5 text-sm font-semibold text-on-brand shadow-overlay lg:hidden"
           >
             <span className="flex items-center gap-2">
-              <ShoppingBasket aria-hidden="true" className="size-5 text-accent-400" />
+              <ShoppingBasket aria-hidden="true" className="size-5" />
               Voir le panier ({articles})
             </span>
             <Montant valeur={total} className="text-lg" />

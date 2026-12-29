@@ -36,14 +36,15 @@ interface OsmMapProps {
   routeGeometry?: RouteGeometry | null
 }
 
-const COULEUR_DEPOT = '#145c45'
+/** Variables CSS : les repères suivent le thème sans être recréés. */
+const COULEUR_DEPOT = 'var(--carte-depot)'
 
 /** Repère SVG autonome : aucune image externe ni chemin d'asset à gérer. */
 function iconeRepere(couleur: string): L.DivIcon {
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="44" viewBox="0 0 34 44">' +
     `<path d="M17 0C7.6 0 0 7.6 0 17c0 12.8 17 27 17 27s17-14.2 17-27C34 7.6 26.4 0 17 0Z" fill="${couleur}"/>` +
-    '<circle cx="17" cy="17" r="6" fill="#ffffff"/></svg>'
+    '<circle cx="17" cy="17" r="6" fill="var(--color-card)"/></svg>'
   return L.divIcon({
     className: '',
     html: svg,
@@ -156,7 +157,7 @@ export function OsmMap({
         ([lon, lat]) => [lat, lon] as [number, number],
       )
       traceItineraire.current = L.polyline(points, {
-        color: '#234a8f',
+        color: 'var(--color-info)',
         weight: 5,
         opacity: 0.85,
       }).addTo(instance)

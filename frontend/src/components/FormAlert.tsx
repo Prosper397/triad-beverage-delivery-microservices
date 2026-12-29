@@ -7,9 +7,9 @@ interface FormAlertProps {
 }
 
 const VARIANTS = {
-  error: { icon: CircleAlert, classes: 'border-[#f6cfcf] bg-danger-soft text-danger' },
-  info: { icon: Info, classes: 'border-[#cfdff6] bg-info-soft text-info' },
-  success: { icon: CircleCheck, classes: 'border-brand-200 bg-success-soft text-success' },
+  error: { icon: CircleAlert, classes: 'border-danger/25 bg-danger-soft text-danger' },
+  info: { icon: Info, classes: 'border-info/25 bg-info-soft text-info' },
+  success: { icon: CircleCheck, classes: 'border-success/25 bg-success-soft text-success' },
 } as const
 
 export function FormAlert({ variant, children }: FormAlertProps) {

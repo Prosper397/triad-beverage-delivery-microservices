@@ -127,7 +127,7 @@ export function LoginPage() {
                   onClick={() => selectRole(value)}
                   className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border-2 px-1 text-xs font-semibold transition active:scale-[0.98] sm:text-sm ${
                     selected
-                      ? 'border-brand-600 bg-brand-50 text-brand-700 shadow-card'
+                      ? 'border-brand-500 bg-brand-50 text-brand-700 shadow-card'
                       : 'border-line text-slate-700 hover:border-brand-300 hover:bg-surface hover:shadow-card'
                   }`}
                 >

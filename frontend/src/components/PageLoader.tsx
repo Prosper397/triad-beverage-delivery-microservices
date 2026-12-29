@@ -5,7 +5,7 @@ export function PageLoader() {
     <div
       role="status"
       aria-label="Chargement de la page"
-      className="grid min-h-[60dvh] place-items-center text-brand-600"
+      className="grid min-h-[60dvh] place-items-center text-brand-700"
     >
       <Spinner className="size-8" />
     </div>
