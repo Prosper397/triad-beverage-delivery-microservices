@@ -19,7 +19,9 @@ export function ExportCsvButton({ ventes }: { ventes: Sale[] | null }) {
         onClick={() => {
           if (!ventes) return
           downloadSalesCsv(ventes)
-          toast(`Fichier Excel téléchargé (${ventes.length} livraison${ventes.length > 1 ? 's' : ''})`)
+          toast(
+            `Fichier Excel téléchargé (${ventes.length} livraison${ventes.length > 1 ? 's' : ''})`,
+          )
         }}
       >
         Télécharger pour Excel

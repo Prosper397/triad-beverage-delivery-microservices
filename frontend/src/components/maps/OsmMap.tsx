@@ -128,9 +128,7 @@ export function OsmMap({
     traceItineraire.current?.remove()
     traceItineraire.current = null
     if (routeGeometry?.type === 'LineString' && routeGeometry.coordinates.length > 1) {
-      const points = routeGeometry.coordinates.map(
-        ([lon, lat]) => [lat, lon] as [number, number],
-      )
+      const points = routeGeometry.coordinates.map(([lon, lat]) => [lat, lon] as [number, number])
       traceItineraire.current = L.polyline(points, {
         color: 'var(--color-info)',
         weight: 5,
@@ -145,11 +143,7 @@ export function OsmMap({
 
     const pointCentral = center ?? markers[0]?.position ?? LOME
     if (markers.length <= 1) {
-      instance.setView(
-        [pointCentral.lat, pointCentral.lng],
-        zoom,
-        { animate: false },
-      )
+      instance.setView([pointCentral.lat, pointCentral.lng], zoom, { animate: false })
     } else {
       const limites = L.latLngBounds(
         markers.map((marker) => [marker.position.lat, marker.position.lng]),

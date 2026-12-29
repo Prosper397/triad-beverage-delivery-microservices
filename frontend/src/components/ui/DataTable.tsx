@@ -77,9 +77,7 @@ export function DataTable<T>({
                   <th
                     key={column.key}
                     scope="col"
-                    aria-sort={
-                      active ? (sort.descending ? 'descending' : 'ascending') : undefined
-                    }
+                    aria-sort={active ? (sort.descending ? 'descending' : 'ascending') : undefined}
                     className={`sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface px-2 py-2 text-xs sm:px-3 font-semibold text-slate-700 ${
                       column.align === 'right' ? 'text-right' : ''
                     }`}

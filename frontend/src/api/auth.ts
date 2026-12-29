@@ -1,4 +1,11 @@
-import type { AuthSuccessResponse, LoginPayload, LoginResponse, Role, TwoFactorChallengeResponse, TwoFactorPayload } from '@/types'
+import type {
+  AuthSuccessResponse,
+  LoginPayload,
+  LoginResponse,
+  Role,
+  TwoFactorChallengeResponse,
+  TwoFactorPayload,
+} from '@/types'
 
 import { agentApi, clientApi, managerApi } from './clients'
 

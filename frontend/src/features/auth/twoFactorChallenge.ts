@@ -31,8 +31,7 @@ export function readTwoFactorChallenge(): TwoFactorChallenge | null {
     return {
       tempToken: parsed.tempToken,
       role: parsed.role,
-      redirectTo:
-        typeof parsed.redirectTo === 'string' ? parsed.redirectTo : undefined,
+      redirectTo: typeof parsed.redirectTo === 'string' ? parsed.redirectTo : undefined,
     }
   } catch {
     return null

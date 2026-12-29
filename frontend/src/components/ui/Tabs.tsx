@@ -10,13 +10,7 @@ interface TabsProps<T extends string> {
 }
 
 /** Onglets accessibles : flèches gauche et droite, Début et Fin. */
-export function Tabs<T extends string>({
-  label,
-  tabs,
-  value,
-  onChange,
-  children,
-}: TabsProps<T>) {
+export function Tabs<T extends string>({ label, tabs, value, onChange, children }: TabsProps<T>) {
   const id = useId()
   const liste = useRef<HTMLDivElement>(null)
   const indicateur = useRef<HTMLSpanElement>(null)
@@ -79,9 +73,7 @@ export function Tabs<T extends string>({
               tabIndex={actif ? 0 : -1}
               onClick={() => onChange(tab.value)}
               className={`relative flex min-h-11 sm:min-h-10 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-1 text-xs font-semibold sm:gap-2 sm:px-3 sm:text-sm transition ${
-                actif
-                  ? 'text-brand-700'
-                  : 'text-slate-700 hover:text-brand-700'
+                actif ? 'text-brand-700' : 'text-slate-700 hover:text-brand-700'
               }`}
             >
               {tab.label}

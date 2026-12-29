@@ -1,10 +1,5 @@
 import { ChevronDown, Search } from 'lucide-react'
-import {
-  useId,
-  type InputHTMLAttributes,
-  type ReactNode,
-  type SelectHTMLAttributes,
-} from 'react'
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
 
 const CONTROL =
   'w-full min-h-11 rounded-xl border bg-card px-3 text-sm text-slate-900 transition hover:border-brand-500 placeholder:text-slate-500 focus:outline-none focus:ring-3 disabled:bg-slate-100'

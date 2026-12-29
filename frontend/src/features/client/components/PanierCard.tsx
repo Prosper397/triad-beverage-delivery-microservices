@@ -77,8 +77,8 @@ export function PanierCard({ lignes, total, onChange, onVider }: PanierCardProps
           <div className="mt-2 flex items-center justify-between rounded-xl bg-surface px-4 py-3">
             <span className="text-sm font-medium text-slate-700">Total</span>
             <strong>
-            <Montant valeur={total} className="text-2xl text-slate-900" />
-          </strong>
+              <Montant valeur={total} className="text-2xl text-slate-900" />
+            </strong>
           </div>
           <Button
             variant="ghost"

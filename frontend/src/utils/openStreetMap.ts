@@ -22,10 +22,7 @@ export function lienCarteOsm(point: Coordonnees, zoom = 16): string {
  * Lien d'itinéraire OpenStreetMap (moteur OSRM public), sans appel payant.
  * Sans point de départ, on ouvre simplement la carte sur la destination.
  */
-export function lienItineraire(
-  destination: Coordonnees,
-  origine?: Coordonnees | null,
-): string {
+export function lienItineraire(destination: Coordonnees, origine?: Coordonnees | null): string {
   if (!origine) return lienCarteOsm(destination)
 
   const route = `${origine.latitude},${origine.longitude};${destination.latitude},${destination.longitude}`

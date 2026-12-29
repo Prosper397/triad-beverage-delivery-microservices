@@ -50,7 +50,6 @@ export function filtrerProduits<T extends ProduitFiltrable>(
   const terme = normaliser(recherche)
   return produits.filter(
     (produit) =>
-      (type === null || produit.type === type) &&
-      normaliser(produit.nom).includes(terme),
+      (type === null || produit.type === type) && normaliser(produit.nom).includes(terme),
   )
 }

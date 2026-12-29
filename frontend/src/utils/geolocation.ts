@@ -8,14 +8,17 @@ function messagePosition(code: number): string {
     return 'Nous n’avons pas accès à votre position. Autorisez-la dans les réglages de votre navigateur, puis réessayez.'
   }
   if (code === 2) return 'Position indisponible pour le moment. Réessayez dans un instant.'
-  if (code === 3) return 'Votre position met du temps à arriver. Activez la localisation du téléphone, puis réessayez.'
+  if (code === 3)
+    return 'Votre position met du temps à arriver. Activez la localisation du téléphone, puis réessayez.'
   return 'Impossible de lire votre position.'
 }
 
 /** Lecture de la position du navigateur, partagée par les espaces client et agent. */
 export async function lirePosition(): Promise<Coordonnees> {
   if (!navigator.geolocation) {
-    throw new PositionError('Ce navigateur ne peut pas indiquer votre position. Essayez avec un autre.')
+    throw new PositionError(
+      'Ce navigateur ne peut pas indiquer votre position. Essayez avec un autre.',
+    )
   }
   return new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(

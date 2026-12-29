@@ -81,7 +81,11 @@ export function AgentHomePage() {
       <title>Espace agent — Triad</title>
       <AppHeader role="agent" profil={profil.data} sections={SECTIONS} />
 
-      <main id="contenu" tabIndex={-1} className="mx-auto max-w-7xl animate-page space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <main
+        id="contenu"
+        tabIndex={-1}
+        className="mx-auto max-w-7xl animate-page space-y-6 px-4 py-6 sm:px-6 lg:py-8"
+      >
         <AgentObjectifsCard
           nom={profil.data?.nom ?? null}
           objectifs={objectifs.data}

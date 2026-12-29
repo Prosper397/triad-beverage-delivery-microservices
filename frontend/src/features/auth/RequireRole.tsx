@@ -20,11 +20,7 @@ export function RequireRole({ roles, children }: RequireRoleProps) {
 
   if (status === 'anonymous') {
     return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: `${location.pathname}${location.search}` }}
-      />
+      <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />
     )
   }
 

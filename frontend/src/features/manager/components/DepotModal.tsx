@@ -87,7 +87,11 @@ export function DepotModal({ depot, onClose, onSaved }: DepotModalProps) {
             value={latitude}
             onChange={(event) => setLatitude(event.target.value)}
             placeholder="6.131900"
-            error={soumis && lat === null ? 'Recherchez une adresse, ou saisissez un nombre entre -90 et 90.' : null}
+            error={
+              soumis && lat === null
+                ? 'Recherchez une adresse, ou saisissez un nombre entre -90 et 90.'
+                : null
+            }
           />
           <Input
             label="Longitude"
@@ -95,7 +99,11 @@ export function DepotModal({ depot, onClose, onSaved }: DepotModalProps) {
             value={longitude}
             onChange={(event) => setLongitude(event.target.value)}
             placeholder="1.222800"
-            error={soumis && lng === null ? 'Recherchez une adresse, ou saisissez un nombre entre -180 et 180.' : null}
+            error={
+              soumis && lng === null
+                ? 'Recherchez une adresse, ou saisissez un nombre entre -180 et 180.'
+                : null
+            }
           />
         </div>
         {lat !== null && lng !== null ? (

@@ -11,8 +11,7 @@ interface GuideContenu {
   astuces: ReadonlyArray<string>
 }
 
-const POINT_DE_DEPOT =
-  'Le point de dépôt est l’endroit où la commande est préparée et remise.'
+const POINT_DE_DEPOT = 'Le point de dépôt est l’endroit où la commande est préparée et remise.'
 
 const GUIDES: Record<Role, GuideContenu> = {
   client: {

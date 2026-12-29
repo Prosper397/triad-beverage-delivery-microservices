@@ -15,9 +15,7 @@ export function EmptyState({ icon: Icon, title, children, action }: EmptyStatePr
         <Icon aria-hidden="true" className="size-6" />
       </span>
       <p className="mt-3 text-sm font-semibold text-slate-900">{title}</p>
-      {children ? (
-        <p className="mt-1 max-w-xs text-sm text-slate-600">{children}</p>
-      ) : null}
+      {children ? <p className="mt-1 max-w-xs text-sm text-slate-600">{children}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   )

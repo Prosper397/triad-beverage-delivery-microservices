@@ -20,7 +20,10 @@ export function RecentSalesTable({ sales }: { sales: ApiResource<Sale[]> }) {
         icon={Truck}
         title="Dernières livraisons"
         subtitle={
-          <Link to="/manager/livraisons" className="inline-flex min-h-11 items-center text-brand-700 underline underline-offset-2 sm:min-h-0">
+          <Link
+            to="/manager/livraisons"
+            className="inline-flex min-h-11 items-center text-brand-700 underline underline-offset-2 sm:min-h-0"
+          >
             Voir toutes les livraisons
           </Link>
         }

@@ -1,11 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { HTMLAttributes, ReactNode } from 'react'
 
-export function Card({
-  className = '',
-  children,
-  ...props
-}: HTMLAttributes<HTMLElement>) {
+export function Card({ className = '', children, ...props }: HTMLAttributes<HTMLElement>) {
   return (
     <section
       {...props}

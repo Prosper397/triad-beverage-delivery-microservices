@@ -10,7 +10,10 @@ export function ResumeItineraire({
   itineraire: { distance: number; duration: number }
 }) {
   return (
-    <p role="status" className="flex animate-fade flex-wrap items-center gap-2 text-sm text-slate-700">
+    <p
+      role="status"
+      className="flex animate-fade flex-wrap items-center gap-2 text-sm text-slate-700"
+    >
       Trajet :
       <Badge tone="info" icon={Route}>
         {formatDistance(itineraire.distance / 1_000)}

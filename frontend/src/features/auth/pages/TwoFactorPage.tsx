@@ -9,10 +9,7 @@ import { FormAlert } from '@/components/ui/FormAlert'
 
 import { AuthLayout } from '../components/AuthLayout'
 import { destinationApresConnexion, ROLE_HOME, ROLE_LABEL } from '../roles'
-import {
-  clearTwoFactorChallenge,
-  readTwoFactorChallenge,
-} from '../twoFactorChallenge'
+import { clearTwoFactorChallenge, readTwoFactorChallenge } from '../twoFactorChallenge'
 import { useAuth } from '../useAuth'
 
 export function TwoFactorPage() {
@@ -69,9 +66,7 @@ export function TwoFactorPage() {
         replace: true,
       })
     } catch (caught) {
-      setError(
-        getErrorMessage(caught, 'Vérification impossible. Vérifiez le code et réessayez.'),
-      )
+      setError(getErrorMessage(caught, 'Vérification impossible. Vérifiez le code et réessayez.'))
     } finally {
       setSubmitting(false)
     }
@@ -85,8 +80,8 @@ export function TwoFactorPage() {
       </span>
       <h1 className="mt-4 titre-page">Vérification en deux étapes</h1>
       <p className="mt-1 text-sm leading-relaxed text-slate-600">
-        Espace {ROLE_LABEL[activeChallenge.role]}. Ouvrez l’application de codes
-        de votre téléphone et recopiez le code à 6 chiffres.
+        Espace {ROLE_LABEL[activeChallenge.role]}. Ouvrez l’application de codes de votre téléphone
+        et recopiez le code à 6 chiffres.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">

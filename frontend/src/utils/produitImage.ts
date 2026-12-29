@@ -25,10 +25,7 @@ export interface VisuelProduit {
 }
 
 /** Retourne l'image du produit : image_url, puis mapping local, puis défaut. */
-export function visuelProduit(
-  nom: string,
-  imageUrl?: string | null,
-): VisuelProduit {
+export function visuelProduit(nom: string, imageUrl?: string | null): VisuelProduit {
   const url = imageUrl?.trim()
   if (url) {
     return { src: url, alt: nom }

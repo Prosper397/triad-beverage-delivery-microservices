@@ -27,12 +27,7 @@ interface CartePanelProps {
   onPosition: (position: Coordonnees) => void
 }
 
-export function CartePanel({
-  depots,
-  depotsLivraisons,
-  position,
-  onPosition,
-}: CartePanelProps) {
+export function CartePanel({ depots, depotsLivraisons, position, onPosition }: CartePanelProps) {
   const gps = useAction('Localisation impossible.')
   const itineraire = useItineraire(agentApiRoutes.route)
   const { adresse } = itineraire
@@ -80,9 +75,7 @@ export function CartePanel({
         }
       />
       <div className="mt-4 space-y-4">
-        {gps.erreur ? (
-          <FormAlert variant="error">{gps.erreur}</FormAlert>
-        ) : null}
+        {gps.erreur ? <FormAlert variant="error">{gps.erreur}</FormAlert> : null}
 
         {reperes.length === 0 ? (
           <EmptyState icon={MapPinOff} title="Aucun dépôt géolocalisé">
@@ -92,9 +85,7 @@ export function CartePanel({
           <div className="space-y-2">
             <OsmMap
               markers={reperes}
-              center={
-                position ? { lat: position.latitude, lng: position.longitude } : undefined
-              }
+              center={position ? { lat: position.latitude, lng: position.longitude } : undefined}
               zoom={14}
               heightClassName="h-72"
               routeGeometry={itineraire.trajet?.geometry ?? null}
@@ -103,10 +94,7 @@ export function CartePanel({
           </div>
         )}
 
-        <RechercheAdresse
-          geocode={agentApiRoutes.geocode}
-          onResultat={itineraire.choisirAdresse}
-        />
+        <RechercheAdresse geocode={agentApiRoutes.geocode} onResultat={itineraire.choisirAdresse} />
 
         {depot ? (
           <Select

@@ -19,9 +19,7 @@ export function depotLePlusProche<T extends Coordonnees>(
 ): T | null {
   return depots.reduce<T | null>(
     (proche, depot) =>
-      !proche || distanceKm(position, depot) < distanceKm(position, proche)
-        ? depot
-        : proche,
+      !proche || distanceKm(position, depot) < distanceKm(position, proche) ? depot : proche,
     null,
   )
 }

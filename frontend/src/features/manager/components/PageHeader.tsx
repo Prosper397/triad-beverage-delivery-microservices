@@ -10,7 +10,13 @@ interface PageHeaderProps {
   actions?: ReactNode
 }
 
-export function PageHeader({ title, surtitre, heading = title, subtitle, actions }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  surtitre,
+  heading = title,
+  subtitle,
+  actions,
+}: PageHeaderProps) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <title>{`${title} — Triad`}</title>
