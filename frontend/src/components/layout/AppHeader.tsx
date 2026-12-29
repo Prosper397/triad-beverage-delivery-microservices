@@ -54,7 +54,7 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
   return (
     <>
       <SkipLink />
-      <header className="sticky top-0 z-30 border-b border-line bg-linear-to-r from-brand-50/95 via-card/95 to-card/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <Logo />
           <span className="hidden sm:block">
@@ -66,7 +66,7 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
               <a
                 key={section.href}
                 href={section.href}
-                className="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
+                className="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-surface-sunken hover:text-brand-700"
               >
                 {section.label}
               </a>
@@ -84,7 +84,7 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
               aria-controls={menuId}
               aria-label={`Menu de ${nom}`}
               onClick={() => setOuvert((valeur) => !valeur)}
-              className="flex min-h-11 items-center gap-2 rounded-xl px-2 transition hover:bg-brand-50"
+              className="flex min-h-11 items-center gap-2 rounded-xl px-2 transition hover:bg-surface-sunken"
             >
               <Avatar nom={nom} />
               <span className="hidden text-sm font-semibold text-slate-900 sm:block">{nom}</span>
@@ -133,7 +133,7 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
                       key={href}
                       href={href}
                       onClick={() => setOuvert(false)}
-                      className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-800 hover:bg-brand-50"
+                      className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-800 hover:bg-surface-sunken"
                     >
                       <Icon aria-hidden="true" className="size-4 text-brand-600" />
                       {label}

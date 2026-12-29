@@ -10,7 +10,7 @@ export function Avatar({ nom, className = 'size-9' }: { nom: string; className?:
   return (
     <span
       aria-hidden="true"
-      className={`grid shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-bold text-white ${className}`}
+      className={`grid shrink-0 place-items-center rounded-full bg-accent-100 text-xs font-bold text-accent-800 ${className}`}
     >
       {initiales(nom)}
     </span>

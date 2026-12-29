@@ -21,14 +21,14 @@ export function Etapes({ label, etapes, courante, consigne }: EtapesProps) {
             <li key={titre} aria-current={active ? 'step' : undefined}>
               <a
                 href={href}
-                className="flex min-h-11 flex-col items-center gap-2 rounded-xl p-1 text-center sm:flex-row transition sm:text-left sm:hover:bg-brand-50"
+                className="flex min-h-11 flex-col items-center gap-2 rounded-xl p-1 text-center sm:flex-row transition sm:text-left sm:hover:bg-surface-sunken"
               >
                 <span
                   className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold transition-colors duration-300 ${
                     active
                       ? 'animate-halo bg-accent-500 text-brand-900 ring-4 ring-accent-100'
                       : faite
-                        ? 'bg-brand-600 text-white'
+                        ? 'bg-brand-100 text-brand-700'
                         : 'bg-surface-sunken text-slate-700'
                   }`}
                 >

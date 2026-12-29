@@ -83,17 +83,17 @@ export function AgentObjectifsCard({
           </div>
         ) : (
           <div className="space-y-3 sm:space-y-4">
-            <div className="rounded-2xl bg-linear-to-br from-brand-600 to-brand-700 p-5 text-white shadow-card">
+            <div className="rounded-2xl border border-line bg-card p-5 shadow-card">
               <div className="flex items-end justify-between gap-3">
                 <div>
-                  <p className="text-sm font-medium text-brand-100">
+                  <p className="text-sm font-medium text-slate-700">
                     Objectif de livraisons du jour
                   </p>
-                  <p className="mt-1 chiffre text-2xl">
+                  <p className="mt-1 chiffre text-2xl text-slate-900">
                     {objectifs.livraisons_faites_jour} sur {objectifs.objectif_livraisons}
                   </p>
                 </div>
-                <p className="chiffre text-2xl text-accent-400">
+                <p className="chiffre text-2xl text-accent-800">
                   {objectifs.pourcentage_objectif} %
                 </p>
               </div>
@@ -103,15 +103,15 @@ export function AgentObjectifsCard({
                 aria-valuenow={progression}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                className="mt-4 h-2 overflow-hidden rounded-full bg-white/20"
+                className="mt-4 h-2 overflow-hidden rounded-full bg-surface-sunken"
               >
                 <div
-                  className="h-full origin-left animate-grow rounded-full bg-accent-500 transition-[width] duration-500"
+                  className="h-full origin-left animate-grow rounded-full bg-brand-600 transition-[width] duration-500"
                   style={{ width: `${progression}%` }}
                 />
               </div>
               {objectifs.livraisons_faites_jour >= objectifs.objectif_livraisons ? (
-                <p className="mt-3 text-sm font-medium text-brand-50">
+                <p className="mt-3 text-sm font-medium text-success">
                   Objectif atteint, bravo !
                 </p>
               ) : null}

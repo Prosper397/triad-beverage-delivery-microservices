@@ -1,5 +1,5 @@
 interface LogoProps {
-  /** Texte clair, pour les fonds verts. */
+  /** Texte clair, pour les fonds sombres. */
   inverse?: boolean
 }
 

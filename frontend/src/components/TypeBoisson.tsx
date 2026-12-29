@@ -16,7 +16,7 @@ const TEINTES: Record<string, string> = {
   soda: 'bg-peach text-[#8f3a10]',
   jus: 'bg-warning-soft text-warning',
   eau: 'bg-info-soft text-info',
-  biere: 'bg-accent-100 text-accent-800',
+  biere: 'bg-brand-50 text-brand-700',
   energisant: 'bg-lilac text-[#553a94]',
   laitier: 'bg-rose text-[#96284c]',
 }
@@ -30,7 +30,7 @@ export function TypeBadge({ type }: { type: string }) {
   return (
     <span
       className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-xs font-semibold ${
-        TEINTES[cleType(type)] ?? 'bg-brand-50 text-brand-700'
+        TEINTES[cleType(type)] ?? 'bg-slate-100 text-slate-700'
       }`}
     >
       <TypeIcon type={type} className="size-4" />

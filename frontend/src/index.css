@@ -8,7 +8,7 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Poppins", "Inter Variable", ui-sans-serif, sans-serif;
 
-  /* Vert Triad : couleur principale (600). */
+  /* Vert Triad : accent identitaire (600), jamais en grande surface. */
   --color-brand-50: #eaf5ee;
   --color-brand-100: #d6ece2;
   --color-brand-200: #aed9c6;
@@ -49,6 +49,9 @@
   --color-peach: #fdeee2;
   --color-lilac: #f1ecfa;
   --color-rose: #fcebf0;
+
+  /* Brun bissap : voile des photos et fond des fenêtres modales. */
+  --color-nuit: #2b1a17;
 
   /* Neutres de Tailwind réchauffés : textes et états désactivés. */
   --color-slate-100: #f3ede2;
@@ -209,7 +212,7 @@
   }
 
   dialog::backdrop {
-    background: rgb(10 42 32 / 0.45);
+    background: rgb(43 26 23 / 0.45);
     animation: fade 0.18s ease-out;
   }
 }

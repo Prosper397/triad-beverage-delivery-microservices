@@ -114,7 +114,7 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {visibles.map((row) => (
-              <tr key={rowKey(row)} className="group transition-colors hover:bg-brand-50">
+              <tr key={rowKey(row)} className="group transition-colors hover:bg-surface-sunken">
                 {columns.map((column) => (
                   <td
                     key={column.key}

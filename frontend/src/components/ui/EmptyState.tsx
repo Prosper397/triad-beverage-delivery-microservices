@@ -11,7 +11,7 @@ interface EmptyStateProps {
 export function EmptyState({ icon: Icon, title, children, action }: EmptyStateProps) {
   return (
     <div className="flex animate-fade flex-col items-center px-4 py-8 text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-brand-50 text-brand-600">
+      <span className="grid size-14 place-items-center rounded-full bg-surface-sunken text-brand-600">
         <Icon aria-hidden="true" className="size-6" />
       </span>
       <p className="mt-3 text-sm font-semibold text-slate-900">{title}</p>

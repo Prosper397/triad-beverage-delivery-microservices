@@ -7,8 +7,8 @@ const VARIANTS = {
   primary: 'bg-brand-600 text-white shadow-card inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] hover:bg-brand-700',
   accent: 'bg-accent-500 text-brand-900 shadow-card inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] hover:bg-accent-400',
   secondary:
-    'border border-line bg-surface text-slate-800 shadow-card hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700',
-  ghost: 'text-brand-700 hover:bg-brand-50',
+    'border border-line bg-surface text-slate-800 shadow-card hover:border-brand-200 hover:bg-surface-sunken hover:text-brand-700',
+  ghost: 'text-brand-700 hover:bg-surface-sunken',
   danger: 'bg-danger text-white shadow-card inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] hover:brightness-90',
 } as const
 
@@ -87,7 +87,7 @@ export function IconButton({
       className={`grid size-11 shrink-0 place-items-center rounded-xl transition active:scale-95 disabled:active:scale-100 sm:size-10 disabled:cursor-not-allowed disabled:opacity-50 ${
         tone === 'danger'
           ? 'text-danger hover:bg-danger-soft'
-          : 'text-slate-700 hover:bg-brand-50 hover:text-brand-700'
+          : 'text-slate-700 hover:bg-surface-sunken hover:text-brand-700'
       } ${className}`}
     >
       {loading ? <Spinner /> : <Icon aria-hidden="true" className="size-5" />}

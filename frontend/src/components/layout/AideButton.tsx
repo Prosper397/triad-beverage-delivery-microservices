@@ -105,7 +105,7 @@ export function AideButton({ role }: { role: Role }) {
               <li key={titre} className="flex gap-3">
                 <span
                   aria-hidden="true"
-                  className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-600 text-sm font-bold text-white"
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700"
                 >
                   {index + 1}
                 </span>

@@ -59,10 +59,10 @@ function Sidebar({ profil, onNavigate }: SidebarProps) {
             end={end}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition focus-visible:outline-accent-400 ${
+              `relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition ${
                 isActive
-                  ? 'bg-brand-600 text-white'
-                  : 'text-brand-100 hover:bg-white/10 hover:text-white'
+                  ? 'bg-brand-50 font-semibold text-brand-700 before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-brand-600'
+                  : 'font-medium text-slate-700 hover:bg-surface-sunken hover:text-slate-900'
               }`
             }
           >
@@ -70,7 +70,7 @@ function Sidebar({ profil, onNavigate }: SidebarProps) {
               <>
                 <Icon
                   aria-hidden="true"
-                  className={`size-5 ${isActive ? 'text-accent-400' : ''}`}
+                  className={`size-5 ${isActive ? 'text-brand-600' : 'text-slate-500'}`}
                 />
                 {label}
               </>
@@ -79,18 +79,18 @@ function Sidebar({ profil, onNavigate }: SidebarProps) {
         ))}
       </nav>
 
-      <div className="mt-6 border-t border-white/15 pt-4">
+      <div className="mt-6 border-t border-line pt-4">
         <div className="flex items-center gap-3 px-1">
           <Avatar nom={profil?.nom ?? 'Gestionnaire'} className="size-10" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">
+            <p className="truncate text-sm font-semibold text-slate-900">
               {profil?.nom ?? 'Gestionnaire'}
             </p>
-            <p className="text-xs text-brand-100">{profil?.telephone}</p>
+            <p className="text-xs text-slate-600">{profil?.telephone}</p>
           </div>
         </div>
         {profil ? (
-          <p className="mt-3 flex items-center gap-2 px-1 text-xs text-brand-100">
+          <p className="mt-3 flex items-center gap-2 px-1 text-xs text-slate-600">
             {profil.deux_fa_actif ? (
               <ShieldCheck aria-hidden="true" className="size-4" />
             ) : (
@@ -102,9 +102,9 @@ function Sidebar({ profil, onNavigate }: SidebarProps) {
         <button
           type="button"
           onClick={signOut}
-          className="mt-3 flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-brand-100 transition hover:bg-white/10 hover:text-white focus-visible:outline-accent-400"
+          className="mt-3 flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-700 transition hover:bg-surface-sunken hover:text-slate-900"
         >
-          <LogOut aria-hidden="true" className="size-5" />
+          <LogOut aria-hidden="true" className="size-5 text-slate-500" />
           Déconnexion
         </button>
       </div>
@@ -133,17 +133,12 @@ function MobileDrawer({ profil, onClose }: { profil: SidebarProps['profil']; onC
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
-      className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[85vw] animate-drawer bg-brand-900"
+      className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[85vw] animate-drawer bg-card shadow-overlay"
     >
       <div className="flex min-h-full flex-col p-4">
         <div className="flex items-center justify-between">
-          <Logo inverse />
-          <IconButton
-            icon={X}
-            label="Fermer le menu"
-            onClick={onClose}
-            className="!text-white hover:!bg-white/10"
-          />
+          <Logo />
+          <IconButton icon={X} label="Fermer le menu" onClick={onClose} />
         </div>
         <Sidebar profil={profil} onNavigate={onClose} />
       </div>
@@ -195,14 +190,14 @@ export function ManagerLayout() {
   return (
     <div className="min-h-dvh lg:pl-64">
       <SkipLink />
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col overflow-y-auto bg-brand-900 px-4 py-6 lg:flex">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col overflow-y-auto border-r border-line bg-card px-4 py-6 lg:flex">
         <div className="px-1">
-          <Logo inverse />
+          <Logo />
         </div>
         <Sidebar profil={profil.data} />
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-linear-to-r from-brand-50/95 via-card/95 to-card/95 px-4 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-card/95 px-4 backdrop-blur sm:px-6">
         <div className="flex items-center gap-1 sm:gap-2 lg:hidden">
           <IconButton icon={Menu} label="Ouvrir le menu" onClick={() => setMenuOuvert(true)} />
           <Logo />

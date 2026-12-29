@@ -87,7 +87,7 @@ export function Tabs<T extends string>({
               {tab.count !== undefined ? (
                 <span
                   className={`min-w-5 rounded-full px-1 py-0 text-center text-xs transition-colors ${
-                    actif ? 'bg-brand-600 text-white' : 'bg-card text-slate-700'
+                    actif ? 'bg-brand-100 text-brand-700' : 'bg-card text-slate-700'
                   }`}
                 >
                   {tab.count}

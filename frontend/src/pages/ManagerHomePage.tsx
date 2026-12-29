@@ -20,6 +20,7 @@ export function ManagerHomePage() {
   const summary = useApiResource(managerApiRoutes.summary)
   const sales7d = useApiResource(managerApiRoutes.salesLast7Days)
   const drinks = useApiResource(managerApiRoutes.beverageSplit)
+  const produits = useApiResource(managerApiRoutes.produits)
   const depots = useApiResource(managerApiRoutes.profitableDepots)
   const { profil, ventes: sales } = useManagerContext()
   const [aujourdhui] = useState(() => formatLongDate())
@@ -76,7 +77,7 @@ export function ManagerHomePage() {
             <SalesChartCard sales={sales7d} />
           </div>
           <div className="min-w-0 xl:col-span-2">
-            <BoissonsChartCard drinks={drinks} />
+            <BoissonsChartCard drinks={drinks} produits={produits} />
           </div>
         </div>
         <BestDepotCard depots={depots} />

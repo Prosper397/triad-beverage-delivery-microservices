@@ -39,8 +39,8 @@ export function FiltreCatalogue({
                   onClick={() => onType(valeur)}
                   className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition sm:min-h-9 ${
                     actif
-                      ? 'border-brand-600 bg-brand-600 text-white'
-                      : 'border-line bg-card text-slate-700 hover:border-brand-300 hover:bg-brand-50'
+                      ? 'border-brand-600 bg-brand-50 text-brand-700'
+                      : 'border-line bg-card text-slate-700 hover:border-brand-300 hover:bg-surface-sunken'
                   }`}
                 >
                   {valeur === null ? null : <TypeIcon type={valeur} />}
