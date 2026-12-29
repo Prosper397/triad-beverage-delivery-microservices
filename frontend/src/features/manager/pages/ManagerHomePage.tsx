@@ -1,5 +1,5 @@
 import { RotateCw } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 
 import { managerApiRoutes } from '@/api'
 import { ErreurSection } from '@/components/erreurs/ErreurSection'
@@ -9,12 +9,19 @@ import { usePeriodicRefresh } from '@/hooks/usePeriodicRefresh'
 import { formatLongDate } from '@/utils/format'
 
 import { BestDepotCard } from '../components/BestDepotCard'
-import { BoissonsChartCard } from '../components/BoissonsChartCard'
+import { ChartCardSkeleton } from '../components/ChartCardSkeleton'
 import { KpiCards } from '../components/KpiCards'
 import { PageHeader } from '../components/PageHeader'
 import { RecentSalesTable } from '../components/RecentSalesTable'
-import { SalesChartCard } from '../components/SalesChartCard'
 import { useManagerContext, useManagerEvents } from '../managerContext'
+
+// Recharts arrive après les indicateurs, qui s'affichent sans l'attendre.
+const SalesChartCard = lazy(async () => ({
+  default: (await import('../components/SalesChartCard')).SalesChartCard,
+}))
+const BoissonsChartCard = lazy(async () => ({
+  default: (await import('../components/BoissonsChartCard')).BoissonsChartCard,
+}))
 
 const REFRESH_INTERVAL_MS = 30_000
 
@@ -80,12 +87,16 @@ export function ManagerHomePage() {
         <div className="grid gap-6 xl:grid-cols-5">
           <div className="min-w-0 xl:col-span-3">
             <ErreurSection nom="Ventes des 7 derniers jours" cle={sales7d.data}>
-              <SalesChartCard sales={sales7d} />
+              <Suspense fallback={<ChartCardSkeleton />}>
+                <SalesChartCard sales={sales7d} />
+              </Suspense>
             </ErreurSection>
           </div>
           <div className="min-w-0 xl:col-span-2">
             <ErreurSection nom="Boissons les plus vendues" cle={drinks.data}>
-              <BoissonsChartCard drinks={drinks} produits={produits} />
+              <Suspense fallback={<ChartCardSkeleton horizontal />}>
+                <BoissonsChartCard drinks={drinks} produits={produits} />
+              </Suspense>
             </ErreurSection>
           </div>
         </div>

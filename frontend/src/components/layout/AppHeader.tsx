@@ -59,7 +59,7 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
   return (
     <>
       <SkipLink />
-      <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-card">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <Logo />
           <span className="hidden sm:block">

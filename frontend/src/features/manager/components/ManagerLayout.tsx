@@ -203,7 +203,7 @@ export function ManagerLayout() {
         <Sidebar profil={profil.data} />
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-card/95 px-4 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-card px-4 sm:px-6">
         <div className="flex items-center gap-1 sm:gap-2 lg:hidden">
           <IconButton icon={Menu} label="Ouvrir le menu" onClick={() => setMenuOuvert(true)} />
           <Logo />
