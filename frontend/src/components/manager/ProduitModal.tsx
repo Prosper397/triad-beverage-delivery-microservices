@@ -104,7 +104,7 @@ export function ProduitModal({ produit, types, onClose, onSaved }: ProduitModalP
         </div>
 
         <div>
-          <p className="mb-1.5 text-sm font-medium text-slate-800">Aperçu</p>
+          <p className="mb-2 text-sm font-semibold text-slate-800">Aperçu</p>
           <div className="overflow-hidden rounded-2xl border border-line">
             <ProduitImage decorative nom={nom} imageUrl={imageUrl} className="w-full" />
             <div className="p-3">

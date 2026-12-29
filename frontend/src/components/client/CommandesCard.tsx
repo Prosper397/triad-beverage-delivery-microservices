@@ -55,7 +55,18 @@ export function CommandesCard({ commandes }: { commandes: ApiResource<Commande[]
         ) : !commandes.data ? (
           <SkeletonList rows={4} />
         ) : triees.length === 0 ? (
-          <EmptyState icon={ReceiptText} title="Aucune commande pour le moment">
+          <EmptyState
+            icon={ReceiptText}
+            title="Aucune commande pour le moment"
+            action={
+              <Button
+                variant="secondary"
+                onClick={() => document.getElementById('catalogue')?.scrollIntoView()}
+              >
+                Choisir des boissons
+              </Button>
+            }
+          >
             Vos commandes et leur statut apparaîtront ici.
           </EmptyState>
         ) : (

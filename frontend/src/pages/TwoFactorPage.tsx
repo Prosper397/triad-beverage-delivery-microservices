@@ -87,7 +87,7 @@ export function TwoFactorPage() {
       <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600">
         <ShieldCheck aria-hidden="true" className="size-6" />
       </span>
-      <h1 className="mt-4 text-2xl font-bold text-slate-900">Vérification en deux étapes</h1>
+      <h1 className="mt-4 titre-page">Vérification en deux étapes</h1>
       <p className="mt-1 text-sm leading-relaxed text-slate-600">
         Espace {ROLE_LABEL[activeChallenge.role]}. Ouvrez l’application de codes
         de votre téléphone et recopiez le code à 6 chiffres.

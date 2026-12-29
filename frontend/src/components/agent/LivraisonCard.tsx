@@ -46,13 +46,13 @@ export function LivraisonCard({
       : null
 
   return (
-    <article className="flex animate-fade flex-col rounded-xl border border-line p-4">
+    <article className="flex animate-fade flex-col rounded-2xl border border-line p-4 transition duration-200 hover:border-brand-200 hover:shadow-raised">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-semibold text-slate-900">Commande #{livraison.id}</h3>
         <StatusBadge statut={livraison.statut} />
       </div>
 
-      <ul className="mt-3 space-y-1.5 text-sm text-slate-700">
+      <ul className="mt-3 space-y-2 text-sm text-slate-700">
         <li className="flex items-center gap-2">
           <Phone aria-hidden="true" className="size-4 shrink-0 text-brand-500" />
           <a href={`tel:${livraison.client_telephone}`} className="inline-flex min-h-11 items-center hover:underline sm:min-h-0">
@@ -70,7 +70,7 @@ export function LivraisonCard({
               className="inline-flex min-h-11 min-w-0 items-center gap-1 text-brand-700 underline underline-offset-2 sm:min-h-0"
             >
               {livraison.point_depot ?? 'Itinéraire vers le dépôt'}
-              <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
+              <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
             </a>
           ) : (
             (livraison.point_depot ?? 'Dépôt non renseigné')
@@ -82,7 +82,7 @@ export function LivraisonCard({
         </li>
       </ul>
 
-      <ul className="mt-3 rounded-lg bg-surface px-3 py-2 text-sm text-slate-700">
+      <ul className="mt-3 rounded-xl bg-surface px-3 py-2 text-sm text-slate-700">
         {livraison.lignes.map((ligne) => (
           <li key={ligne.produit_id}>
             {ligne.quantite} × {nomsProduits.get(ligne.produit_id) ?? 'Boisson'}

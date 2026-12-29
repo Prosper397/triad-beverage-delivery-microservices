@@ -42,7 +42,18 @@ export function PanierCard({ lignes, total, onChange, onVider }: PanierCardProps
         }
       />
       {lignes.length === 0 ? (
-        <EmptyState icon={ShoppingBasket} title="Votre panier est vide">
+        <EmptyState
+          icon={ShoppingBasket}
+          title="Votre panier est vide"
+          action={
+            <Button
+              variant="secondary"
+              onClick={() => document.getElementById('catalogue')?.scrollIntoView()}
+            >
+              Voir les boissons
+            </Button>
+          }
+        >
           Ajoutez des boissons depuis le catalogue avec le bouton +.
         </EmptyState>
       ) : (
@@ -54,7 +65,7 @@ export function PanierCard({ lignes, total, onChange, onVider }: PanierCardProps
                   decorative
                   nom={produit.nom}
                   imageUrl={produit.image_url}
-                  className="w-14 shrink-0 rounded-lg"
+                  className="w-14 shrink-0 rounded-xl"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium leading-snug text-slate-900">{produit.nom}</p>
@@ -70,7 +81,7 @@ export function PanierCard({ lignes, total, onChange, onVider }: PanierCardProps
           </ul>
           <div className="mt-2 flex items-center justify-between rounded-xl bg-surface px-4 py-3">
             <span className="text-sm font-medium text-slate-700">Total</span>
-            <strong className="font-display text-xl text-slate-900">{formatFcfa(total)}</strong>
+            <strong className="chiffre text-xl text-slate-900">{formatFcfa(total)}</strong>
           </div>
           <Button
             variant="ghost"

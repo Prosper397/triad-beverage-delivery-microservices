@@ -13,7 +13,7 @@ export function NonRenseigne({ children, raison, icon: Icon = Info }: NonRenseig
   return (
     <span
       title={raison}
-      className="inline-flex cursor-help items-center gap-1 whitespace-nowrap text-xs text-slate-600"
+      className="inline-flex cursor-help items-center align-middle gap-1 whitespace-nowrap text-xs text-slate-600"
     >
       <Icon aria-hidden="true" className="size-4 shrink-0 text-slate-500" />
       {children}

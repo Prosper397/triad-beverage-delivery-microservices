@@ -65,7 +65,7 @@ export function ProduitsPage() {
             decorative
             nom={produit.nom}
             imageUrl={produit.image_url}
-            className="w-14 shrink-0 rounded-lg"
+            className="w-14 shrink-0 rounded-xl"
           />
           {produit.nom}
         </span>
@@ -157,7 +157,21 @@ export function ProduitsPage() {
               initialSort={{ key: 'nom', descending: false }}
               minWidth="min-w-[36rem]"
               empty={
-                <EmptyState icon={SearchX} title="Aucun produit trouvé">
+                <EmptyState
+                  icon={SearchX}
+                  title="Aucun produit trouvé"
+                  action={
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        setRecherche('')
+                        setTypeChoisi(null)
+                      }}
+                    >
+                      Tout afficher
+                    </Button>
+                  }
+                >
                   Modifiez la recherche ou ajoutez un produit.
                 </EmptyState>
               }

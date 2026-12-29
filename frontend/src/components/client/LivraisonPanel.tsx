@@ -102,7 +102,7 @@ export function LivraisonPanel({
         id: 'ma-position',
         position: { lat: positionCourante.latitude, lng: positionCourante.longitude },
         title: 'Ma position',
-        couleur: '#2563eb',
+        couleur: '#234a8f',
       })
     } else if (adresse) {
       liste.push({
@@ -365,7 +365,7 @@ export function LivraisonPanel({
               {lignes.length > 0 ? (
                 <p className="mb-3 flex items-center justify-between text-sm text-slate-700">
                   Total à payer
-                  <strong className="font-display text-lg text-slate-900">
+                  <strong className="chiffre text-lg text-slate-900">
                     {formatFcfa(total)}
                   </strong>
                 </p>

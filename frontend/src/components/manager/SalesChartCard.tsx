@@ -11,6 +11,7 @@ import {
 } from 'recharts'
 
 import type { DailySales } from '../../api/manager'
+import { useAnimationUnique } from '../../hooks/useAnimationUnique'
 import type { ApiResource } from '../../hooks/useApiResource'
 import { formatCompactFcfa, formatFcfa, formatWeekday } from '../../utils/format'
 import { ResourceView } from '../ResourceView'
@@ -56,6 +57,7 @@ function meilleurJour(series: ChartPoint[]): ChartPoint {
 }
 
 export function SalesChartCard({ sales }: { sales: ApiResource<DailySales[]> }) {
+  const animation = useAnimationUnique()
   return (
     <Card className="h-full">
       <CardHeader
@@ -97,7 +99,7 @@ export function SalesChartCard({ sales }: { sales: ApiResource<DailySales[]> }) 
                       <Bar
                         dataKey="chiffre_affaires"
                         name="Chiffre d’affaires"
-                        isAnimationActive={false}
+                        {...animation}
                         fill={COULEUR_SERIE}
                         radius={[6, 6, 0, 0]}
                         maxBarSize={40}

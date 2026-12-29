@@ -90,7 +90,7 @@ function Sidebar({ profil, onNavigate }: SidebarProps) {
           </div>
         </div>
         {profil ? (
-          <p className="mt-3 flex items-center gap-1.5 px-1 text-xs text-brand-100">
+          <p className="mt-3 flex items-center gap-2 px-1 text-xs text-brand-100">
             {profil.deux_fa_actif ? (
               <ShieldCheck aria-hidden="true" className="size-4" />
             ) : (
@@ -214,7 +214,7 @@ export function ManagerLayout() {
         </div>
       </header>
 
-      <main key={pathname} id="contenu" tabIndex={-1} className="mx-auto max-w-7xl animate-fade px-4 py-6 sm:px-6 lg:py-8">
+      <main key={pathname} id="contenu" tabIndex={-1} className="mx-auto max-w-7xl animate-page px-4 py-6 sm:px-6 lg:py-8">
         <Suspense fallback={<PageLoader />}>
           <Outlet context={contexte} />
         </Suspense>

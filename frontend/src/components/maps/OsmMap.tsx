@@ -156,7 +156,7 @@ export function OsmMap({
         ([lon, lat]) => [lat, lon] as [number, number],
       )
       traceItineraire.current = L.polyline(points, {
-        color: '#2563eb',
+        color: '#234a8f',
         weight: 5,
         opacity: 0.85,
       }).addTo(instance)
@@ -190,7 +190,7 @@ export function OsmMap({
       className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 underline underline-offset-2 sm:min-h-0"
     >
       {directionsLabel}
-      <ExternalLink aria-hidden="true" className="size-3.5" />
+      <ExternalLink aria-hidden="true" className="size-4" />
     </a>
   ) : null
 

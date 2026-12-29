@@ -10,6 +10,7 @@ interface ToastItem {
 }
 
 const DUREE_MS = 4_000
+const SORTIE_MS = 180
 const MAX_TOASTS = 4
 
 const STYLES = {
@@ -20,27 +21,37 @@ const STYLES = {
 
 function Toast({ toast, onClose }: { toast: ToastItem; onClose: (id: number) => void }) {
   const [pause, setPause] = useState(false)
+  const [sortie, setSortie] = useState(false)
   const { icon: Icon, classes } = STYLES[toast.tone]
 
   useEffect(() => {
-    if (pause) return
-    const timer = window.setTimeout(() => onClose(toast.id), DUREE_MS)
+    if (pause || sortie) return
+    const timer = window.setTimeout(() => setSortie(true), DUREE_MS)
     return () => window.clearTimeout(timer)
-  }, [pause, onClose, toast.id])
+  }, [pause, sortie])
+
+  // La notification glisse hors de l'écran avant d'être retirée.
+  useEffect(() => {
+    if (!sortie) return
+    const timer = window.setTimeout(() => onClose(toast.id), SORTIE_MS)
+    return () => window.clearTimeout(timer)
+  }, [sortie, onClose, toast.id])
 
   return (
     <li
       onMouseEnter={() => setPause(true)}
       onMouseLeave={() => setPause(false)}
-      className="pointer-events-auto flex animate-rise items-center gap-3 rounded-xl border border-line bg-card py-2 pl-4 pr-1 shadow-overlay"
+      className={`pointer-events-auto flex items-center gap-3 rounded-2xl border border-line bg-card py-2 pl-4 pr-2 shadow-overlay ${
+        sortie ? 'animate-toast-sortie' : 'animate-toast'
+      }`}
     >
       <Icon aria-hidden="true" className={`size-5 shrink-0 ${classes}`} />
       <p className="min-w-0 flex-1 text-sm font-medium text-slate-900">{toast.message}</p>
       <button
         type="button"
         aria-label="Fermer la notification"
-        onClick={() => onClose(toast.id)}
-        className="grid size-11 shrink-0 sm:size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100"
+        onClick={() => setSortie(true)}
+        className="grid size-11 shrink-0 sm:size-9 place-items-center rounded-xl transition text-slate-600 hover:bg-slate-100"
       >
         <X aria-hidden="true" className="size-4" />
       </button>

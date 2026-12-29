@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown } from 'lucide-react'
+import { ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 
 import { IconButton } from './Button'
@@ -65,14 +65,14 @@ export function DataTable<T>({
         role="region"
         aria-label={label}
         tabIndex={0}
-        className="max-h-[70dvh] overflow-auto rounded-xl border border-line"
+        className="relative max-h-[70dvh] overflow-auto overscroll-x-contain [scrollbar-width:thin] rounded-xl border border-line"
       >
         <table className={`w-full ${minWidth} border-separate border-spacing-0 text-left text-sm`}>
           <thead>
             <tr>
               {columns.map((column) => {
                 const active = sort?.key === column.key
-                const Icone = !active ? ChevronsUpDown : sort.descending ? ArrowDown : ArrowUp
+                const Icone = active ? ArrowUp : ChevronsUpDown
                 return (
                   <th
                     key={column.key}
@@ -80,7 +80,7 @@ export function DataTable<T>({
                     aria-sort={
                       active ? (sort.descending ? 'descending' : 'ascending') : undefined
                     }
-                    className={`sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface px-3 py-2 text-xs font-semibold text-slate-700 ${
+                    className={`sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface px-2 py-2 text-xs sm:px-3 font-semibold text-slate-700 ${
                       column.align === 'right' ? 'text-right' : ''
                     }`}
                   >
@@ -94,12 +94,14 @@ export function DataTable<T>({
                           })
                           setPage(0)
                         }}
-                        className="inline-flex min-h-11 sm:min-h-8 items-center gap-1 rounded hover:text-brand-700"
+                        className="inline-flex min-h-11 sm:min-h-8 items-center gap-1 rounded-lg transition-colors hover:text-brand-700"
                       >
                         {column.header}
                         <Icone
                           aria-hidden="true"
-                          className={`size-3.5 ${active ? 'text-brand-600' : 'text-slate-500'}`}
+                          className={`size-4 transition-transform duration-200 ${
+                            active ? 'text-brand-600' : 'text-slate-500'
+                          } ${active && sort.descending ? 'rotate-180' : ''}`}
                         />
                       </button>
                     ) : (
@@ -116,7 +118,7 @@ export function DataTable<T>({
                 {columns.map((column) => (
                   <td
                     key={column.key}
-                    className={`border-b border-line px-3 py-3 text-slate-700 group-last:border-b-0 ${
+                    className={`border-b border-line px-2 py-3 sm:px-3 text-slate-700 group-last:border-b-0 ${
                       column.align === 'right' ? 'text-right tabular-nums' : ''
                     }`}
                   >

@@ -1,4 +1,4 @@
-import { useId, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 
 interface TabsProps<T extends string> {
   label: string
@@ -18,6 +18,24 @@ export function Tabs<T extends string>({
   children,
 }: TabsProps<T>) {
   const id = useId()
+  const liste = useRef<HTMLDivElement>(null)
+  const indicateur = useRef<HTMLSpanElement>(null)
+
+  // Le fond de l'onglet actif glisse de l'un à l'autre, et suit les redimensionnements.
+  useLayoutEffect(() => {
+    const conteneur = liste.current
+    if (!conteneur) return
+    const placer = () => {
+      const actif = conteneur.querySelector<HTMLElement>('[aria-selected=true]')
+      if (!actif || !indicateur.current) return
+      indicateur.current.style.width = `${actif.offsetWidth}px`
+      indicateur.current.style.transform = `translateX(${actif.offsetLeft}px)`
+    }
+    placer()
+    const observateur = new ResizeObserver(placer)
+    for (const onglet of conteneur.querySelectorAll('[role=tab]')) observateur.observe(onglet)
+    return () => observateur.disconnect()
+  }, [value])
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const index = tabs.findIndex((tab) => tab.value === value)
@@ -36,11 +54,17 @@ export function Tabs<T extends string>({
   return (
     <>
       <div
+        ref={liste}
         role="tablist"
         aria-label={label}
         onKeyDown={handleKeyDown}
-        className="flex gap-1 overflow-x-auto rounded-xl bg-surface-sunken p-1"
+        className="relative flex gap-1 overflow-x-auto rounded-xl bg-surface-sunken p-1"
       >
+        <span
+          ref={indicateur}
+          aria-hidden="true"
+          className="absolute inset-y-1 left-0 rounded-lg bg-card shadow-card transition-[transform,width] duration-200"
+        />
         {tabs.map((tab) => {
           const actif = tab.value === value
           return (
@@ -53,16 +77,16 @@ export function Tabs<T extends string>({
               aria-controls={`${id}-panneau`}
               tabIndex={actif ? 0 : -1}
               onClick={() => onChange(tab.value)}
-              className={`flex min-h-11 sm:min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-semibold sm:px-3 sm:text-sm transition ${
+              className={`relative flex min-h-11 sm:min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2 text-xs font-semibold sm:px-3 sm:text-sm transition ${
                 actif
-                  ? 'bg-card text-brand-700 shadow-card'
+                  ? 'text-brand-700'
                   : 'text-slate-700 hover:text-brand-700'
               }`}
             >
               {tab.label}
               {tab.count !== undefined ? (
                 <span
-                  className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-xs ${
+                  className={`min-w-5 rounded-full px-1 py-0 text-center text-xs transition-colors ${
                     actif ? 'bg-brand-600 text-white' : 'bg-card text-slate-700'
                   }`}
                 >

@@ -17,7 +17,7 @@ export function FormAlert({ variant, children }: FormAlertProps) {
   return (
     <div
       role={variant === 'error' ? 'alert' : 'status'}
-      className={`flex animate-fade items-start gap-2 rounded-xl border px-3 py-2.5 text-sm leading-relaxed ${classes}`}
+      className={`flex animate-fade items-start gap-2 rounded-xl border px-3 py-3 text-sm leading-relaxed ${classes}`}
     >
       <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <div className="min-w-0">{children}</div>

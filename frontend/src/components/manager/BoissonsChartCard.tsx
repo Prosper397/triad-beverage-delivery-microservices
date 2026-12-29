@@ -2,6 +2,7 @@ import { Wine } from 'lucide-react'
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import type { BeverageSplit } from '../../api/manager'
+import { useAnimationUnique } from '../../hooks/useAnimationUnique'
 import type { ApiResource } from '../../hooks/useApiResource'
 import { ResourceView } from '../ResourceView'
 import { Card, CardHeader } from '../ui/Card'
@@ -28,6 +29,7 @@ function classer(data: BeverageSplit[]): BeverageSplit[] {
 }
 
 export function BoissonsChartCard({ drinks }: { drinks: ApiResource<BeverageSplit[]> }) {
+  const animation = useAnimationUnique()
   return (
     <Card className="h-full">
       <CardHeader icon={Wine} title="Boissons les plus vendues" subtitle="Nombre de boissons livrées" />
@@ -65,7 +67,7 @@ export function BoissonsChartCard({ drinks }: { drinks: ApiResource<BeverageSpli
                       <Bar
                         dataKey="quantite"
                         name="Quantité"
-                        isAnimationActive={false}
+                        {...animation}
                         fill={COULEUR_SERIE}
                         background={{ fill: COULEUR_PISTE, radius: 4 }}
                         radius={[0, 6, 6, 0]}

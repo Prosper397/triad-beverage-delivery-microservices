@@ -5,6 +5,7 @@ import { managerApiRoutes, type ClientGestion } from '../api/manager'
 import { useManagerEvents } from '../components/manager/managerContext'
 import { PageHeader } from '../components/manager/PageHeader'
 import { ResourceView } from '../components/ResourceView'
+import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { DataTable, type Column } from '../components/ui/DataTable'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -111,7 +112,15 @@ export function ClientsPage() {
               initialSort={{ key: 'derniere', descending: true }}
               minWidth="min-w-[50rem]"
               empty={
-                <EmptyState icon={SearchX} title="Aucun client trouvé">
+                <EmptyState
+                  icon={SearchX}
+                  title="Aucun client trouvé"
+                  action={
+                    <Button variant="secondary" onClick={() => setRecherche('')}>
+                      Tout afficher
+                    </Button>
+                  }
+                >
                   Modifiez la recherche.
                 </EmptyState>
               }

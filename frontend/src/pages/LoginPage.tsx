@@ -67,7 +67,7 @@ export function LoginPage() {
 
     try {
       const result = await login(AUTH_APIS[role], {
-        telephone: telephone.trim(),
+        telephone: telephone.replace(/\s/g, ''),
         mot_de_passe: password,
       })
 
@@ -100,7 +100,7 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <title>Connexion — Triad</title>
-      <h1 className="text-2xl font-bold text-slate-900">Bienvenue sur Triad</h1>
+      <h1 className="titre-page">Bienvenue sur Triad</h1>
       <p className="mt-1 text-sm text-slate-600">
         Vos boissons préférées, près de chez vous.
       </p>
@@ -112,7 +112,7 @@ export function LoginPage() {
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-slate-800">Vous êtes…</legend>
+          <legend className="mb-2 text-sm font-semibold text-slate-800">Vous êtes…</legend>
           <div className="grid grid-cols-3 gap-2">
             {SELECTABLE_ROLES.map((value) => {
               const selected = value === role
@@ -123,10 +123,10 @@ export function LoginPage() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => selectRole(value)}
-                  className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border-2 px-1 text-xs font-semibold transition sm:text-sm ${
+                  className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border-2 px-1 text-xs font-semibold transition active:scale-[0.98] sm:text-sm ${
                     selected
-                      ? 'border-brand-600 bg-brand-50 text-brand-700'
-                      : 'border-line text-slate-700 hover:border-brand-300'
+                      ? 'border-brand-600 bg-brand-50 text-brand-700 shadow-card'
+                      : 'border-line text-slate-700 hover:border-brand-300 hover:bg-surface hover:shadow-card'
                   }`}
                 >
                   <Icon aria-hidden="true" className="size-5" />

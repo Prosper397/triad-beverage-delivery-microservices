@@ -33,7 +33,7 @@ export function CardHeader({ title, subtitle, icon: Icon, action }: CardHeaderPr
           </span>
         ) : null}
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+          <h2 className="titre-section">{title}</h2>
           {subtitle ? <p className="text-xs text-slate-600">{subtitle}</p> : null}
         </div>
       </div>

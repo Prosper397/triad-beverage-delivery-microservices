@@ -29,11 +29,11 @@ export function TypeIcon({ type, className = 'size-4' }: { type: string; classNa
 export function TypeBadge({ type }: { type: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-xs font-semibold ${
         TEINTES[cleType(type)] ?? 'bg-brand-50 text-brand-700'
       }`}
     >
-      <TypeIcon type={type} className="size-3.5" />
+      <TypeIcon type={type} className="size-4" />
       {libelleType(type)}
     </span>
   )

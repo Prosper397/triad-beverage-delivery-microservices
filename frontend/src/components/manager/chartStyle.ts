@@ -12,6 +12,9 @@ export const INFOBULLE = {
     backgroundColor: '#fffdf9',
     fontSize: 13,
     color: '#1c2621',
+    boxShadow: '0 10px 24px -8px rgb(92 64 24 / 0.18)',
+    padding: '8px 12px',
   },
+  labelStyle: { fontWeight: 600 },
   itemStyle: { color: '#1c2621' },
 } as const

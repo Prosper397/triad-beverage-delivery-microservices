@@ -118,7 +118,7 @@ export function AideButton({ role }: { role: Role }) {
           </ol>
           <div className="mt-5 rounded-xl bg-surface p-4">
             <h3 className="text-sm font-semibold text-slate-900">Bon à savoir</h3>
-            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">
+            <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700">
               {guide.astuces.map((astuce) => (
                 <li key={astuce}>{astuce}</li>
               ))}

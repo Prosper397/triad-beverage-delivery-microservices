@@ -62,27 +62,62 @@
   --shadow-card: 0 1px 2px rgb(92 64 24 / 0.05), 0 4px 14px -6px rgb(92 64 24 / 0.1);
   --shadow-raised: 0 10px 24px -8px rgb(92 64 24 / 0.18), 0 2px 6px -2px rgb(92 64 24 / 0.08);
   --shadow-overlay: 0 24px 48px -16px rgb(60 44 20 / 0.28), 0 4px 14px rgb(60 44 20 / 0.08);
-  /* Léger relief : reflet en haut du bouton, ombre teintée dessous. */
-  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 2px 6px -1px rgb(10 42 32 / 0.25);
 
-  --animate-fade: fade 0.25s ease-out both;
-  --animate-rise: rise 0.3s ease-out both;
-  --animate-drawer: drawer 0.22s ease-out both;
+  /* Interligne du corps de texte : plus aéré que la valeur de Tailwind. */
+  --text-sm--line-height: 1.55;
+  --text-base--line-height: 1.6;
+
+  --default-transition-duration: 180ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+
+  /*
+   * Mouvements : courts, une seule fois. `backwards` évite de laisser un
+   * contexte d'empilement derrière une animation terminée.
+   */
+  --animate-fade: fade 0.2s ease-out backwards;
+  --animate-page: monter 0.28s cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-rise: monter 0.28s cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-modal: grossir 0.18s cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-menu: grossir 0.16s cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-toast: glisser 0.24s cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-toast-sortie: sortir 0.18s ease-in forwards;
+  --animate-drawer: tiroir 0.22s cubic-bezier(0.2, 0, 0, 1) backwards;
   --animate-pop: pop 0.18s ease-out;
-  --animate-grow: grow 0.6s ease-out both;
+  --animate-grow: grow 0.7s cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-halo: halo 2s ease-out 3;
+  --animate-direct: direct 2.4s ease-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
 
   @keyframes fade {
     from {
       opacity: 0;
     }
   }
-  @keyframes rise {
+  @keyframes monter {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(10px);
     }
   }
-  @keyframes drawer {
+  @keyframes grossir {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes glisser {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  @keyframes sortir {
+    to {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  @keyframes tiroir {
     from {
       transform: translateX(-100%);
     }
@@ -92,12 +127,50 @@
       transform: scale(1.25);
     }
   }
-  /* Barres de progression et graphiques : la largeur est portée par le style. */
+  /* Barres de progression : la largeur est portée par le style. */
   @keyframes grow {
     from {
       transform: scaleX(0);
     }
   }
+  /* Étape à faire : trois pulsations, puis repos. */
+  @keyframes halo {
+    from {
+      box-shadow: 0 0 0 0 rgb(242 140 40 / 0.45);
+    }
+    70%,
+    to {
+      box-shadow: 0 0 0 12px rgb(242 140 40 / 0);
+    }
+  }
+  /* Point « en direct ». */
+  @keyframes direct {
+    60%,
+    to {
+      opacity: 0;
+      transform: scale(2.4);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+}
+
+/* Échelle typographique : un style par rôle, commun à tous les écrans. */
+@utility titre-page {
+  @apply font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl;
+}
+@utility titre-section {
+  @apply font-display text-base font-semibold tracking-tight text-slate-900;
+}
+/* Montants et totaux : Inter, dont les chiffres ont tous la même largeur. */
+@utility chiffre {
+  @apply font-sans font-bold tracking-tight tabular-nums;
 }
 
 @layer base {
@@ -106,13 +179,13 @@
   }
 
   body {
-    @apply bg-surface font-sans text-slate-900 antialiased;
+    @apply bg-surface font-sans text-slate-900 tabular-nums antialiased;
   }
 
   h1,
   h2,
   h3 {
-    @apply font-display;
+    @apply font-display tracking-tight;
   }
 
   button:not(:disabled),
@@ -125,6 +198,11 @@
     @apply outline-2 outline-offset-2 outline-brand-500;
   }
 
+  /* Épaisseur unique pour toutes les icônes. */
+  .lucide {
+    stroke-width: 1.75;
+  }
+
   /* Focus programmatique : pas de contour autour de toute la page. */
   main:focus {
     @apply outline-none;
@@ -132,6 +210,7 @@
 
   dialog::backdrop {
     background: rgb(10 42 32 / 0.45);
+    animation: fade 0.18s ease-out;
   }
 }
 
@@ -146,6 +225,7 @@
   ::before,
   ::after,
   ::backdrop {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

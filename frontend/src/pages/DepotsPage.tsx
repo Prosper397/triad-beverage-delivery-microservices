@@ -65,7 +65,7 @@ export function DepotsPage() {
       key: 'gps',
       header: 'Position (carte)',
       render: (depot) => (
-        <span className="whitespace-nowrap font-mono text-xs">
+        <span className="whitespace-nowrap text-xs">
           {depot.latitude.toFixed(4)} / {depot.longitude.toFixed(4)}
         </span>
       ),
@@ -150,7 +150,15 @@ export function DepotsPage() {
                 initialSort={{ key: 'centre', descending: false }}
                 minWidth="min-w-[54rem]"
                 empty={
-                  <EmptyState icon={MapPin} title="Aucun point de dépôt">
+                  <EmptyState
+                    icon={MapPin}
+                    title="Aucun point de dépôt"
+                    action={
+                      <Button icon={Plus} onClick={() => setEdition('nouveau')}>
+                        Ajouter un dépôt
+                      </Button>
+                    }
+                  >
                     Ajoutez un dépôt pour permettre les commandes.
                   </EmptyState>
                 }

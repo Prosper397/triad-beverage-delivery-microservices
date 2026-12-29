@@ -21,7 +21,7 @@ export function BestDepotCard({ depots }: { depots: ApiResource<ProfitableDepot[
               subtitle={`Point de dépôt le plus rentable · ${depot.adresse ?? 'Adresse non renseignée'}`}
               action={
                 <div className="sm:text-right">
-                  <p className="font-display text-xl font-bold text-slate-900">
+                  <p className="chiffre text-xl text-slate-900">
                     {formatFcfa(depot.chiffre_affaires)}
                   </p>
                   <p className="text-xs text-slate-600">

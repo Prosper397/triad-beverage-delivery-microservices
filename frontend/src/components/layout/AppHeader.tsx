@@ -66,7 +66,7 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
               <a
                 key={section.href}
                 href={section.href}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
+                className="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
               >
                 {section.label}
               </a>
@@ -102,7 +102,7 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
             {ouvert ? (
               <div
                 id={menuId}
-                className="absolute right-0 top-full mt-2 w-72 animate-rise rounded-2xl border border-line bg-card p-2 shadow-overlay"
+                className="absolute right-0 top-full mt-2 w-72 origin-top-right animate-menu rounded-2xl border border-line bg-card p-2 shadow-overlay"
               >
                 <div className="flex items-center gap-3 p-3">
                   <Avatar nom={nom} className="size-11" />

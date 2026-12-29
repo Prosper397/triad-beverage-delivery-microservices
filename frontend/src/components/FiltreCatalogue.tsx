@@ -37,7 +37,7 @@ export function FiltreCatalogue({
                   type="button"
                   aria-pressed={actif}
                   onClick={() => onType(valeur)}
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition sm:min-h-9 ${
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition sm:min-h-9 ${
                     actif
                       ? 'border-brand-600 bg-brand-600 text-white'
                       : 'border-line bg-card text-slate-700 hover:border-brand-300 hover:bg-brand-50'

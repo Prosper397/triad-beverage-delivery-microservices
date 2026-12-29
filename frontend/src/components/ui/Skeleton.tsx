@@ -2,7 +2,7 @@ export function Skeleton({ className = '' }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-lg bg-surface-sunken ${className}`}
+      className={`animate-shimmer rounded-xl bg-linear-to-r from-surface-sunken via-card to-surface-sunken bg-[length:200%_100%] ${className}`}
     />
   )
 }

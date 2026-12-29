@@ -7,7 +7,7 @@ import {
 } from 'react'
 
 const CONTROL =
-  'w-full min-h-11 rounded-xl border bg-card px-3 text-sm text-slate-900 transition placeholder:text-slate-500 focus:outline-none focus:ring-3 disabled:bg-slate-100'
+  'w-full min-h-11 rounded-xl border bg-card px-3 text-sm text-slate-900 transition hover:border-brand-500 placeholder:text-slate-500 focus:outline-none focus:ring-3 disabled:bg-slate-100'
 const ETAT_NORMAL = 'border-line-strong focus:border-brand-500 focus:ring-brand-100'
 const ETAT_ERREUR = 'border-danger focus:border-danger focus:ring-danger-soft'
 
@@ -23,16 +23,16 @@ interface FieldShellProps {
 function FieldShell({ id, label, hint, error, className = '', children }: FieldShellProps) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-800">
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold text-slate-800">
         {label}
       </label>
       {children}
       {error ? (
-        <p id={`${id}-aide`} role="alert" className="mt-1.5 text-xs font-medium text-danger">
+        <p id={`${id}-aide`} role="alert" className="mt-2 text-xs font-medium text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-aide`} className="mt-1.5 text-xs text-slate-600">
+        <p id={`${id}-aide`} className="mt-2 text-xs text-slate-600">
           {hint}
         </p>
       ) : null}

@@ -98,7 +98,7 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
     setEnvoiEnCours(true)
     try {
       const vente = await agentApiRoutes.creerVente({
-        client_telephone: telephone.trim(),
+        client_telephone: telephone.replace(/\s/g, ''),
         point_depot_id: depotId ? Number(depotId) : null,
         latitude: coordonnees?.latitude ?? null,
         longitude: coordonnees?.longitude ?? null,
@@ -145,7 +145,8 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
               setTelephone(event.target.value)
               setTelephoneErreur(null)
             }}
-            placeholder="90000000"
+            autoComplete="off"
+            placeholder="90 00 00 00"
             error={telephoneErreur}
           />
           {depots.length > 0 ? (
@@ -166,7 +167,7 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
         </div>
 
         <fieldset className="min-w-0">
-          <legend className="mb-1.5 text-sm font-medium text-slate-800">Boissons</legend>
+          <legend className="mb-2 text-sm font-semibold text-slate-800">Boissons</legend>
           <FiltreCatalogue
             produits={produits.data ?? []}
             recherche={recherche}
@@ -194,11 +195,11 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
             ) : (
               <ul className="divide-y divide-line">
                 {produitsFiltres.map((produit) => (
-                  <li key={produit.id} className="flex items-center gap-3 py-2.5">
+                  <li key={produit.id} className="flex items-center gap-3 py-3">
                     <ProduitImage
                       decorative
                       nom={produit.nom}
-                      className="w-12 shrink-0 rounded-lg"
+                      className="w-12 shrink-0 rounded-xl"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium leading-snug text-slate-900">
@@ -245,7 +246,7 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
           <span className="text-sm font-medium text-slate-700">
             Total{articles > 0 ? ` · ${articles} article${articles > 1 ? 's' : ''}` : ''}
           </span>
-          <strong className="font-display text-xl text-slate-900">{formatFcfa(total)}</strong>
+          <strong className="chiffre text-xl text-slate-900">{formatFcfa(total)}</strong>
         </div>
 
         {erreur ? <FormAlert variant="error">{erreur}</FormAlert> : null}

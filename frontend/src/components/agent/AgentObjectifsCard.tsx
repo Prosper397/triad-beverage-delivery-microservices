@@ -52,7 +52,7 @@ export function AgentObjectifsCard({
               ? formatLongDate(new Date(`${objectifs.date}T12:00:00`))
               : 'Aujourd’hui'}
           </p>
-          <h1 id="titre-objectifs" className="text-2xl font-bold text-slate-900 sm:text-3xl">
+          <h1 id="titre-objectifs" className="titre-page">
             Bonjour{nom ? `, ${nom}` : ''}
           </h1>
           <p role="status" className="mt-1 text-base text-slate-700">
@@ -89,11 +89,11 @@ export function AgentObjectifsCard({
                   <p className="text-sm font-medium text-brand-100">
                     Objectif de livraisons du jour
                   </p>
-                  <p className="mt-1 font-display text-2xl font-bold">
+                  <p className="mt-1 chiffre text-2xl">
                     {objectifs.livraisons_faites_jour} sur {objectifs.objectif_livraisons}
                   </p>
                 </div>
-                <p className="font-display text-2xl font-bold text-accent-400">
+                <p className="chiffre text-2xl text-accent-400">
                   {objectifs.pourcentage_objectif} %
                 </p>
               </div>
@@ -103,7 +103,7 @@ export function AgentObjectifsCard({
                 aria-valuenow={progression}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/20"
+                className="mt-4 h-2 overflow-hidden rounded-full bg-white/20"
               >
                 <div
                   className="h-full origin-left animate-grow rounded-full bg-accent-500 transition-[width] duration-500"

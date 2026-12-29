@@ -18,7 +18,7 @@ export function ProduitCard({ produit, quantite, onChange }: ProduitCardProps) {
         quantite > 0 ? 'border-brand-500 ring-3 ring-brand-50' : 'border-line'
       }`}
     >
-      <div className="relative my-2 ml-2 w-20 shrink-0 overflow-hidden rounded-xl sm:mx-2.5 sm:mb-0 sm:mt-2.5 sm:w-auto">
+      <div className="relative my-2 ml-2 w-20 shrink-0 overflow-hidden rounded-xl sm:mx-3 sm:mb-0 sm:mt-3 sm:w-auto">
         <ProduitImage
           nom={produit.nom}
           imageUrl={produit.image_url}
@@ -33,7 +33,7 @@ export function ProduitCard({ produit, quantite, onChange }: ProduitCardProps) {
           {produit.nom}
         </h2>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-2 pt-2">
-          <p className="text-base font-bold text-brand-700">{formatFcfa(produit.prix)}</p>
+          <p className="chiffre text-base text-brand-700">{formatFcfa(produit.prix)}</p>
           <Stepper nom={produit.nom} quantite={quantite} onChange={onChange} />
         </div>
       </div>

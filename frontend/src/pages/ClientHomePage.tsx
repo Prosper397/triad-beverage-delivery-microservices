@@ -97,13 +97,13 @@ export function ClientHomePage() {
   }
 
   return (
-    <div className={`min-h-dvh animate-fade ${articles > 0 ? 'pb-24 lg:pb-0' : ''}`}>
+    <div className={`min-h-dvh ${articles > 0 ? 'pb-24 lg:pb-0' : ''}`}>
       <title>Espace client — Triad</title>
       <AppHeader role="client" profil={profil.data} sections={SECTIONS} />
 
-      <main id="contenu" tabIndex={-1} className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:grid-rows-[auto_1fr] lg:gap-8 lg:py-8">
+      <main id="contenu" tabIndex={-1} className="mx-auto grid max-w-7xl animate-page gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:grid-rows-[auto_1fr] lg:gap-8 lg:py-8">
         <section id="catalogue" aria-labelledby="titre-catalogue" className="min-w-0">
-          <h1 id="titre-catalogue" className="text-2xl font-bold text-slate-900 sm:text-3xl">
+          <h1 id="titre-catalogue" className="titre-page">
             Bonjour{profil.data ? `, ${profil.data.nom}` : ''}
           </h1>
           <p className="mb-4 mt-1 text-sm text-slate-600 sm:text-base">
@@ -207,7 +207,7 @@ export function ClientHomePage() {
               <ShoppingBasket aria-hidden="true" className="size-5 text-accent-400" />
               Voir le panier ({articles})
             </span>
-            <span className="font-display text-base font-bold">{formatFcfa(total)}</span>
+            <span className="chiffre text-base">{formatFcfa(total)}</span>
           </a>
         ) : null}
       </main>

@@ -31,7 +31,7 @@ export function StatCard({
   const { fond, icone } = TEINTES[teinte]
   return (
     <div
-      className={`rounded-2xl border p-4 shadow-card transition-shadow duration-200 hover:shadow-raised sm:p-5 ${fond}`}
+      className={`rounded-2xl border p-4 shadow-card transition duration-200 hover:shadow-raised motion-safe:hover:-translate-y-0.5 sm:p-5 ${fond}`}
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-medium text-slate-700">{label}</p>
@@ -42,7 +42,7 @@ export function StatCard({
         </span>
       </div>
       <p
-        className={`mt-2 break-words font-display font-bold ${
+        className={`mt-2 break-words chiffre ${
           highlight ? 'text-2xl text-brand-700 sm:text-3xl' : 'text-xl text-slate-900 sm:text-2xl'
         }`}
       >

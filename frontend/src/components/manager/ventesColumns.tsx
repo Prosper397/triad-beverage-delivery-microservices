@@ -18,14 +18,6 @@ export const VENTES_COLUMNS: ReadonlyArray<Column<Sale>> = [
     render: (vente) => <span className="font-semibold text-slate-900">#{vente.id}</span>,
   },
   {
-    key: 'date',
-    header: 'Date',
-    sortValue: (vente) => vente.date_heure,
-    render: (vente) => (
-      <span className="whitespace-nowrap">{formatDateTime(vente.date_heure)}</span>
-    ),
-  },
-  {
     key: 'statut',
     header: 'Statut',
     sortValue: (vente) => vente.statut,
@@ -40,6 +32,14 @@ export const VENTES_COLUMNS: ReadonlyArray<Column<Sale>> = [
       <span className="whitespace-nowrap font-semibold text-slate-900">
         {formatFcfa(vente.montant_percu)}
       </span>
+    ),
+  },
+  {
+    key: 'date',
+    header: 'Date',
+    sortValue: (vente) => vente.date_heure,
+    render: (vente) => (
+      <span className="whitespace-nowrap">{formatDateTime(vente.date_heure)}</span>
     ),
   },
   {
@@ -92,7 +92,7 @@ export const VENTES_COLUMNS: ReadonlyArray<Column<Sale>> = [
     header: 'Position (carte)',
     render: (vente) =>
       vente.latitude !== null && vente.longitude !== null ? (
-        <span className="whitespace-nowrap font-mono text-xs">
+        <span className="whitespace-nowrap text-xs">
           {vente.latitude.toFixed(4)} / {vente.longitude.toFixed(4)}
         </span>
       ) : (

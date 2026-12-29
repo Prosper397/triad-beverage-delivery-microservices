@@ -59,7 +59,7 @@ export function CartePanel({
         id: 'ma-position',
         position: { lat: position.latitude, lng: position.longitude },
         title: 'Ma position',
-        couleur: '#2563eb',
+        couleur: '#234a8f',
       })
     } else if (adresse) {
       liste.push({

@@ -6,6 +6,7 @@ import { useManagerContext } from '../components/manager/managerContext'
 import { PageHeader } from '../components/manager/PageHeader'
 import { VENTES_COLUMNS } from '../components/manager/ventesColumns'
 import { ResourceView } from '../components/ResourceView'
+import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { DataTable } from '../components/ui/DataTable'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -92,7 +93,21 @@ export function LivraisonsPage() {
                   initialSort={{ key: 'date', descending: true }}
                   minWidth="min-w-[62rem]"
                   empty={
-                    <EmptyState icon={SearchX} title="Aucune livraison trouvée">
+                    <EmptyState
+                      icon={SearchX}
+                      title="Aucune livraison trouvée"
+                      action={
+                        <Button
+                          variant="secondary"
+                          onClick={() => {
+                            setRecherche('')
+                            setStatut('tous')
+                          }}
+                        >
+                          Tout afficher
+                        </Button>
+                      }
+                    >
                       Modifiez la recherche ou le statut choisi.
                     </EmptyState>
                   }

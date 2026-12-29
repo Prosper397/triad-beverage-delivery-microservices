@@ -4,16 +4,16 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Spinner } from './Spinner'
 
 const VARIANTS = {
-  primary: 'bg-brand-600 text-white shadow-button hover:bg-brand-700',
-  accent: 'bg-accent-500 text-brand-900 shadow-button hover:bg-accent-400',
+  primary: 'bg-brand-600 text-white shadow-card inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] hover:bg-brand-700',
+  accent: 'bg-accent-500 text-brand-900 shadow-card inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] hover:bg-accent-400',
   secondary:
     'border border-line bg-surface text-slate-800 shadow-card hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700',
   ghost: 'text-brand-700 hover:bg-brand-50',
-  danger: 'bg-danger text-white shadow-button hover:bg-red-800',
+  danger: 'bg-danger text-white shadow-card inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] hover:brightness-90',
 } as const
 
 const SIZES = {
-  sm: 'min-h-11 sm:min-h-9 gap-1.5 rounded-lg px-3 text-xs',
+  sm: 'min-h-11 sm:min-h-9 gap-2 rounded-xl px-3 text-xs',
   md: 'min-h-11 sm:min-h-10 gap-2 rounded-xl px-4 text-sm',
   lg: 'min-h-12 gap-2 rounded-xl px-5 text-base',
 } as const
@@ -44,7 +44,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center font-semibold transition duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100 ${
+      className={`inline-flex items-center justify-center font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100 ${
         loading
           ? 'disabled:opacity-80'
           : 'disabled:border-transparent disabled:bg-slate-200 disabled:text-slate-600 disabled:shadow-none'
@@ -84,13 +84,13 @@ export function IconButton({
       aria-label={label}
       title={label}
       disabled={disabled || loading}
-      className={`grid size-11 shrink-0 sm:size-10 place-items-center rounded-xl transition disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`grid size-11 shrink-0 place-items-center rounded-xl transition active:scale-95 disabled:active:scale-100 sm:size-10 disabled:cursor-not-allowed disabled:opacity-50 ${
         tone === 'danger'
           ? 'text-danger hover:bg-danger-soft'
           : 'text-slate-700 hover:bg-brand-50 hover:text-brand-700'
       } ${className}`}
     >
-      {loading ? <Spinner /> : <Icon aria-hidden="true" className="size-4.5" />}
+      {loading ? <Spinner /> : <Icon aria-hidden="true" className="size-5" />}
     </button>
   )
 }
