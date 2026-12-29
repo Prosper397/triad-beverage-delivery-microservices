@@ -8,7 +8,8 @@ Toutes les sources sont utilisables gratuitement, y compris commercialement, san
 
 | Fichier local | Produit | Source | Auteur | Licence | Page d'origine |
 |---|---|---|---|---|---|
-| `soda-cola.webp` | Coca-Cola 33cl et 1,5L (type soda) | Wikimedia Commons — `Glass cola.jpg` | pic_p_ter | Domaine public | <https://commons.wikimedia.org/wiki/File:Glass_cola.jpg> |
+| `soda-cola.webp` | Coca-Cola 1,5L (type soda) | Wikimedia Commons — `Glass cola.jpg` | pic_p_ter | Domaine public | <https://commons.wikimedia.org/wiki/File:Glass_cola.jpg> |
+| `cola-33cl.webp` | Coca-Cola 33cl | Pexels (déclaré par l’équipe) | Yunus Emre Şahinoğlu (signature du fichier) | Licence Pexels | Page précise à compléter |
 | `soda-citron.webp` | Sprite 33cl (type soda) | Wikimedia Commons — `When life gives you lemon, make lemonade (Unsplash).jpg` | Kristina M M (kristinam) | CC0 1.0 | <https://commons.wikimedia.org/wiki/File:When_life_gives_you_lemon,_make_lemonade_%28Unsplash%29.jpg> |
 | `jus-orange.webp` | Jus d'orange 1L (type jus) | Wikimedia Commons — `Orange juice (Unsplash).jpg` | Piotr Chrobot (chrumo) | CC0 1.0 | <https://commons.wikimedia.org/wiki/File:Orange_juice_%28Unsplash%29.jpg> |
 | `soda-orange.webp` | Fanta Orange 33cl | Pexels — photo n° 8679434 | Timur Weber | Licence Pexels | <https://www.pexels.com/photo/8679434/> |
@@ -35,6 +36,6 @@ Toutes les sources sont utilisables gratuitement, y compris commercialement, san
 
 - Les images ont été choisies pour éviter les packagings de marques reconnaissables : verres de boisson génériques, pas de logo Coca-Cola, Sprite ou autre marque.
 - Le champ `produit.image_url` (géré par l'espace gestionnaire) est prioritaire. Le mapping `frontend/src/data/produits-images.json` sert de secours pour les produits sans `image_url`, puis `default.svg` est utilisé.
-- Date de récupération des images : 3 décembre 2026 (Wikimedia Commons), 28 décembre 2026 (Pexels).
-- `eau-voltic.webp` et `biere-flag.webp` sont cadrées de façon à exclure les étiquettes et logos visibles sur les photos d'origine. Ces photos sont des illustrations : elles ne montrent pas les produits réels Voltic et Flag.
-- Les photos `eau-vitale`, `eau-voltic` et `biere-flag` ont été fournies par l'équipe sans lien précis : leur page Pexels et leur auteur restent à renseigner.
+- Date de récupération des images : 3 décembre 2026 (Wikimedia Commons), 28 et 29 décembre 2026 (Pexels).
+- `cola-33cl.webp`, `eau-voltic.webp` et `biere-flag.webp` sont cadrées de façon à exclure les étiquettes et logos visibles sur les photos d'origine. `eau-voltic.webp` et `biere-flag.webp` sont des illustrations : elles ne montrent pas les produits réels Voltic et Flag.
+- Les photos `cola-33cl`, `eau-vitale`, `eau-voltic` et `biere-flag` ont été fournies par l'équipe sans lien précis : leur page Pexels reste à renseigner.

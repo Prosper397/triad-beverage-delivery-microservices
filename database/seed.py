@@ -80,7 +80,7 @@ PRODUITS = [
         "nom": "Coca-Cola 33cl",
         "type": "soda",
         "prix": Decimal("400.00"),
-        "image_url": "/images/produits/soda-cola.webp",
+        "image_url": "/images/produits/cola-33cl.webp",
     },
     {
         "nom": "Sprite 33cl",
@@ -157,7 +157,7 @@ PRODUITS = [
     {
         "nom": "Red Bull 25cl",
         "type": "energisant",
-        "prix": Decimal("1000.00"),
+        "prix": Decimal("1500.00"),
         "image_url": "/images/produits/energisant.svg",
     },
     {
