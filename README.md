@@ -230,6 +230,7 @@ Pour le frontend :
 cd frontend
 npm run lint
 npm run format:check
+npm run test
 GOMAXPROCS=1 npm run build
 ```
 

@@ -67,7 +67,7 @@ export function PanierCard({ lignes, total, onChange, onVider }: PanierCardProps
                   <p className="text-sm text-slate-600">{formatFcfa(sousTotal)}</p>
                 </div>
                 <Stepper
-                  nom={`${produit.nom} du panier`}
+                  nom={`${produit.nom} (panier)`}
                   quantite={quantite}
                   onChange={(delta) => onChange(produit.id, delta)}
                 />

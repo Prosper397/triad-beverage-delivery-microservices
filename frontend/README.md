@@ -52,6 +52,7 @@ src/
   hooks/          hooks communs : ressource d'API, envoi, panier, itinéraire
   utils/          fonctions pures : formats, distances, thème
   routes/         table de routage
+  tests/          parcours testés : connexion, panier, prise en charge, thème
 ```
 
 Les dépendances vont dans un seul sens : `features` → `components`, `hooks` →
@@ -86,6 +87,7 @@ npm run dev           # serveur de développement
 npm run build         # vérification TypeScript + build de production
 npm run typecheck     # vérification TypeScript seule
 npm run lint          # oxlint (hooks React, accessibilité, imports)
+npm run test          # tests des parcours (Vitest, Testing Library)
 npm run format        # mise en forme Prettier
 npm run format:check  # contrôle de la mise en forme
 npm run preview       # prévisualisation du build

@@ -2,7 +2,8 @@ import { fileURLToPath } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin } from 'vite'
+import type { Plugin } from 'vite'
+import { defineConfig } from 'vitest/config'
 
 /** Précharge les deux polices du premier écran : titres (Fraunces) et texte (Inter). */
 function prechargerPolices(): Plugin {
@@ -32,6 +33,12 @@ function prechargerPolices(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), prechargerPolices()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/tests/preparation.ts',
+    testTimeout: 20_000,
+    silent: 'passed-only',
+  },
   // Tests à distance via un tunnel ngrok unique : les trois API passent par
   // le même domaine que le frontend. `vite preview` hérite de ces réglages.
   server: {
