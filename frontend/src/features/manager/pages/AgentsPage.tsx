@@ -80,7 +80,7 @@ export function AgentsPage() {
         title="Agents"
         subtitle="Performance de l’équipe, depuis l’ouverture"
       />
-      <div className="mb-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
+      <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <StatCard label="Agents" teinte="agents" value={somme(() => 1)} icon={Bike} />
         <StatCard
           label="Livraisons terminées"

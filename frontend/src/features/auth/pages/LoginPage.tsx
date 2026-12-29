@@ -76,7 +76,7 @@ export function LoginPage() {
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-6">
         <fieldset>
           <legend className="mb-2 text-sm font-semibold text-slate-800">Vous êtes…</legend>
           <div className="grid grid-cols-3 gap-2">
@@ -90,7 +90,7 @@ export function LoginPage() {
                   aria-pressed={selected}
                   onClick={() => selectRole(value)}
                   {...prechargementAuSurvol(ROLE_HOME[value])}
-                  className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border-2 px-1 text-xs font-semibold transition active:scale-[0.98] sm:text-sm ${
+                  className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border-2 px-1 text-xs font-semibold transition sm:text-sm ${
                     selected
                       ? 'border-brand-500 bg-brand-50 text-brand-700 shadow-card'
                       : 'border-line text-slate-700 hover:border-brand-300 hover:bg-surface hover:shadow-card'

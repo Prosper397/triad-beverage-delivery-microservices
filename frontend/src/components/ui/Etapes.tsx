@@ -24,7 +24,7 @@ export function Etapes({ label, etapes, courante, consigne }: EtapesProps) {
                 className="flex min-h-11 flex-col items-center gap-2 rounded-xl p-1 text-center sm:flex-row transition sm:text-left sm:hover:bg-surface-sunken"
               >
                 <span
-                  className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold transition-colors duration-300 ${
+                  className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold transition-colors ${
                     active
                       ? 'animate-halo bg-accent-500 text-on-accent ring-4 ring-accent-100'
                       : faite
@@ -49,7 +49,7 @@ export function Etapes({ label, etapes, courante, consigne }: EtapesProps) {
       </ol>
       <div aria-hidden="true" className="mt-3 h-1 overflow-hidden rounded-full bg-surface-sunken">
         <div
-          className="h-full origin-left rounded-full bg-brand-500 transition-transform duration-500"
+          className="h-full origin-left rounded-full bg-brand-500 transition-transform"
           style={{ transform: `scaleX(${(courante + 1) / etapes.length})` }}
         />
       </div>

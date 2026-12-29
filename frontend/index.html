@@ -20,6 +20,13 @@
           theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'nuit' : 'foret'
         }
         document.documentElement.dataset.theme = theme
+        // Barre du navigateur mobile : couleur « card » du thème.
+        document.querySelector('meta[name=theme-color]').content = {
+          foret: '#fffdf9',
+          tropique: '#fffaf2',
+          nuit: '#262220',
+          bissap: '#fffafa',
+        }[theme]
       })()
     </script>
     <title>Triad — Livraison de boissons</title>

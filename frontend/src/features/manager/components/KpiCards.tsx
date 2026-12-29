@@ -9,7 +9,7 @@ import type { ApiResource } from '@/hooks/useApiResource'
 import type { DashboardSummary } from '@/types'
 import { formatFcfa } from '@/utils/format'
 
-const GRILLE = 'grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4'
+const GRILLE = 'grid grid-cols-2 gap-4 lg:grid-cols-4'
 
 function formatEvolution(value: number | null): string {
   if (value === null) return 'Première semaine d’activité'

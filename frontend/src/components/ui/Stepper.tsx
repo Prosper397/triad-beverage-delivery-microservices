@@ -15,7 +15,7 @@ export function Stepper({ nom, quantite, onChange }: StepperProps) {
         aria-label={`Retirer ${nom}`}
         onClick={() => onChange(-1)}
         disabled={quantite === 0}
-        className="grid size-11 place-items-center sm:size-9 rounded-xl border border-line text-slate-700 transition hover:border-brand-300 hover:bg-surface-sunken active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100"
+        className="grid size-11 place-items-center sm:size-9 rounded-xl border border-line text-slate-700 transition hover:border-brand-300 hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Minus aria-hidden="true" className="size-4" />
       </button>
@@ -31,7 +31,7 @@ export function Stepper({ nom, quantite, onChange }: StepperProps) {
         type="button"
         aria-label={`Ajouter ${nom}`}
         onClick={() => onChange(1)}
-        className="grid size-11 place-items-center sm:size-9 rounded-xl border border-brand-200 bg-brand-50 text-brand-700 transition hover:border-brand-500 hover:bg-brand-600 hover:text-on-brand active:scale-95"
+        className="grid size-11 place-items-center sm:size-9 rounded-xl border border-brand-200 bg-brand-50 text-brand-700 transition hover:border-brand-500 hover:bg-brand-600 hover:text-on-brand"
       >
         <Plus aria-hidden="true" className="size-4" />
       </button>

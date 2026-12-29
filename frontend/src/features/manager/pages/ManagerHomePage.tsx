@@ -73,11 +73,11 @@ export function ManagerHomePage() {
           </Button>
         }
       />
-      <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-6">
         <ErreurSection nom="Indicateurs" cle={summary.data}>
           <KpiCards summary={summary} />
         </ErreurSection>
-        <div className="grid gap-4 sm:gap-6 xl:grid-cols-5">
+        <div className="grid gap-6 xl:grid-cols-5">
           <div className="min-w-0 xl:col-span-3">
             <ErreurSection nom="Ventes des 7 derniers jours" cle={sales7d.data}>
               <SalesChartCard sales={sales7d} />

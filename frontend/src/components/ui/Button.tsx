@@ -47,7 +47,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100 ${
+      className={`inline-flex items-center justify-center font-semibold transition disabled:cursor-not-allowed ${
         loading
           ? 'disabled:opacity-80'
           : 'disabled:border-transparent disabled:bg-slate-200 disabled:text-slate-600 disabled:shadow-none'
@@ -87,7 +87,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       disabled={disabled || loading}
-      className={`grid size-11 shrink-0 place-items-center rounded-xl transition active:scale-95 disabled:active:scale-100 sm:size-10 disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`grid size-11 shrink-0 place-items-center rounded-xl transition sm:size-10 disabled:cursor-not-allowed disabled:opacity-50 ${
         tone === 'danger'
           ? 'text-danger hover:bg-danger-soft'
           : 'text-slate-700 hover:bg-surface-sunken hover:text-brand-700'

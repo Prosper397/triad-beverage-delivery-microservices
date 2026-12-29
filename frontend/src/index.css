@@ -63,6 +63,8 @@
 
   /* Brun bissap : voile des photos et fond des fenêtres modales. */
   --color-nuit: #2b1a17;
+  /* Texte posé sur ce voile : crème, jamais de blanc pur. */
+  --color-creme: #fff8ee;
 
   /* Neutres de Tailwind réchauffés : textes et états désactivés. */
   --color-slate-100: #f3ede2;
@@ -82,7 +84,7 @@
   --text-base--line-height: 1.6;
 
   --default-transition-duration: 180ms;
-  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
 
   /*
    * Mouvements : courts, une seule fois. `backwards` évite de laisser un
@@ -343,6 +345,27 @@
 @utility titre-section {
   @apply font-display text-lg font-semibold tracking-tight text-slate-900;
 }
+/* Apparition en cascade des blocs d'un écran : 0, 60, puis 120 ms. */
+@utility cascade {
+  > * {
+    animation: var(--animate-rise);
+    animation-delay: 120ms;
+  }
+  > :nth-child(1) {
+    animation-delay: 0ms;
+  }
+  > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+}
+/* Longue liste : le navigateur ne met en page que ce qui approche de l'écran. */
+@utility rendu-differe {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 8rem;
+  @variant sm {
+    contain-intrinsic-size: auto 21rem;
+  }
+}
 /* Petites capitales au-dessus d'un titre : un ou deux mots, jamais une phrase. */
 @utility surtitre {
   @apply text-xs font-semibold uppercase tracking-widest text-slate-600;
@@ -366,13 +389,25 @@
 
   h1,
   h2 {
-    @apply font-display tracking-tight;
+    @apply font-display tracking-tight text-balance;
+    font-feature-settings:
+      'kern' 1,
+      'liga' 1;
+  }
+
+  p {
+    @apply text-pretty;
   }
 
   button:not(:disabled),
   summary,
   select {
     @apply cursor-pointer;
+  }
+
+  /* Réponse au toucher, identique pour tout ce qui se presse. */
+  :is(button:not(:disabled), summary, nav a, label:has(input[type='radio'])):active {
+    scale: 0.98;
   }
 
   :focus-visible {

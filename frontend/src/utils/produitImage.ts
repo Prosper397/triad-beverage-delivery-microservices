@@ -26,11 +26,12 @@ export interface VisuelProduit {
 
 /** Retourne l'image du produit : image_url, puis mapping local, puis défaut. */
 export function visuelProduit(nom: string, imageUrl?: string | null): VisuelProduit {
+  const visuel = VISUELS[slugProduit(nom)]
   const url = imageUrl?.trim()
   if (url) {
-    return { src: url, alt: nom }
+    // La description ne vaut que pour la photo qu'elle décrit.
+    return { src: url, alt: visuel && url.endsWith(visuel.fichier) ? visuel.alt : nom }
   }
-  const visuel = VISUELS[slugProduit(nom)]
   if (visuel) {
     return {
       src: `/images/produits/${visuel.fichier}`,

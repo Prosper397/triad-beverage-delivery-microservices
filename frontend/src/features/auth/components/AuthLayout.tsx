@@ -13,8 +13,8 @@ const ATOUTS = [
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <main className="grid min-h-dvh place-items-center bg-linear-to-br from-surface via-surface to-warning-soft px-4 py-8 sm:px-6">
-      <div className="grid w-full max-w-md animate-rise overflow-hidden rounded-2xl border border-line bg-card shadow-overlay lg:max-w-5xl lg:grid-cols-2">
-        <div className="relative hidden flex-col justify-between overflow-hidden bg-nuit p-10 text-white lg:flex">
+      <div className="grid w-full max-w-md overflow-hidden rounded-2xl border border-line bg-card shadow-overlay lg:max-w-5xl lg:grid-cols-2">
+        <div className="relative hidden flex-col justify-between overflow-hidden bg-nuit p-10 text-creme lg:flex">
           <img
             src="/images/produits/jus-bissap.webp"
             alt=""
@@ -32,8 +32,8 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             </p>
             <ul className="mt-8 space-y-4">
               {ATOUTS.map(({ icon: Icon, texte }) => (
-                <li key={texte} className="flex items-center gap-3 text-sm text-white">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 text-accent-400">
+                <li key={texte} className="flex items-center gap-3 text-sm">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-creme/10 text-accent-400">
                     <Icon aria-hidden="true" className="size-5" />
                   </span>
                   {texte}
@@ -46,7 +46,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <div className="mb-8 lg:hidden">
             <Logo />
           </div>
-          {children}
+          <div className="cascade">{children}</div>
         </div>
       </div>
     </main>

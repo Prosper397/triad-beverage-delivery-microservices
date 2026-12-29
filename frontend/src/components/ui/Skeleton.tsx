@@ -91,7 +91,7 @@ const LARGEURS = ['w-full', 'w-4/5', 'w-3/4', 'w-3/5', 'w-1/2', 'w-2/5', 'w-1/3'
 /** Histogramme : sept barres verticales, ou sept barres horizontales avec leur nom. */
 export function SkeletonChart({ horizontal = false }: { horizontal?: boolean }) {
   return horizontal ? (
-    <SkeletonGroup label="Chargement du graphique" className="space-y-5 py-2">
+    <SkeletonGroup label="Chargement du graphique" className="space-y-6 py-2">
       {LARGEURS.map((largeur) => (
         <div key={largeur} className="flex items-center gap-3">
           <Skeleton className="h-4 w-28 shrink-0" />
@@ -126,7 +126,7 @@ export function PageSkeleton({ entete = false }: { entete?: boolean }) {
         <Skeleton className="h-3 w-24" />
         <Skeleton className="mt-3 h-9 w-64 max-w-full" />
         <Skeleton className="mt-3 h-4 w-80 max-w-full" />
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {repeter(4, (index) => (
             <SkeletonStat key={index} />
           ))}

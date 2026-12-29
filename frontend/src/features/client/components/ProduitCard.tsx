@@ -9,13 +9,20 @@ interface ProduitCardProps {
   produit: Produit
   quantite: number
   onChange: (delta: number) => void
+  /** Carte visible sans défiler. */
+  prioritaire?: boolean
 }
 
 /** Ligne horizontale sur mobile, carte verticale à partir de la tablette. */
-export function ProduitCard({ produit, quantite, onChange }: ProduitCardProps) {
+export function ProduitCard({
+  produit,
+  quantite,
+  onChange,
+  prioritaire = false,
+}: ProduitCardProps) {
   return (
     <article
-      className={`group flex overflow-hidden rounded-2xl border bg-card shadow-card transition duration-200 hover:border-brand-200 hover:shadow-raised motion-safe:sm:hover:-translate-y-0.5 sm:flex-col ${
+      className={`group rendu-differe flex overflow-hidden rounded-2xl border bg-card shadow-card transition hover:border-brand-200 hover:shadow-raised motion-safe:sm:hover:-translate-y-0.5 sm:flex-col ${
         quantite > 0 ? 'border-brand-500 ring-3 ring-brand-50' : 'border-line'
       }`}
     >
@@ -23,7 +30,8 @@ export function ProduitCard({ produit, quantite, onChange }: ProduitCardProps) {
         <ProduitImage
           nom={produit.nom}
           imageUrl={produit.image_url}
-          className="size-full transition-transform duration-300 motion-safe:group-hover:scale-105 sm:h-auto"
+          prioritaire={prioritaire}
+          className="size-full transition-transform motion-safe:group-hover:scale-105 sm:h-auto"
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">

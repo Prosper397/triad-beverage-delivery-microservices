@@ -47,7 +47,7 @@ export function LivraisonCard({
       : null
 
   return (
-    <article className="flex animate-fade flex-col rounded-2xl border border-line p-4 transition duration-200 hover:border-brand-200 hover:shadow-raised">
+    <article className="flex animate-fade flex-col rounded-2xl border border-line p-4 transition hover:border-brand-200 hover:shadow-raised">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-semibold text-slate-900">Commande #{livraison.id}</h3>
         <StatusBadge statut={livraison.statut} />

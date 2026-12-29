@@ -8,7 +8,7 @@ export function Logo({ inverse = false }: LogoProps) {
     <span className="inline-flex items-center gap-3">
       <img src="/favicon.svg" alt="" width={36} height={36} className="size-9" />
       <span
-        className={`font-display text-2xl font-semibold tracking-tight ${inverse ? 'text-white' : 'text-brand-700'}`}
+        className={`font-display text-2xl font-semibold tracking-tight ${inverse ? 'text-creme' : 'text-brand-700'}`}
       >
         Triad
       </span>

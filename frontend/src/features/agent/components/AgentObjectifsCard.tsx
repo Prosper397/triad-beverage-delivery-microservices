@@ -66,11 +66,11 @@ export function AgentObjectifsCard({
         </Button>
       </div>
 
-      <div className="mt-5">
+      <div className="mt-6">
         {error && !objectifs ? (
           <RetryError message={error} onRetry={onRetry} />
         ) : !objectifs ? (
-          <SkeletonGroup label="Chargement des objectifs" className="space-y-3 sm:space-y-4">
+          <SkeletonGroup label="Chargement des objectifs" className="space-y-4">
             <div className="rounded-2xl border border-line bg-card p-5 shadow-card">
               <Skeleton className="h-4 w-48" />
               <div className="mt-2 flex justify-between">
@@ -79,14 +79,14 @@ export function AgentObjectifsCard({
               </div>
               <Skeleton className="mt-4 h-2" />
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {[0, 1, 2, 3].map((index) => (
                 <SkeletonStat key={index} />
               ))}
             </div>
           </SkeletonGroup>
         ) : (
-          <div className="space-y-3 sm:space-y-4">
+          <div className="space-y-4">
             <div className="rounded-2xl border border-line bg-card p-5 shadow-card">
               <div className="flex items-end justify-between gap-3">
                 <div>
@@ -110,8 +110,8 @@ export function AgentObjectifsCard({
                 className="mt-4 h-2 overflow-hidden rounded-full bg-surface-sunken"
               >
                 <div
-                  className="h-full origin-left animate-grow rounded-full bg-brand-500 transition-[width] duration-500"
-                  style={{ width: `${progression}%` }}
+                  className="h-full origin-left animate-grow rounded-full bg-brand-500 transition-transform"
+                  style={{ transform: `scaleX(${progression / 100})` }}
                 />
               </div>
               {objectifs.livraisons_faites_jour >= objectifs.objectif_livraisons ? (
@@ -119,7 +119,7 @@ export function AgentObjectifsCard({
               ) : null}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               <StatCard
                 teinte="argent"
                 label="Chiffre d’affaires du jour"

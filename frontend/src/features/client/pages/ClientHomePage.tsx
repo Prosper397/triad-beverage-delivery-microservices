@@ -46,7 +46,7 @@ const CONSIGNES = [
 const CONSIGNE_TROP_LOIN =
   'vous êtes trop loin du point de dépôt. Rapprochez-vous, ou changez de point de dépôt.'
 
-const GRILLE = 'mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3'
+const GRILLE = 'mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3'
 
 export function ClientHomePage() {
   const profil = useApiResource(clientApiRoutes.me)
@@ -146,10 +146,11 @@ export function ClientHomePage() {
                 </EmptyState>
               ) : (
                 <div className={GRILLE}>
-                  {produitsFiltres.map((produit) => (
+                  {produitsFiltres.map((produit, index) => (
                     <ProduitCard
                       key={produit.id}
                       produit={produit}
+                      prioritaire={index < 3}
                       quantite={panier.quantite(produit.id)}
                       onChange={(delta) => panier.ajuster(produit.id, delta)}
                     />

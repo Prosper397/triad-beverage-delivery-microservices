@@ -61,7 +61,7 @@ export function Tabs<T extends string>({ label, tabs, value, onChange, children 
         <span
           ref={indicateur}
           aria-hidden="true"
-          className="absolute inset-y-1 left-0 rounded-lg bg-card shadow-card transition-[transform,width] duration-200"
+          className="absolute inset-y-1 left-0 rounded-lg bg-card shadow-card transition-transform"
         />
         {tabs.map((tab) => {
           const actif = tab.value === value

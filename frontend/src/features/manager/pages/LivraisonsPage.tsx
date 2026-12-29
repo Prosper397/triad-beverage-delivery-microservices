@@ -57,7 +57,7 @@ export function LivraisonsPage() {
         subtitle="Suivez chaque commande jusqu’à sa livraison (200 dernières)"
         actions={<ExportCsvButton ventes={ventes.data ? lignes : null} />}
       />
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Livraisons" teinte="neutre" value={nombre(compte.tous)} icon={Truck} />
         <StatCard
           label="En attente"

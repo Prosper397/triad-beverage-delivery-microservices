@@ -2,11 +2,35 @@ import { fileURLToPath } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+
+/** Précharge les deux polices du premier écran : titres (Fraunces) et texte (Inter). */
+function prechargerPolices(): Plugin {
+  return {
+    name: 'triad:precharger-polices',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (_html, { bundle }) =>
+        Object.keys(bundle ?? {})
+          .filter((fichier) => /(fraunces|inter)-latin-wght-normal.*\.woff2$/.test(fichier))
+          .map((fichier) => ({
+            tag: 'link',
+            attrs: {
+              rel: 'preload',
+              as: 'font',
+              type: 'font/woff2',
+              href: `/${fichier}`,
+              crossorigin: '',
+            },
+            injectTo: 'head' as const,
+          })),
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), prechargerPolices()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // Tests à distance via un tunnel ngrok unique : les trois API passent par
   // le même domaine que le frontend. `vite preview` hérite de ces réglages.

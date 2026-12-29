@@ -31,7 +31,7 @@ export function SalesChartCard({ sales }: { sales: ApiResource<DailySales[]> }) 
         title="Ventes des 7 derniers jours"
         subtitle="Chiffre d’affaires par jour, en FCFA"
       />
-      <div className="mt-5">
+      <div className="mt-6">
         <ResourceView resource={sales} skeleton={<SkeletonChart />}>
           {(data) => {
             const series = septDerniersJours(data)

@@ -93,7 +93,7 @@ export function BoissonsChartCard({ drinks, produits }: BoissonsChartCardProps) 
         title="Boissons les plus vendues"
         subtitle="Nombre de boissons livrées"
       />
-      <div className="mt-5">
+      <div className="mt-6">
         <ResourceView resource={ventes} skeleton={<SkeletonChart horizontal />}>
           {(data) => {
             const barres = classerBoissons(data, MAX_BARRES)

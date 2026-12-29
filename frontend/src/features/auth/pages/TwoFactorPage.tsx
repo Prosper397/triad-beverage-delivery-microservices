@@ -84,7 +84,7 @@ export function TwoFactorPage() {
         et recopiez le code à 6 chiffres.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-6">
         <Input
           label="Code de vérification"
           type="text"

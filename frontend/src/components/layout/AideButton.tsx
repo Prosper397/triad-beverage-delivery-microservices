@@ -115,7 +115,7 @@ export function AideButton({ role }: { role: Role }) {
               </li>
             ))}
           </ol>
-          <div className="mt-5 rounded-xl bg-surface p-4">
+          <div className="mt-6 rounded-xl bg-surface p-4">
             <h3 className="text-sm font-semibold text-slate-900">Bon à savoir</h3>
             <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700">
               {guide.astuces.map((astuce) => (
@@ -123,7 +123,7 @@ export function AideButton({ role }: { role: Role }) {
               ))}
             </ul>
           </div>
-          <Button size="lg" onClick={() => setOuvert(false)} className="mt-5 w-full">
+          <Button size="lg" onClick={() => setOuvert(false)} className="mt-6 w-full">
             J’ai compris
           </Button>
         </Modal>

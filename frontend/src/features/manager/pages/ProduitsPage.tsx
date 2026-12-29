@@ -121,7 +121,7 @@ export function ProduitsPage() {
           </Button>
         }
       />
-      <div className="mb-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
+      <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <StatCard
           label="Produits"
           teinte="neutre"

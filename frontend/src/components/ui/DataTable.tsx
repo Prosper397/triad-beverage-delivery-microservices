@@ -98,7 +98,7 @@ export function DataTable<T>({
                         {column.header}
                         <Icone
                           aria-hidden="true"
-                          className={`size-4 transition-transform duration-200 ${
+                          className={`size-4 transition-transform ${
                             active ? 'text-brand-700' : 'text-slate-500'
                           } ${active && sort.descending ? 'rotate-180' : ''}`}
                         />
