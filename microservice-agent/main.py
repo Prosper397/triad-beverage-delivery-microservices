@@ -4,7 +4,7 @@ from decimal import Decimal
 from fastapi import Depends, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from sqlalchemy import and_, func, or_, select, text
+from sqlalchemy import and_, func, or_, select, text, update
 from sqlalchemy.orm import Session
 
 from common.attribution import attribuer_livraison
@@ -24,6 +24,7 @@ from common.security import (
     verify_password,
     verify_totp,
 )
+from common.stock import quantites_par_produit, reserver_stock, stocks_du_depot
 
 app = FastAPI(title="microservice-agent")
 
@@ -321,11 +322,24 @@ async def livrer(livraison_id: int, latitude: float | None = None, longitude: fl
                     status_code=400,
                     detail=f"Position trop éloignée du {lieu} ({dist:.2f} km > {limite:g} km)",
                 )
-    livraison.statut = "livree"
+    # Une livraison annulée entre-temps a déjà rendu son stock : elle ne peut plus être livrée.
+    valeurs = {"statut": "livree"}
     if latitude is not None:
-        livraison.latitude = latitude
-    if longitude is not None:
-        livraison.longitude = longitude
+        valeurs |= {"latitude": latitude, "longitude": longitude}
+    confirmee = db.execute(
+        update(Livraison)
+        .where(Livraison.id == livraison_id, Livraison.statut == "en_cours")
+        .values(**valeurs)
+        .execution_options(synchronize_session=False)
+    )
+    if confirmee.rowcount != 1:
+        db.rollback()
+        db.refresh(livraison)
+        annulee = livraison.statut == "annulee"
+        raise HTTPException(
+            status_code=409,
+            detail="Livraison annulée" if annulee else "Cette livraison n'est pas en cours",
+        )
     db.commit()
     db.refresh(livraison)
 
@@ -357,6 +371,9 @@ async def saisir_vente(payload: SaisieVenteRequest, user: Utilisateur = Depends(
         prix_u = Decimal(str(produit.prix))
         total += prix_u * l.quantite
         lignes_data.append((produit.id, l.quantite, prix_u))
+    # Sans dépôt, la marchandise vient de l'agent : le stock des dépôts ne bouge pas.
+    if payload.point_depot_id is not None:
+        reserver_stock(db, payload.point_depot_id, quantites_par_produit(payload.lignes))
 
     montant = Decimal(str(payload.montant_percu)) if payload.montant_percu else total
     livraison = Livraison(
@@ -409,6 +426,11 @@ def list_produits(user: Utilisateur = Depends(require_role("agent")), db: Sessio
 def list_points_depot(user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
     depots = db.scalars(select(PointDepot).order_by(PointDepot.nom)).all()
     return [{"id": d.id, "nom": d.nom, "adresse": d.adresse, "latitude": d.latitude, "longitude": d.longitude} for d in depots]
+
+
+@app.get("/points-depot/{depot_id}/stocks")
+def stocks_depot(depot_id: int, user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
+    return stocks_du_depot(db, depot_id)
 
 
 def _distance_ou_none(lat1, lon1, lat2, lon2) -> float | None:

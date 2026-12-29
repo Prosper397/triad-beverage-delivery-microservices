@@ -49,6 +49,8 @@ def attribuer_livraison(
         db.refresh(livraison)
         if livraison.statut == "livree":
             detail = "Livraison déjà terminée"
+        elif livraison.statut == "annulee":
+            detail = "Livraison annulée"
         elif livraison.agent_id == agent_id:
             detail = "Livraison déjà dans la tournée"
         else:

@@ -22,6 +22,12 @@ from common.security import (
     verify_password,
     verify_totp,
 )
+from common.stock import (
+    annuler_livraison,
+    quantites_par_produit,
+    reserver_stock,
+    stocks_du_depot,
+)
 
 app = FastAPI(title="microservice-client")
 
@@ -184,6 +190,11 @@ def list_points_depot(db: Session = Depends(get_db)):
     return [{"id": d.id, "nom": d.nom, "adresse": d.adresse, "latitude": d.latitude, "longitude": d.longitude} for d in depots]
 
 
+@app.get("/points-depot/{depot_id}/stocks")
+def stocks_depot(depot_id: int, db: Session = Depends(get_db)):
+    return stocks_du_depot(db, depot_id)
+
+
 # -------- Distance --------
 @app.post("/distance/check")
 def check_distance(payload: DistanceCheckRequest, db: Session = Depends(get_db)):
@@ -226,6 +237,7 @@ async def creer_commande(payload: CommandeRequest, user: Utilisateur = Depends(r
         prix_u = Decimal(str(produit.prix))
         total += prix_u * l.quantite
         lignes_data.append((produit.id, l.quantite, prix_u))
+    reserver_stock(db, depot.id, quantites_par_produit(payload.lignes))
 
     livraison = Livraison(
         client_id=user.id,
@@ -255,6 +267,27 @@ async def creer_commande(payload: CommandeRequest, user: Utilisateur = Depends(r
         }
     )
     return {"id": livraison.id, "statut": livraison.statut, "montant_total": float(total)}
+
+
+@app.post("/commandes/{livraison_id}/annuler")
+async def annuler_commande(livraison_id: int, user: Utilisateur = Depends(require_role("client")), db: Session = Depends(get_db)):
+    """Annule une commande que personne n'a encore prise en charge ; le stock est rendu."""
+    livraison = annuler_livraison(
+        db,
+        livraison_id,
+        statut_requis="en_attente",
+        refus="Commande déjà prise en charge : annulation impossible",
+        client_id=user.id,
+    )
+    await publish_event(
+        {
+            "type": "livraison_statut",
+            "livraison_id": livraison.id,
+            "message": f"Commande #{livraison.id} annulée par le client",
+            "data": {"statut": "annulee"},
+        }
+    )
+    return {"id": livraison.id, "statut": livraison.statut}
 
 
 @app.get("/mes-commandes")
