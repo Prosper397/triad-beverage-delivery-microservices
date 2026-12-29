@@ -1,16 +1,29 @@
-import { Check, Hand, Inbox, MapPinCheck, PackageCheck, Route, RotateCw } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import {
+  Check,
+  Hand,
+  LocateFixed,
+  Inbox,
+  MapPinCheck,
+  PackageCheck,
+  Route,
+  RotateCw,
+} from 'lucide-react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 
+import { messagePlafond } from '@/api'
 import { StatusBadge } from '@/components/livraisons/StatusBadge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { FormAlert } from '@/components/ui/FormAlert'
 import { ResourceView } from '@/components/ui/ResourceView'
 import { SkeletonGroup } from '@/components/ui/Skeleton'
 import { Tabs } from '@/components/ui/Tabs'
+import { useAction } from '@/hooks/useAction'
 import type { ApiResource } from '@/hooks/useApiResource'
 import type { Coordonnees, Livraison } from '@/types'
 import { formatDateTime, formatFcfa } from '@/utils/format'
+import { lirePosition } from '@/utils/geolocation'
 
 import { useActionsLivraison } from '../hooks/useActionsLivraison'
 import { LivraisonCard, LivraisonCardSkeleton } from './LivraisonCard'
@@ -23,6 +36,9 @@ interface LivraisonsPanelProps {
   terminees: ApiResource<Livraison[]>
   nomsProduits: ReadonlyMap<number, string>
   positionAgent: Coordonnees | null
+  onPosition: (position: Coordonnees) => void
+  /** Livraisons en cours autorisées par agent ; null tant qu'il est inconnu. */
+  plafond: number | null
   onChanged: () => Promise<void>
 }
 
@@ -56,6 +72,8 @@ export function LivraisonsPanel({
   terminees,
   nomsProduits,
   positionAgent,
+  onPosition,
+  plafond,
   onChanged,
 }: LivraisonsPanelProps) {
   const [onglet, setOnglet] = useState<Onglet>('disponibles')
@@ -70,6 +88,11 @@ export function LivraisonsPanel({
       conteneur.current?.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.focus(),
   })
 
+  const plafondId = useId()
+  const gps = useAction('Localisation impossible.')
+  const nbEnCours = tournee.data?.filter(({ statut }) => statut === 'en_cours').length ?? 0
+  const plafondAtteint = plafond !== null && nbEnCours >= plafond
+
   const cartes = (livraisons: Livraison[], mode: 'prendre' | 'livrer') => (
     <>
       <p className="mb-3 text-sm text-slate-700">
@@ -77,6 +100,33 @@ export function LivraisonsPanel({
           ? 'Choisissez une commande à livrer. Elle passera dans votre tournée.'
           : 'Une fois chez le client, confirmez. Votre position sera vérifiée automatiquement.'}
       </p>
+      {mode === 'prendre' ? (
+        <div className="mb-3 space-y-3">
+          {positionAgent ? (
+            <p className="text-sm text-slate-600">
+              Les commandes au dépôt le plus proche de vous sont en premier.
+            </p>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={LocateFixed}
+              loading={gps.enCours}
+              onClick={() => {
+                void gps.executer(async () => onPosition(await lirePosition()))
+              }}
+            >
+              Trier par proximité
+            </Button>
+          )}
+          {gps.erreur ? <FormAlert variant="error">{gps.erreur}</FormAlert> : null}
+          {plafondAtteint ? (
+            <div id={plafondId}>
+              <FormAlert variant="info">{messagePlafond(nbEnCours)}</FormAlert>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
         {livraisons.map((livraison) => (
           <LivraisonCard
@@ -88,7 +138,8 @@ export function LivraisonsPanel({
             actionIcon={mode === 'prendre' ? Hand : MapPinCheck}
             variant={mode === 'prendre' ? 'primary' : 'accent'}
             busy={enCours === livraison.id}
-            disabled={enCours !== null}
+            disabled={enCours !== null || (mode === 'prendre' && plafondAtteint)}
+            raisonId={mode === 'prendre' && plafondAtteint ? plafondId : undefined}
             erreur={echec?.livraisonId === livraison.id ? echec.message : null}
             onAction={(selection) => {
               void (mode === 'prendre' ? prendre(selection) : livrer(selection))

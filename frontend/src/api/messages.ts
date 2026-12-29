@@ -21,6 +21,8 @@ const MESSAGES: Record<string, string> = {
   'Utilisateur introuvable': SESSION_EXPIREE,
   'Accès refusé': 'Votre compte ne permet pas de faire cette action.',
   'Livraison déjà prise': 'Un autre agent a déjà pris cette livraison. Actualisez la liste.',
+  'Livraison déjà terminée': 'Cette livraison est déjà terminée. Actualisez la liste.',
+  'Livraison déjà dans la tournée': 'Cette livraison est déjà dans votre tournée.',
   'Livraison introuvable': 'Cette livraison n’existe plus. Actualisez la liste.',
   'Compte non agent': 'Ce compte n’est pas un compte agent. Choisissez un autre espace.',
   'Compte non client': 'Ce compte n’est pas un compte client. Choisissez un autre espace.',
@@ -35,7 +37,14 @@ const MESSAGES: Record<string, string> = {
 const HORS_ZONE = /^Hors de la zone de livraison \(([\d.]+) km > ([\d.]+) km\)/
 const TROP_LOIN = /éloignée du (client|dépôt) \(([\d.]+) km > ([\d.]+) km\)/
 
+const PLAFOND = /^Plafond atteint : (\d+) livraisons en cours/
+
 const enFrancais = (nombre: string) => nombre.replace('.', ',')
+
+/** Expliqué de la même façon avant l'action et après un refus du serveur. */
+export function messagePlafond(enCours: number): string {
+  return `Vous avez déjà ${enCours} livraison${enCours > 1 ? 's' : ''} en cours. Terminez-en une avant d’en prendre une autre.`
+}
 
 /** Une panne (5xx) ne montre jamais le détail technique renvoyé par le serveur. */
 export function traduireMessage(message: string, status: number): string {
@@ -50,6 +59,8 @@ export function traduireMessage(message: string, status: number): string {
   if (lieu && distance && maximum) {
     return `Vous êtes à ${enFrancais(distance)} km du ${lieu === 'client' ? 'client' : 'point de dépôt'} (${enFrancais(maximum)} km maximum). Rapprochez-vous, puis réessayez.`
   }
+  const [, enCours] = PLAFOND.exec(message) ?? []
+  if (enCours) return messagePlafond(Number(enCours))
   if (message.startsWith('Itinéraire introuvable')) {
     return 'Aucun trajet trouvé entre ces deux endroits.'
   }

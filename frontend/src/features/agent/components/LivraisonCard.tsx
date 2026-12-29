@@ -3,6 +3,7 @@ import {
   ExternalLink,
   Navigation,
   Phone,
+  Ruler,
   Store,
   type LucideIcon,
 } from 'lucide-react'
@@ -12,7 +13,7 @@ import { Button } from '@/components/ui/Button'
 import { FormAlert } from '@/components/ui/FormAlert'
 import { Skeleton } from '@/components/ui/Skeleton'
 import type { Livraison } from '@/types'
-import { formatDateTime, formatFcfa } from '@/utils/format'
+import { formatDateTime, formatDistance, formatFcfa } from '@/utils/format'
 import { lienItineraire } from '@/utils/openStreetMap'
 
 interface LivraisonCardProps {
@@ -23,6 +24,8 @@ interface LivraisonCardProps {
   actionIcon: LucideIcon
   busy: boolean
   disabled: boolean
+  /** Élément qui explique pourquoi l'action est bloquée. */
+  raisonId?: string
   erreur?: string | null
   onAction: (livraison: Livraison) => void
   variant?: 'primary' | 'accent'
@@ -37,11 +40,16 @@ export function LivraisonCard({
   actionIcon,
   busy,
   disabled,
+  raisonId,
   erreur = null,
   onAction,
   variant = 'primary',
   positionAgent = null,
 }: LivraisonCardProps) {
+  const distances = [
+    { trajet: 'Vous → dépôt', km: livraison.distance_agent_depot_km },
+    { trajet: 'Dépôt → client', km: livraison.distance_depot_client_km },
+  ].flatMap(({ trajet, km }) => (km === null ? [] : [`${trajet} : ${formatDistance(km)}`]))
   const itineraire =
     livraison.latitude !== null && livraison.longitude !== null
       ? lienItineraire(
@@ -88,6 +96,12 @@ export function LivraisonCard({
             'Position du client non renseignée'
           )}
         </li>
+        {distances.length > 0 ? (
+          <li className="flex items-center gap-2">
+            <Ruler aria-hidden="true" className="size-4 shrink-0 text-brand-500" />
+            {distances.join(' · ')}
+          </li>
+        ) : null}
         <li className="flex items-center gap-2">
           <CalendarClock aria-hidden="true" className="size-4 shrink-0 text-brand-500" />
           Commande du {formatDateTime(livraison.date_heure)}
@@ -117,6 +131,7 @@ export function LivraisonCard({
           icon={actionIcon}
           loading={busy}
           disabled={disabled}
+          aria-describedby={raisonId}
           onClick={() => onAction(livraison)}
           className="w-full"
         >

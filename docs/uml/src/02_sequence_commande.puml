@@ -45,15 +45,15 @@ else distance > zone_livraison_km (10 km)
 end
 deactivate SC
 
-A -> SA : consulterCommandesEnAttente()
+A -> SA : consulterCommandesEnAttente(position)
 activate SA
 SA -> DB : lireLivraisons(statut = en_attente)
 activate DB
 DB --> SA : livraisons
 deactivate DB
-SA --> A : liste des commandes
+SA --> A : commandes triées par distance agent → dépôt
 A -> SA : prendreEnCharge(livraisonId)
-alt commande toujours en attente
+alt commande en attente et agent sous le plafond (3 en cours)
   SA -> DB : maj(agentId, statut = en_cours)
   activate DB
   DB --> SA : ok
@@ -63,8 +63,8 @@ alt commande toujours en attente
   SM -> WM : diffuser(livraison_statut, en_cours)
   deactivate SM
   SA --> A : prise en charge confirmée
-else commande déjà prise par un autre agent
-  SA --> A : erreur(commande indisponible)
+else commande déjà prise ou plafond atteint
+  SA --> A : erreur 409(commande déjà prise ou plafond atteint)
 end
 deactivate SA
 @enduml

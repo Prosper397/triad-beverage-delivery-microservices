@@ -25,13 +25,17 @@ export function AgentHomePage() {
   const profil = useApiResource(agentApiRoutes.me)
   const objectifs = useApiResource(agentApiRoutes.objectifs)
   const tournee = useApiResource(agentApiRoutes.tournee)
-  const disponibles = useApiResource(agentApiRoutes.disponibles)
+  const [maPosition, setMaPosition] = useState<Coordonnees | null>(null)
+  const disponibles = useApiResource(
+    useCallback(
+      (options: { signal: AbortSignal }) => agentApiRoutes.disponibles(maPosition, options),
+      [maPosition],
+    ),
+  )
   const terminees = useApiResource(agentApiRoutes.terminees)
   const ventes = useApiResource(agentApiRoutes.mesVentes)
   const produits = useApiResource(agentApiRoutes.produits)
   const listeDepots = useApiResource(agentApiRoutes.pointsDepot)
-
-  const [maPosition, setMaPosition] = useState<Coordonnees | null>(null)
 
   const depotsLivraisons = useMemo<Depot[]>(() => {
     const connus = new Map<number, Depot>()
@@ -120,6 +124,8 @@ export function AgentHomePage() {
                 terminees={terminees}
                 nomsProduits={nomsProduits}
                 positionAgent={maPosition}
+                onPosition={setMaPosition}
+                plafond={objectifs.data?.max_livraisons_en_cours ?? null}
                 onChanged={recharger}
               />
             </ErreurSection>

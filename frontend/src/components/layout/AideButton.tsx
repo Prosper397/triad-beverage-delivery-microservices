@@ -46,7 +46,8 @@ const GUIDES: Record<Role, GuideContenu> = {
     etapes: [
       {
         titre: 'Prenez une livraison en charge',
-        texte: 'Dans « Disponibles », choisissez une commande. Elle passe dans votre tournée.',
+        texte:
+          'Dans « Disponibles », choisissez une commande proche. Elle passe dans votre tournée.',
       },
       {
         titre: 'Récupérez-la, puis allez chez le client',
@@ -59,6 +60,7 @@ const GUIDES: Record<Role, GuideContenu> = {
     ],
     astuces: [
       'Votre position est vérifiée au moment de confirmer : restez près du client.',
+      'Le nombre de livraisons en même temps est limité : terminez-en une pour en prendre une autre.',
       'Un client achète sans avoir commandé ? Utilisez « Saisir une vente ».',
     ],
   },

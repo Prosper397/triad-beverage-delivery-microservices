@@ -1,4 +1,5 @@
 import type {
+  Coordonnees,
   Depot,
   GeocodeResult,
   Livraison,
@@ -20,7 +21,14 @@ export const agentApiRoutes = {
   me: (options?: OptionsLecture) => get<Profil>('/me', options),
   objectifs: (options?: OptionsLecture) => get<ObjectifsAgent>('/objectifs', options),
   tournee: (options?: OptionsLecture) => get<Livraison[]>('/tournee', options),
-  disponibles: (options?: OptionsLecture) => get<Livraison[]>('/livraisons/disponibles', options),
+  /** Triées par proximité du dépôt quand la position de l'agent est connue. */
+  disponibles: (position: Coordonnees | null, options?: OptionsLecture) =>
+    get<Livraison[]>(
+      position
+        ? `/livraisons/disponibles?latitude=${position.latitude}&longitude=${position.longitude}`
+        : '/livraisons/disponibles',
+      options,
+    ),
   terminees: (options?: OptionsLecture) => get<Livraison[]>('/livraisons/terminees', options),
   prendre: (id: number) => post<Livraison>(`/livraisons/${id}/prendre`),
   livrer: (id: number, latitude: number, longitude: number) =>

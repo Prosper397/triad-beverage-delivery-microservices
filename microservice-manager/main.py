@@ -15,6 +15,7 @@ from common.internal import verify_internal_request
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
 from common.parametres import (
     DISTANCE_MAX_KM_KEY,
+    MAX_LIVRAISONS_EN_COURS_KEY,
     OBJECTIF_LIVRAISONS_JOUR_KEY,
     ZONE_LIVRAISON_KM_KEY,
     enregistrer_parametres,
@@ -150,8 +151,9 @@ class DepotPayload(BaseModel):
 class ParametresPayload(BaseModel):
     distance_max_km: float = Field(gt=0, le=1000)
     objectif_livraisons_jour: int = Field(gt=0, le=1000)
-    # Absent : la valeur enregistrée est conservée.
+    # Absents : les valeurs enregistrées sont conservées.
     zone_livraison_km: float | None = Field(default=None, gt=0, le=1000)
+    max_livraisons_en_cours: int | None = Field(default=None, gt=0, le=100)
 
 
 class InternalEvent(BaseModel):
@@ -266,6 +268,7 @@ def _parametres_out(db: Session) -> dict:
         DISTANCE_MAX_KM_KEY: valeurs[DISTANCE_MAX_KM_KEY],
         ZONE_LIVRAISON_KM_KEY: valeurs[ZONE_LIVRAISON_KM_KEY],
         OBJECTIF_LIVRAISONS_JOUR_KEY: int(valeurs[OBJECTIF_LIVRAISONS_JOUR_KEY]),
+        MAX_LIVRAISONS_EN_COURS_KEY: int(valeurs[MAX_LIVRAISONS_EN_COURS_KEY]),
     }
 
 

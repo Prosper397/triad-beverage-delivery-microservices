@@ -60,7 +60,7 @@ Chaque service a ses propres routes et son propre port. Les trois partagent une 
 | Authentification | JWT et 2FA par code à 6 chiffres (TOTP, via pyotp) | Compatible avec les applications d'authentification, sans dépendre d'un service SMS payant |
 | Vérification de distance | Formule de Haversine côté serveur, cartes OpenStreetMap (Leaflet) | Le calcul reste fiable et testable ; les cartes sont libres, sans clé API ni facturation |
 | Communication inter-services | HTTP interne signé en HMAC avec horodatage | Les événements du client et de l'agent atteignent le manager sans dépendre d'un courtier de messages |
-| Administration gestionnaire | CRUD produits et points de dépôt, paramètres métier stockés en base | Le gestionnaire pilote le catalogue, les dépôts et les règles (zone de livraison, distance de confirmation, objectif) sans redéploiement |
+| Administration gestionnaire | CRUD produits et points de dépôt, paramètres métier stockés en base | Le gestionnaire pilote le catalogue, les dépôts et les règles (zone de livraison, distance de confirmation, plafond par agent, objectif) sans redéploiement |
 | Images produits | Photos libres stockées en local, mapping JSON et visuel par défaut | Pas de hotlinking, licences tracées dans `docs/CREDITS.md`, fallback pour les produits sans photo |
 | Temps réel | WebSocket | Les nouvelles ventes apparaissent sur le dashboard sans recharger la page |
 | Interfaces | React + Vite + Tailwind, servies par Nginx | Trois espaces connectés aux API, avec géolocalisation du navigateur |
@@ -217,6 +217,8 @@ Deux règles de distance, modifiables par le gestionnaire dans « Paramètres »
 
 - **Client** : il doit se trouver dans la zone de livraison du dépôt (`zone_livraison_km`, 10 km par défaut). Sa position est obligatoire et devient l'adresse de livraison.
 - **Agent** : il confirme la livraison à 1 km au plus du client (`distance_max_km`), ou du dépôt si la commande n'a pas de position.
+
+L'agent choisit ses livraisons, triées du dépôt le plus proche au plus lointain s'il partage sa position. Il ne peut pas en avoir plus de 3 en cours (`max_livraisons_en_cours`), et une commande ne peut être prise que par un seul agent.
 
 En local, ouvrez les DevTools du navigateur → **Sensors / Capteurs** → **Location**, puis utilisez `6.1319` / `1.2228` (latitude / longitude du dépôt de démo).
 

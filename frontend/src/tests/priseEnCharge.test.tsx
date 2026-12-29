@@ -4,7 +4,7 @@ import { beforeEach, expect, test } from 'vitest'
 
 import App from '@/App'
 import { writeToken } from '@/api'
-import type { Livraison } from '@/types'
+import type { Livraison, ObjectifsAgent } from '@/types'
 
 import { COCA, jeton, quand, recues } from './fausseApi'
 
@@ -21,6 +21,8 @@ const LIVRAISON: Livraison = {
   depot_longitude: 1.22,
   latitude: null,
   longitude: null,
+  distance_agent_depot_km: null,
+  distance_depot_client_km: null,
   lignes: [{ produit_id: 1, quantite: 2, prix_unitaire: 400 }],
 }
 
@@ -85,4 +87,28 @@ test('un refus remet la livraison à sa place et prévient l’agent', async () 
   expect(onglet(/Ma tournée/).textContent).not.toContain('1')
   // Un envoi n'est jamais relancé.
   expect(recues.filter(({ cle }) => cle.startsWith('POST'))).toHaveLength(1)
+})
+
+test('au plafond, la prise en charge est bloquée et expliquée', async () => {
+  const enCours = [61, 62, 63].map((id) => ({ ...LIVRAISON, id, statut: 'en_cours' }))
+  quand('GET /agent/tournee', { corps: enCours })
+  quand('GET /agent/objectifs', {
+    corps: {
+      date: '2026-12-29',
+      ventes_jour: 0,
+      chiffre_affaires_jour: 0,
+      livraisons_faites_jour: 0,
+      livraisons_en_cours: 3,
+      max_livraisons_en_cours: 3,
+      objectif_livraisons: 12,
+      pourcentage_objectif: 0,
+    } satisfies ObjectifsAgent,
+  })
+  render(<App />)
+
+  const explication = await screen.findByText(/^Vous avez déjà 3 livraisons en cours\./)
+  const bouton = screen.getByRole<HTMLButtonElement>('button', { name: 'Prendre en charge' })
+  expect(bouton.disabled).toBe(true)
+  const raison = document.getElementById(bouton.getAttribute('aria-describedby') ?? '')
+  expect(raison?.contains(explication)).toBe(true)
 })

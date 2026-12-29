@@ -1,4 +1,12 @@
-import { CircleUserRound, MapPinned, Ruler, ShieldCheck, ShieldOff, Target } from 'lucide-react'
+import {
+  CircleUserRound,
+  Layers,
+  MapPinned,
+  Ruler,
+  ShieldCheck,
+  ShieldOff,
+  Target,
+} from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { managerApiRoutes } from '@/api'
@@ -28,6 +36,7 @@ function ReglesForm({ initiales }: { initiales: ParametresGestion }) {
   const [distance, setDistance] = useState(String(initiales.distance_max_km))
   const [zone, setZone] = useState(String(initiales.zone_livraison_km))
   const [objectif, setObjectif] = useState(String(initiales.objectif_livraisons_jour))
+  const [plafond, setPlafond] = useState(String(initiales.max_livraisons_en_cours))
   const [actuels, setActuels] = useState(initiales)
   const [soumis, setSoumis] = useState(false)
   const { enCours, erreur, executer } = useAction('Enregistrement impossible.')
@@ -35,24 +44,28 @@ function ReglesForm({ initiales }: { initiales: ParametresGestion }) {
   const km = lireKm(distance)
   const zoneKm = lireKm(zone)
   const nombre = Number(objectif)
+  const maximum = Number(plafond)
   const kmValide = estDistanceValide(km)
   const zoneValide = estDistanceValide(zoneKm)
+  const plafondValide = Number.isInteger(maximum) && maximum >= 1 && maximum <= 100
   const objectifValide = Number.isInteger(nombre) && nombre >= 1 && nombre <= 1_000
 
   async function enregistrer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSoumis(true)
-    if (!zoneValide || !kmValide || !objectifValide) return
+    if (!zoneValide || !kmValide || !objectifValide || !plafondValide) return
     await executer(async () => {
       const enregistres = await managerApiRoutes.enregistrerParametres({
         distance_max_km: km,
         zone_livraison_km: zoneKm,
         objectif_livraisons_jour: nombre,
+        max_livraisons_en_cours: maximum,
       })
       setActuels(enregistres)
       setDistance(String(enregistres.distance_max_km))
       setZone(String(enregistres.zone_livraison_km))
       setObjectif(String(enregistres.objectif_livraisons_jour))
+      setPlafond(String(enregistres.max_livraisons_en_cours))
       toast('C’est enregistré ! Les nouvelles règles sont appliquées.')
     })
   }
@@ -94,6 +107,25 @@ function ReglesForm({ initiales }: { initiales: ParametresGestion }) {
             </p>
             <p className="rounded-xl bg-surface px-3 py-2 text-sm text-slate-700">
               Actuellement : <strong>{formatDistance(actuels.distance_max_km)}</strong>.
+            </p>
+          </div>
+        </Card>
+        <Card>
+          <CardHeader icon={Layers} title="Livraisons en même temps" />
+          <div className="mt-4 space-y-3">
+            <Input
+              label="Livraisons en cours par agent (maximum)"
+              inputMode="numeric"
+              value={plafond}
+              onChange={(event) => setPlafond(event.target.value)}
+              error={soumis && !plafondValide ? 'Saisissez un nombre entier entre 1 et 100.' : null}
+            />
+            <p className="text-sm leading-relaxed text-slate-600">
+              Un agent qui atteint ce nombre doit terminer une livraison avant d’en prendre une
+              autre.
+            </p>
+            <p className="rounded-xl bg-surface px-3 py-2 text-sm text-slate-700">
+              Actuellement : <strong>{actuels.max_livraisons_en_cours}</strong> au maximum.
             </p>
           </div>
         </Card>
@@ -153,7 +185,7 @@ export function ParametresPage() {
           resource={parametres}
           skeleton={
             <SkeletonGroup className="grid gap-6 lg:grid-cols-2">
-              {[0, 1].map((index) => (
+              {[0, 1, 2, 3].map((index) => (
                 <Card key={index}>
                   <Skeleton className="h-10 w-48" />
                   <Skeleton className="mt-6 h-11" />

@@ -33,6 +33,9 @@ export interface Livraison extends Commande {
   depot_longitude: number | null
   latitude: number | null
   longitude: number | null
+  /** Connue seulement pour les livraisons disponibles, si l'agent est localisé. */
+  distance_agent_depot_km: number | null
+  distance_depot_client_km: number | null
   lignes: LigneLivraison[]
 }
 
@@ -42,6 +45,7 @@ export interface ObjectifsAgent {
   chiffre_affaires_jour: number
   livraisons_faites_jour: number
   livraisons_en_cours: number
+  max_livraisons_en_cours: number
   objectif_livraisons: number
   pourcentage_objectif: number
 }

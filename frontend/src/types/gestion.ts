@@ -76,4 +76,5 @@ export interface ParametresGestion {
   /** Rayon autour du dépôt où un client peut commander. */
   zone_livraison_km: number
   objectif_livraisons_jour: number
+  max_livraisons_en_cours: number
 }

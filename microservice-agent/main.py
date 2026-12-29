@@ -1,18 +1,19 @@
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
+from common.attribution import attribuer_livraison
 from common.database import get_db
 from common.geocoding import register_geocoding_routes
 from common.haversine import distance_km
 from common.internal_client import publish_event
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
-from common.parametres import distance_max_km, objectif_livraisons_jour
+from common.parametres import distance_max_km, max_livraisons_en_cours, objectif_livraisons_jour
 from common.security import (
     create_access_token,
     decode_token,
@@ -199,6 +200,7 @@ def objectifs_du_jour(user: Utilisateur = Depends(require_role("agent")), db: Se
         "chiffre_affaires_jour": float(ca or 0),
         "livraisons_faites_jour": faites,
         "livraisons_en_cours": int(en_cours or 0),
+        "max_livraisons_en_cours": max_livraisons_en_cours(db),
         "objectif_livraisons": objectif,
         "pourcentage_objectif": pourcentage,
     }
@@ -231,12 +233,34 @@ def ma_tournee(user: Utilisateur = Depends(require_role("agent")), db: Session =
 
 
 @app.get("/livraisons/disponibles")
-def livraisons_disponibles(user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
+def livraisons_disponibles(
+    latitude: float | None = Query(default=None, ge=-90, le=90),
+    longitude: float | None = Query(default=None, ge=-180, le=180),
+    user: Utilisateur = Depends(require_role("agent")),
+    db: Session = Depends(get_db),
+):
+    """Commandes à prendre, du dépôt le plus proche au plus lointain si la position est connue."""
+    if (latitude is None) != (longitude is None):
+        raise HTTPException(status_code=400, detail="Latitude et longitude doivent être fournies ensemble")
     livraisons = db.scalars(
         select(Livraison).where(Livraison.statut == "en_attente", Livraison.agent_id.is_(None))
         .order_by(Livraison.date_heure.asc())
     ).all()
-    return [_serialize_livraison(v, db) for v in livraisons]
+    lignes = [_serialize_livraison(v, db) for v in livraisons]
+    if latitude is None or longitude is None:
+        return lignes
+    for ligne in lignes:
+        ligne["distance_agent_depot_km"] = _distance_ou_none(
+            latitude, longitude, ligne["depot_latitude"], ligne["depot_longitude"]
+        )
+    # Tri stable : à distance égale, la commande la plus ancienne reste devant.
+    lignes.sort(
+        key=lambda ligne: (
+            ligne["distance_agent_depot_km"] is None,
+            ligne["distance_agent_depot_km"] or 0,
+        )
+    )
+    return lignes
 
 
 @app.get("/livraisons/terminees")
@@ -257,15 +281,9 @@ def livraisons_terminees(user: Utilisateur = Depends(require_role("agent")), db:
 
 @app.post("/livraisons/{livraison_id}/prendre")
 async def prendre_livraison(livraison_id: int, user: Utilisateur = Depends(require_role("agent")), db: Session = Depends(get_db)):
-    livraison = db.get(Livraison, livraison_id)
-    if not livraison:
-        raise HTTPException(status_code=404, detail="Livraison introuvable")
-    if livraison.agent_id and livraison.agent_id != user.id:
-        raise HTTPException(status_code=400, detail="Livraison déjà prise")
-    livraison.agent_id = user.id
-    livraison.statut = "en_cours"
-    db.commit()
-    db.refresh(livraison)
+    livraison, _ = attribuer_livraison(
+        db, livraison_id, user.id, plafond=max_livraisons_en_cours(db)
+    )
 
     await publish_event(
         {
@@ -393,6 +411,12 @@ def list_points_depot(user: Utilisateur = Depends(require_role("agent")), db: Se
     return [{"id": d.id, "nom": d.nom, "adresse": d.adresse, "latitude": d.latitude, "longitude": d.longitude} for d in depots]
 
 
+def _distance_ou_none(lat1, lon1, lat2, lon2) -> float | None:
+    if None in (lat1, lon1, lat2, lon2):
+        return None
+    return round(distance_km(lat1, lon1, lat2, lon2), 3)
+
+
 def _serialize_livraison(v: Livraison, db: Session) -> dict:
     depot = db.get(PointDepot, v.point_depot_id) if v.point_depot_id else None
     lignes = db.scalars(select(LigneLivraison).where(LigneLivraison.livraison_id == v.id)).all()
@@ -407,6 +431,14 @@ def _serialize_livraison(v: Livraison, db: Session) -> dict:
         "depot_longitude": depot.longitude if depot else None,
         "latitude": v.latitude,
         "longitude": v.longitude,
+        # Renseignée seulement pour les livraisons disponibles, avec la position de l'agent.
+        "distance_agent_depot_km": None,
+        "distance_depot_client_km": _distance_ou_none(
+            depot.latitude if depot else None,
+            depot.longitude if depot else None,
+            v.latitude,
+            v.longitude,
+        ),
         "montant_percu": float(v.montant_percu or 0),
         "date_heure": v.date_heure.isoformat() if v.date_heure else None,
         "lignes": [
