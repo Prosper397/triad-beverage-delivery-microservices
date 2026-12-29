@@ -1,5 +1,6 @@
 import type {
   AgentGestion,
+  Assignation,
   BeverageSplit,
   ClientGestion,
   DailySales,
@@ -33,6 +34,9 @@ export const managerApiRoutes = {
     get<ProfitableDepot[]>('/points-depot/rentables', options),
   // Requête la plus lente de l'API (détail de 200 livraisons) : délai allongé.
   sales: (options?: OptionsLecture) => get<Sale[]>('/ventes', { ...options, timeout: 45_000 }),
+
+  assigner: (livraisonId: number, agentId: number) =>
+    post<Assignation>(`/livraisons/${livraisonId}/assigner`, { agent_id: agentId }),
 
   clients: (options?: OptionsLecture) => get<ClientGestion[]>('/clients', options),
   agents: (options?: OptionsLecture) => get<AgentGestion[]>('/agents', options),

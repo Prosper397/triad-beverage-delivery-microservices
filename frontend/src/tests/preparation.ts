@@ -32,6 +32,12 @@ vi.stubGlobal('matchMedia', () => ({
   removeEventListener: () => undefined,
 }))
 Element.prototype.scrollIntoView = () => undefined
+HTMLDialogElement.prototype.showModal = function showModal() {
+  this.open = true
+}
+HTMLDialogElement.prototype.close = function close() {
+  this.open = false
+}
 window.scrollTo = () => undefined
 
 beforeEach(() => {

@@ -26,8 +26,12 @@ endif
 :Enregistrer la livraison\n(statut en_attente);
 :Publier l’événement commande_creee\nvers le dashboard manager;
 |Agent livreur|
-:Consulter les commandes en attente;
-:Prendre la commande en charge;
+if (assignée par le manager ?) then (oui)
+  :Recevoir la commande dans sa tournée;
+else (non)
+  :Consulter les commandes en attente\n(dépôts les plus proches d’abord);
+  :Prendre la commande en charge\n(3 en cours au maximum);
+endif
 |Système|
 :Mettre le statut à en_cours;
 :Publier l’événement livraison_statut\nvers le dashboard manager;

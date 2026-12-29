@@ -1,16 +1,19 @@
-import { Bike, CircleCheck, Clock, SearchX, Truck } from 'lucide-react'
+import { Bike, CircleCheck, Clock, SearchX, Truck, UserRoundCheck } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { DataTable } from '@/components/ui/DataTable'
+import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { SearchInput } from '@/components/ui/Field'
 import { ResourceView } from '@/components/ui/ResourceView'
 import { StatCard } from '@/components/ui/StatCard'
 import { Tabs } from '@/components/ui/Tabs'
+import { useToast } from '@/components/ui/toastContext'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import type { Sale } from '@/types'
 
+import { AssignerModal } from '../components/AssignerModal'
 import { ExportCsvButton } from '../components/ExportCsvButton'
 import { PageHeader } from '../components/PageHeader'
 import { VENTES_COLUMNS } from '../components/ventesColumns'
@@ -22,6 +25,8 @@ export function LivraisonsPage() {
   const { ventes } = useManagerContext()
   const [statut, setStatut] = useState<Filtre>('tous')
   const [recherche, setRecherche] = useState('')
+  const [aAssigner, setAAssigner] = useState<Sale | null>(null)
+  const toast = useToast()
   const rechercheStable = useDebouncedValue(recherche)
 
   const compte = useMemo(() => {
@@ -46,6 +51,28 @@ export function LivraisonsPage() {
       ].some((valeur) => valeur.toLowerCase().includes(terme))
     })
   }, [ventes.data, statut, rechercheStable])
+
+  // Après le statut : l'action reste visible sans défiler sur mobile.
+  const colonnes = useMemo<Column<Sale>[]>(
+    () =>
+      VENTES_COLUMNS.toSpliced(2, 0, {
+        key: 'action',
+        header: 'Action',
+        render: (vente) =>
+          vente.statut === 'en_attente' ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={UserRoundCheck}
+              aria-label={`Assigner la livraison #${vente.id}`}
+              onClick={() => setAAssigner(vente)}
+            >
+              Assigner
+            </Button>
+          ) : null,
+      }),
+    [],
+  )
 
   const nombre = (valeur: number) => (ventes.data ? String(valeur) : null)
 
@@ -105,10 +132,10 @@ export function LivraisonsPage() {
                 <DataTable
                   label="Livraisons"
                   rows={lignes}
-                  columns={VENTES_COLUMNS}
+                  columns={colonnes}
                   rowKey={(vente) => vente.id}
                   initialSort={{ key: 'date', descending: true }}
-                  minWidth="min-w-[62rem]"
+                  minWidth="min-w-[70rem]"
                   empty={
                     <EmptyState
                       icon={SearchX}
@@ -134,6 +161,18 @@ export function LivraisonsPage() {
           </ResourceView>
         </Tabs>
       </Card>
+      {aAssigner ? (
+        <AssignerModal
+          livraison={aAssigner}
+          onClose={() => setAAssigner(null)}
+          onAssigned={({ message, avertissement }) => {
+            setAAssigner(null)
+            toast(message)
+            if (avertissement) toast(avertissement, 'info')
+            void ventes.reload()
+          }}
+        />
+      ) : null}
     </>
   )
 }

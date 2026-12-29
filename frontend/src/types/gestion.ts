@@ -70,6 +70,15 @@ export interface AgentGestion {
   derniere_livraison: string | null
 }
 
+export interface Assignation {
+  id: number
+  statut: string
+  agent_id: number
+  message: string
+  /** L'agent dépasse le nombre conseillé de livraisons en cours. */
+  avertissement: string | null
+}
+
 export interface ParametresGestion {
   /** Rayon autour du client pour confirmer une livraison. */
   distance_max_km: number

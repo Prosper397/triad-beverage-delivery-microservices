@@ -218,7 +218,7 @@ Deux règles de distance, modifiables par le gestionnaire dans « Paramètres »
 - **Client** : il doit se trouver dans la zone de livraison du dépôt (`zone_livraison_km`, 10 km par défaut). Sa position est obligatoire et devient l'adresse de livraison.
 - **Agent** : il confirme la livraison à 1 km au plus du client (`distance_max_km`), ou du dépôt si la commande n'a pas de position.
 
-L'agent choisit ses livraisons, triées du dépôt le plus proche au plus lointain s'il partage sa position. Il ne peut pas en avoir plus de 3 en cours (`max_livraisons_en_cours`), et une commande ne peut être prise que par un seul agent.
+L'agent choisit ses livraisons, triées du dépôt le plus proche au plus lointain s'il partage sa position. Il ne peut pas en avoir plus de 3 en cours (`max_livraisons_en_cours`), et une commande ne peut être prise que par un seul agent. Le gestionnaire peut aussi assigner une livraison en attente depuis la page Livraisons ; il est averti si l'agent dépasse ce maximum, sans être bloqué.
 
 En local, ouvrez les DevTools du navigateur → **Sensors / Capteurs** → **Location**, puis utilisez `6.1319` / `1.2228` (latitude / longitude du dépôt de démo).
 

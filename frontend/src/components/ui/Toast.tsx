@@ -79,7 +79,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback<ShowToast>((message, tone = 'success') => {
     nextId.current += 1
     const toast = { id: nextId.current, message, tone }
-    setToasts((courants) => [...courants, toast].slice(-MAX_TOASTS))
+    // Le même message peut arriver par la réponse du serveur et par le temps réel.
+    setToasts((courants) =>
+      [...courants.filter((affiche) => affiche.message !== message), toast].slice(-MAX_TOASTS),
+    )
   }, [])
 
   return (

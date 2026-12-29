@@ -38,6 +38,7 @@ rectangle "Système Triad-Beverage-Delivery" {
   usecase "Gérer les comptes\nutilisateurs" as UC16
   usecase "Modifier les paramètres\nmétier" as UC17
   usecase "Consulter toutes\nles livraisons" as UC18
+  usecase "Assigner une livraison\nà un agent" as UC25
   usecase "Consulter le tableau\nde bord (KPI, graphiques,\nmeilleur dépôt)" as UC20
   usecase "Exporter les ventes\nen CSV" as UC21
   usecase "Recevoir les événements\nen temps réel (WebSocket)" as UC22
@@ -65,6 +66,7 @@ M -- UC15
 M -- UC16
 M -- UC17
 M -- UC18
+M -- UC25
 M -- UC20
 M -- UC21
 
@@ -74,6 +76,7 @@ UC11 .> UC12 : <<include>>
 UC11 .> UC23 : <<include>>
 UC11 .> UC13 : <<include>>
 UC2 .> UC1 : <<extend>>
+UC25 .> UC18 : <<extend>>
 UC5 .> UC24 : <<include>>
 UC20 .> UC22 : <<include>>
 UC12 -- G

@@ -6,6 +6,7 @@ import { ErreurSection } from '@/components/erreurs/ErreurSection'
 import { AppHeader, type NavSection } from '@/components/layout/AppHeader'
 import type { ClientALivrer } from '@/components/maps/reperes'
 import { useApiResource } from '@/hooks/useApiResource'
+import { usePeriodicRefresh } from '@/hooks/usePeriodicRefresh'
 import type { Coordonnees, Depot } from '@/types'
 
 import { AgentObjectifsCard } from '../components/AgentObjectifsCard'
@@ -20,6 +21,8 @@ const SECTIONS: readonly NavSection[] = [
   { href: '#vente', label: 'Saisir une vente', icon: ShoppingCart },
   { href: '#ventes', label: 'Mes ventes', icon: Receipt },
 ]
+
+const REFRESH_INTERVAL_MS = 30_000
 
 export function AgentHomePage() {
   const profil = useApiResource(agentApiRoutes.me)
@@ -91,6 +94,11 @@ export function AgentHomePage() {
       reloadVentes(),
     ])
   }, [reloadObjectifs, reloadTournee, reloadDisponibles, reloadTerminees, reloadVentes])
+
+  // Une livraison assignée par le gestionnaire apparaît sans recharger la page.
+  usePeriodicRefresh(() => {
+    void Promise.all([reloadObjectifs(), reloadTournee(), reloadDisponibles()])
+  }, REFRESH_INTERVAL_MS)
 
   return (
     <div className="min-h-dvh">

@@ -61,6 +61,7 @@ const GUIDES: Record<Role, GuideContenu> = {
     astuces: [
       'Votre position est vérifiée au moment de confirmer : restez près du client.',
       'Le nombre de livraisons en même temps est limité : terminez-en une pour en prendre une autre.',
+      'Le gestionnaire peut aussi vous confier une livraison : elle arrive dans « Ma tournée ».',
       'Un client achète sans avoir commandé ? Utilisez « Saisir une vente ».',
     ],
   },
@@ -73,7 +74,8 @@ const GUIDES: Record<Role, GuideContenu> = {
       },
       {
         titre: 'Suivez les livraisons',
-        texte: 'Filtrez par statut et téléchargez la liste pour Excel.',
+        texte:
+          'Assignez une commande en attente à un agent, filtrez par statut, exportez pour Excel.',
       },
       {
         titre: 'Gérez le catalogue et les dépôts',

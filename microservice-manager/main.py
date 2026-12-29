@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
+from common.attribution import attribuer_livraison
 from common.database import get_db
 from common.geocoding import register_geocoding_routes
 from common.internal import verify_internal_request
@@ -20,6 +21,7 @@ from common.parametres import (
     ZONE_LIVRAISON_KM_KEY,
     enregistrer_parametres,
     lire_parametres,
+    max_livraisons_en_cours,
 )
 from common.security import (
     create_access_token,
@@ -154,6 +156,10 @@ class ParametresPayload(BaseModel):
     # Absents : les valeurs enregistrées sont conservées.
     zone_livraison_km: float | None = Field(default=None, gt=0, le=1000)
     max_livraisons_en_cours: int | None = Field(default=None, gt=0, le=100)
+
+
+class AssignationPayload(BaseModel):
+    agent_id: int
 
 
 class InternalEvent(BaseModel):
@@ -569,6 +575,47 @@ def list_ventes(user: Utilisateur = Depends(require_role("manager")), db: Sessio
             }
         )
     return result
+
+
+@app.post("/livraisons/{livraison_id}/assigner")
+async def assigner_livraison(
+    livraison_id: int,
+    payload: AssignationPayload,
+    user: Utilisateur = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
+    """Confie une livraison en attente à un agent.
+
+    Le plafond de l'agent n'est pas bloquant ici : le gestionnaire est averti
+    mais garde la décision.
+    """
+    agent = db.get(Utilisateur, payload.agent_id)
+    if not agent or agent.role != "agent":
+        raise HTTPException(status_code=404, detail="Agent introuvable")
+    livraison, en_cours = attribuer_livraison(db, livraison_id, agent.id)
+
+    plafond = max_livraisons_en_cours(db)
+    message = f"Livraison #{livraison.id} assignée à {agent.nom}"
+    # Le dashboard est servi par ce service : diffusion directe, sans canal HTTP.
+    await ws_manager.broadcast(
+        {
+            "type": "livraison_statut",
+            "livraison_id": livraison.id,
+            "message": message,
+            "data": {"statut": livraison.statut, "agent_id": agent.id},
+        }
+    )
+    return {
+        "id": livraison.id,
+        "statut": livraison.statut,
+        "agent_id": agent.id,
+        "message": message,
+        "avertissement": (
+            f"{agent.nom} a maintenant {en_cours} livraisons en cours (maximum conseillé : {plafond})."
+            if en_cours > plafond
+            else None
+        ),
+    }
 
 
 @app.get("/agents")
