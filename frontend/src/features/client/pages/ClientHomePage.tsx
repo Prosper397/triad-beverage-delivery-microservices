@@ -2,6 +2,7 @@ import { MapPin, ReceiptText, SearchX, ShoppingBasket, Wine } from 'lucide-react
 import { useMemo, useState } from 'react'
 
 import { clientApiRoutes } from '@/api'
+import { ErreurSection } from '@/components/erreurs/ErreurSection'
 import { AppHeader, type NavSection } from '@/components/layout/AppHeader'
 import { FiltreCatalogue } from '@/components/produits/FiltreCatalogue'
 import { Button } from '@/components/ui/Button'
@@ -160,29 +161,35 @@ export function ClientHomePage() {
         </section>
 
         <aside className="min-w-0 space-y-6 lg:row-span-2" aria-label="Panier et livraison">
-          <PanierCard
-            lignes={panier.lignes}
-            total={total}
-            onChange={panier.ajuster}
-            onVider={panier.vider}
-          />
-          <LivraisonPanel
-            depots={depots}
-            lignes={panier.lignes}
-            total={total}
-            depotChoisi={depotChoisi}
-            onDepotChoisi={setDepotChoisi}
-            position={position}
-            onPosition={setPosition}
-            onCommandePassee={() => {
-              panier.vider()
-              void commandes.reload()
-            }}
-          />
+          <ErreurSection nom="Mon panier">
+            <PanierCard
+              lignes={panier.lignes}
+              total={total}
+              onChange={panier.ajuster}
+              onVider={panier.vider}
+            />
+          </ErreurSection>
+          <ErreurSection nom="Point de dépôt" cle={depots.data}>
+            <LivraisonPanel
+              depots={depots}
+              lignes={panier.lignes}
+              total={total}
+              depotChoisi={depotChoisi}
+              onDepotChoisi={setDepotChoisi}
+              position={position}
+              onPosition={setPosition}
+              onCommandePassee={() => {
+                panier.vider()
+                void commandes.reload()
+              }}
+            />
+          </ErreurSection>
         </aside>
 
         <div className="min-w-0">
-          <CommandesCard commandes={commandes} />
+          <ErreurSection nom="Mes commandes" cle={commandes.data}>
+            <CommandesCard commandes={commandes} />
+          </ErreurSection>
         </div>
         {articles > 0 ? (
           <a

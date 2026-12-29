@@ -1,5 +1,7 @@
 import { AxiosError, create, isCancel, type AxiosInstance } from 'axios'
 
+import { journaliserErreurApi } from '@/utils/journal'
+
 import { ApiError, NetworkError, ValidationError } from './errors'
 import { MESSAGE_INTERNET, MESSAGE_SAISIE, MESSAGE_SERVEUR, traduireMessage } from './messages'
 import { AUTH_UNAUTHORIZED_EVENT, clearToken, readToken } from './session'
@@ -60,7 +62,14 @@ export function createHttpClient(baseURL: string): AxiosInstance {
         clearToken()
         window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT))
       }
-      return Promise.reject(toApiError(error))
+      const erreurApi = toApiError(error)
+      journaliserErreurApi({
+        methode: error.config?.method?.toUpperCase() ?? '',
+        endpoint: `${baseURL}${error.config?.url ?? ''}`,
+        statut: erreurApi.status,
+        message: erreurApi.message,
+      })
+      return Promise.reject(erreurApi)
     },
   )
 

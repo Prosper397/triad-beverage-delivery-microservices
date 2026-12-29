@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
+import { ErreurPage } from '@/components/erreurs/ErreurPage'
 import { PageSkeleton } from '@/components/ui/Skeleton'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { TwoFactorPage } from '@/features/auth/pages/TwoFactorPage'
@@ -47,36 +48,39 @@ function HomeRedirect() {
 }
 
 export function AppRoutes() {
+  const { pathname } = useLocation()
   return (
-    <Suspense fallback={<PageSkeleton entete />}>
-      <Routes>
-        <Route path="/" element={<HomeRedirect />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/2fa" element={<TwoFactorPage />} />
+    <ErreurPage cle={pathname}>
+      <Suspense fallback={<PageSkeleton entete />}>
+        <Routes>
+          <Route path="/" element={<HomeRedirect />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/2fa" element={<TwoFactorPage />} />
 
-        <Route element={<RequireRole roles={['client']} />}>
-          <Route path="/client" element={<ClientHomePage />} />
-        </Route>
-
-        <Route element={<RequireRole roles={['agent']} />}>
-          <Route path="/agent" element={<AgentHomePage />} />
-        </Route>
-
-        <Route element={<RequireRole roles={['manager']} />}>
-          <Route path="/manager" element={<ManagerLayout />}>
-            <Route index element={<ManagerHomePage />} />
-            <Route path="livraisons" element={<LivraisonsPage />} />
-            <Route path="agents" element={<AgentsPage />} />
-            <Route path="clients" element={<ClientsPage />} />
-            <Route path="produits" element={<ProduitsPage />} />
-            <Route path="depots" element={<DepotsPage />} />
-            <Route path="parametres" element={<ParametresPage />} />
+          <Route element={<RequireRole roles={['client']} />}>
+            <Route path="/client" element={<ClientHomePage />} />
           </Route>
-        </Route>
 
-        <Route path="/unauthorized" element={<UnauthorizedPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </Suspense>
+          <Route element={<RequireRole roles={['agent']} />}>
+            <Route path="/agent" element={<AgentHomePage />} />
+          </Route>
+
+          <Route element={<RequireRole roles={['manager']} />}>
+            <Route path="/manager" element={<ManagerLayout />}>
+              <Route index element={<ManagerHomePage />} />
+              <Route path="livraisons" element={<LivraisonsPage />} />
+              <Route path="agents" element={<AgentsPage />} />
+              <Route path="clients" element={<ClientsPage />} />
+              <Route path="produits" element={<ProduitsPage />} />
+              <Route path="depots" element={<DepotsPage />} />
+              <Route path="parametres" element={<ParametresPage />} />
+            </Route>
+          </Route>
+
+          <Route path="/unauthorized" element={<UnauthorizedPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+    </ErreurPage>
   )
 }

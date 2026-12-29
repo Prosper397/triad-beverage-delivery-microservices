@@ -2,6 +2,7 @@ import { RotateCw } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
 import { managerApiRoutes } from '@/api'
+import { ErreurSection } from '@/components/erreurs/ErreurSection'
 import { Button } from '@/components/ui/Button'
 import { useApiResource } from '@/hooks/useApiResource'
 import { usePeriodicRefresh } from '@/hooks/usePeriodicRefresh'
@@ -73,17 +74,27 @@ export function ManagerHomePage() {
         }
       />
       <div className="space-y-4 sm:space-y-6">
-        <KpiCards summary={summary} />
+        <ErreurSection nom="Indicateurs" cle={summary.data}>
+          <KpiCards summary={summary} />
+        </ErreurSection>
         <div className="grid gap-4 sm:gap-6 xl:grid-cols-5">
           <div className="min-w-0 xl:col-span-3">
-            <SalesChartCard sales={sales7d} />
+            <ErreurSection nom="Ventes des 7 derniers jours" cle={sales7d.data}>
+              <SalesChartCard sales={sales7d} />
+            </ErreurSection>
           </div>
           <div className="min-w-0 xl:col-span-2">
-            <BoissonsChartCard drinks={drinks} produits={produits} />
+            <ErreurSection nom="Boissons les plus vendues" cle={drinks.data}>
+              <BoissonsChartCard drinks={drinks} produits={produits} />
+            </ErreurSection>
           </div>
         </div>
-        <BestDepotCard depots={depots} />
-        <RecentSalesTable sales={sales} />
+        <ErreurSection nom="Meilleur dépôt" cle={depots.data}>
+          <BestDepotCard depots={depots} />
+        </ErreurSection>
+        <ErreurSection nom="Dernières livraisons" cle={sales.data}>
+          <RecentSalesTable sales={sales} />
+        </ErreurSection>
       </div>
     </>
   )

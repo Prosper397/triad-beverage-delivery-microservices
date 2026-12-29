@@ -2,6 +2,7 @@ import { Map as MapIcon, PackageCheck, Receipt, ShoppingCart } from 'lucide-reac
 import { useCallback, useMemo, useState } from 'react'
 
 import { agentApiRoutes } from '@/api'
+import { ErreurSection } from '@/components/erreurs/ErreurSection'
 import { AppHeader, type NavSection } from '@/components/layout/AppHeader'
 import { useApiResource } from '@/hooks/useApiResource'
 import type { Coordonnees, Depot } from '@/types'
@@ -86,43 +87,53 @@ export function AgentHomePage() {
         tabIndex={-1}
         className="mx-auto max-w-7xl animate-page space-y-6 px-4 py-6 sm:px-6 lg:py-8"
       >
-        <AgentObjectifsCard
-          nom={profil.data?.nom ?? null}
-          objectifs={objectifs.data}
-          aLivrer={tournee.data?.length ?? null}
-          disponibles={disponibles.data?.length ?? null}
-          loading={objectifs.loading}
-          error={objectifs.error}
-          onRetry={() => {
-            void recharger()
-          }}
-        />
+        <ErreurSection nom="Objectifs du jour" cle={objectifs.data}>
+          <AgentObjectifsCard
+            nom={profil.data?.nom ?? null}
+            objectifs={objectifs.data}
+            aLivrer={tournee.data?.length ?? null}
+            disponibles={disponibles.data?.length ?? null}
+            loading={objectifs.loading}
+            error={objectifs.error}
+            onRetry={() => {
+              void recharger()
+            }}
+          />
+        </ErreurSection>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_25rem]">
           <div className="min-w-0 space-y-6">
-            <LivraisonsPanel
-              disponibles={disponibles}
-              tournee={tournee}
-              terminees={terminees}
-              nomsProduits={nomsProduits}
-              positionAgent={maPosition}
-              onChanged={recharger}
-            />
-            <VenteForm
-              produits={produits}
-              depots={depots}
-              onSaved={() => {
-                void recharger()
-              }}
-            />
+            <ErreurSection nom="Livraisons" cle={disponibles.data}>
+              <LivraisonsPanel
+                disponibles={disponibles}
+                tournee={tournee}
+                terminees={terminees}
+                nomsProduits={nomsProduits}
+                positionAgent={maPosition}
+                onChanged={recharger}
+              />
+            </ErreurSection>
+            <ErreurSection nom="Saisir une vente" cle={produits.data}>
+              <VenteForm
+                produits={produits}
+                depots={depots}
+                onSaved={() => {
+                  void recharger()
+                }}
+              />
+            </ErreurSection>
           </div>
           <div className="min-w-0 space-y-6">
-            <CartePanel
-              depots={depots}
-              depotsLivraisons={depotsLivraisons}
-              position={maPosition}
-              onPosition={setMaPosition}
-            />
-            <MesVentesCard ventes={ventes} />
+            <ErreurSection nom="Carte et trajet">
+              <CartePanel
+                depots={depots}
+                depotsLivraisons={depotsLivraisons}
+                position={maPosition}
+                onPosition={setMaPosition}
+              />
+            </ErreurSection>
+            <ErreurSection nom="Mes ventes directes" cle={ventes.data}>
+              <MesVentesCard ventes={ventes} />
+            </ErreurSection>
           </div>
         </div>
       </main>

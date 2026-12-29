@@ -16,6 +16,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
 import { managerApiRoutes } from '@/api'
+import { ErreurPage } from '@/components/erreurs/ErreurPage'
 import { AideButton } from '@/components/layout/AideButton'
 import { Logo } from '@/components/layout/Logo'
 import { SkipLink } from '@/components/layout/SkipLink'
@@ -221,9 +222,11 @@ export function ManagerLayout() {
         tabIndex={-1}
         className="mx-auto max-w-7xl animate-page px-4 py-6 sm:px-6 lg:py-8"
       >
-        <Suspense fallback={<PageSkeleton />}>
-          <Outlet context={contexte} />
-        </Suspense>
+        <ErreurPage cle={pathname}>
+          <Suspense fallback={<PageSkeleton />}>
+            <Outlet context={contexte} />
+          </Suspense>
+        </ErreurPage>
       </main>
 
       {menuOuvert ? (
