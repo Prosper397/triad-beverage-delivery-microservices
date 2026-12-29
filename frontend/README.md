@@ -35,16 +35,29 @@ OpenStreetMap.
 
 ```text
 src/
-  api/            clients HTTP, endpoints auth et manager, erreurs normalisées
-  auth/           contexte JWT, décodage, stockage, garde de routes, défi 2FA
-  components/     coquille d'espace, alertes, états de chargement
-  components/dashboard/  cartes KPI, graphiques, tableau et statut WebSocket
-  config/         lecture des URLs d'API
-  hooks/          chargement des ressources manager, socket temps réel
-  utils/          formats FCFA / dates, export CSV, liens OpenStreetMap
-  pages/          login, 2FA, dashboard manager, placeholders, 403, 404
+  api/            point d'entrée unique des appels HTTP (`@/api`) : clients, routes
+                  par service, erreurs typées (ApiError, NetworkError, ValidationError)
+  types/          types partagés par les trois espaces (`@/types`)
+  features/       un dossier par métier : pages, composants et hooks qui lui sont propres
+    auth/         session JWT, garde de routes, connexion, 2FA
+    client/       catalogue, panier, commande
+    agent/        tournée, carte, saisie de vente
+    manager/      tableau de bord, gestion, export CSV, temps réel
+  components/
+    ui/           présentation pure, sans logique métier
+    layout/       en-tête, aide, choix du thème
+    maps/         carte OpenStreetMap et repères
+    produits/     visuels et filtres du catalogue
+    livraisons/   statut d'une livraison
+  hooks/          hooks communs : ressource d'API, envoi, panier, itinéraire
+  utils/          fonctions pures : formats, distances, thème
   routes/         table de routage
 ```
+
+Les dépendances vont dans un seul sens : `features` → `components`, `hooks` →
+`api`, `utils`, `types`. Une feature n'importe jamais une autre feature, sauf `auth`.
+Les règles métier vivent dans les hooks et les fonctions pures ; les composants
+affichent. `@/` désigne `src/`.
 
 ## État actuel
 

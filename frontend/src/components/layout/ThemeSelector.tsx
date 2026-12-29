@@ -1,7 +1,7 @@
 import { Palette } from 'lucide-react'
 import { useId } from 'react'
 
-import { choisirTheme, THEMES, useTheme } from '../../utils/theme'
+import { choisirTheme, THEMES, useTheme } from '@/utils/theme'
 
 /** Choix de l'ambiance. Boutons radio natifs : flèches du clavier et focus inclus. */
 export function ThemeSelector({ className = '' }: { className?: string }) {

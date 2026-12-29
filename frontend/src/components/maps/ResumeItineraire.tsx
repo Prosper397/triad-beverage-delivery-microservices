@@ -1,7 +1,7 @@
 import { Clock, Route } from 'lucide-react'
 
-import { formatDistance, formatDuree } from '../../utils/format'
-import { Badge } from '../ui/Badge'
+import { Badge } from '@/components/ui/Badge'
+import { formatDistance, formatDuree } from '@/utils/format'
 
 /** Distance (m) et durée (s) renvoyées par l'API d'itinéraire. */
 export function ResumeItineraire({

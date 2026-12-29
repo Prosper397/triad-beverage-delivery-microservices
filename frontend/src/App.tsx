@@ -1,8 +1,8 @@
 import { BrowserRouter } from 'react-router-dom'
 
-import { AuthProvider } from './auth/AuthContext'
-import { ToastProvider } from './components/ui/Toast'
-import { AppRoutes } from './routes/AppRoutes'
+import { ToastProvider } from '@/components/ui/Toast'
+import { AuthProvider } from '@/features/auth/AuthContext'
+import { AppRoutes } from '@/routes/AppRoutes'
 
 export default function App() {
   return (

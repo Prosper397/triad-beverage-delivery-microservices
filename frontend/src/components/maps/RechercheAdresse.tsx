@@ -1,21 +1,16 @@
 import { Search } from 'lucide-react'
 import { useState } from 'react'
 
-import { getErrorMessage } from '../../api/errors'
-import { FormAlert } from '../FormAlert'
-import { IconButton } from '../ui/Button'
-import { Input } from '../ui/Field'
-
-export interface AdresseTrouvee {
-  lat: number
-  lon: number
-  display_name: string
-}
+import { getErrorMessage } from '@/api'
+import { IconButton } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
+import { FormAlert } from '@/components/ui/FormAlert'
+import type { GeocodeResult } from '@/types'
 
 interface RechercheAdresseProps {
-  geocode: (q: string) => Promise<AdresseTrouvee>
+  geocode: (q: string) => Promise<GeocodeResult>
   /** `null` au lancement d'une recherche : le résultat précédent est périmé. */
-  onResultat: (adresse: AdresseTrouvee | null) => void
+  onResultat: (adresse: GeocodeResult | null) => void
 }
 
 /** Recherche d'adresse (OpenStreetMap) : l'API renvoie le meilleur résultat. */

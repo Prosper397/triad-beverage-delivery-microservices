@@ -1,95 +1,27 @@
-import { clientApi } from './index'
+import type {
+  Commande,
+  CommandeCreee,
+  CommandePayload,
+  Depot,
+  DistancePayload,
+  DistanceResult,
+  GeocodeResult,
+  Produit,
+  Profil,
+  RoutePayload,
+  RouteResult,
+} from '@/types'
+
+import { clientApi } from './clients'
 import { createRequests } from './requests'
-
-export interface Produit {
-  id: number
-  nom: string
-  type: string
-  prix: number
-  image_url: string | null
-}
-
-export interface PointDepot {
-  id: number
-  nom: string
-  adresse: string | null
-  latitude: number
-  longitude: number
-}
-
-export interface Commande {
-  id: number
-  statut: string
-  montant_percu: number
-  point_depot: string | null
-  date_heure: string | null
-}
-
-export interface ProfilClient {
-  id: number
-  nom: string
-  telephone: string
-  role: 'client'
-  deux_fa_actif: boolean
-}
-
-export interface DistanceResult {
-  distance_km: number
-  distance_max_km: number
-  autorise: boolean
-}
-
-export interface CommandeCreee {
-  id: number
-  statut: string
-  montant_total: number
-}
-
-export interface DistancePayload {
-  point_depot_id: number
-  latitude: number
-  longitude: number
-}
-
-export interface CommandePayload extends DistancePayload {
-  lignes: Array<{ produit_id: number; quantite: number }>
-}
-
-export interface GeocodeResult {
-  lat: number
-  lon: number
-  display_name: string
-}
-
-export interface ReverseGeocodeResult {
-  lat: number
-  lon: number
-  display_name: string
-}
-
-export interface RoutePoint {
-  lat: number
-  lon: number
-}
-
-export interface RouteGeometry {
-  type: 'LineString'
-  coordinates: Array<[number, number]>
-}
-
-export interface RouteResult {
-  geometry: RouteGeometry
-  distance: number
-  duration: number
-}
 
 const { get, post } = createRequests(clientApi)
 
 /** Endpoints exposés par microservice-client. */
 export const clientApiRoutes = {
-  me: () => get<ProfilClient>('/me'),
+  me: () => get<Profil>('/me'),
   produits: () => get<Produit[]>('/produits'),
-  pointsDepot: () => get<PointDepot[]>('/points-depot'),
+  pointsDepot: () => get<Depot[]>('/points-depot'),
   distanceCheck: (payload: DistancePayload) =>
     post<DistanceResult>('/distance/check', payload),
   creerCommande: (payload: CommandePayload) =>
@@ -97,8 +29,6 @@ export const clientApiRoutes = {
   mesCommandes: () => get<Commande[]>('/mes-commandes'),
   geocode: (q: string) =>
     get<GeocodeResult>(`/api/v1/geocode?q=${encodeURIComponent(q)}`),
-  reverse: (lat: number, lon: number) =>
-    get<ReverseGeocodeResult>(`/api/v1/reverse?lat=${lat}&lon=${lon}`),
-  route: (payload: { origin: RoutePoint; destination: RoutePoint }) =>
+  route: (payload: RoutePayload) =>
     post<RouteResult>('/api/v1/route', payload),
 }

@@ -1,147 +1,22 @@
-import { managerApi } from './index'
+import type {
+  AgentGestion,
+  BeverageSplit,
+  ClientGestion,
+  DailySales,
+  DashboardSummary,
+  Depot,
+  DepotPayload,
+  GeocodeResult,
+  ParametresGestion,
+  Produit,
+  ProduitPayload,
+  Profil,
+  ProfitableDepot,
+  Sale,
+} from '@/types'
+
+import { managerApi } from './clients'
 import { createRequests } from './requests'
-
-export interface BestAgent {
-  id: number
-  nom: string
-  livraisons: number
-  chiffre_affaires: number
-}
-
-export interface DashboardSummary {
-  chiffre_affaires_jour: number
-  chiffre_affaires_7j: number
-  evolution_7j_pct: number | null
-  livraisons_jour: number
-  livraisons_7j: number
-  livraisons_en_cours: number
-  meilleur_agent: BestAgent | null
-  nombre_agents: number
-  nombre_clients: number
-}
-
-export interface DailySales {
-  jour: string
-  chiffre_affaires: number
-}
-
-export interface BeverageSplit {
-  produit: string
-  quantite: number
-}
-
-export interface ProfitableDepot {
-  id: number
-  nom: string
-  adresse: string | null
-  chiffre_affaires: number
-  nb_livraisons: number
-}
-
-export interface Sale {
-  id: number
-  date_heure: string | null
-  statut: string
-  montant_percu: number
-  client_telephone: string
-  agent: string | null
-  point_depot: string | null
-  adresse: string | null
-  quantite: number
-  latitude: number | null
-  longitude: number | null
-}
-
-export interface ClientGestion {
-  id: number
-  nom: string
-  telephone: string
-  cree_le: string | null
-  nb_commandes: number
-  chiffre_affaires: number
-  derniere_commande: string | null
-}
-
-export interface AgentGestion {
-  id: number
-  nom: string
-  telephone: string
-  ventes_livrees: number
-  livraisons_en_cours: number
-  chiffre_affaires: number
-  derniere_livraison: string | null
-}
-
-export interface ProduitGestion {
-  id: number
-  nom: string
-  type: string
-  prix: number
-  image_url: string | null
-}
-
-export interface DepotGestion {
-  id: number
-  nom: string
-  adresse: string | null
-  latitude: number
-  longitude: number
-}
-
-export interface ParametresGestion {
-  distance_max_km: number
-  objectif_livraisons_jour: number
-}
-
-export interface ManagerProfil {
-  id: number
-  nom: string
-  telephone: string
-  role: string
-  deux_fa_actif: boolean
-}
-
-export interface ProduitPayload {
-  nom: string
-  type: string
-  prix: number
-  image_url: string | null
-}
-
-export interface DepotPayload {
-  nom: string
-  adresse: string | null
-  latitude: number
-  longitude: number
-}
-
-export interface GeocodeResult {
-  lat: number
-  lon: number
-  display_name: string
-}
-
-export interface ReverseGeocodeResult {
-  lat: number
-  lon: number
-  display_name: string
-}
-
-export interface RoutePoint {
-  lat: number
-  lon: number
-}
-
-export interface RouteGeometry {
-  type: 'LineString'
-  coordinates: Array<[number, number]>
-}
-
-export interface RouteResult {
-  geometry: RouteGeometry
-  distance: number
-  duration: number
-}
 
 const { get, post, put, remove, invalidate } = createRequests(managerApi)
 
@@ -149,7 +24,7 @@ const { get, post, put, remove, invalidate } = createRequests(managerApi)
 export const managerApiRoutes = {
   /** À appeler quand un autre utilisateur a modifié les données. */
   invalidate,
-  me: () => get<ManagerProfil>('/me'),
+  me: () => get<Profil>('/me'),
   summary: () => get<DashboardSummary>('/dashboard/summary'),
   salesLast7Days: () => get<DailySales[]>('/ventes/7jours'),
   beverageSplit: () => get<BeverageSplit[]>('/repartition-boissons'),
@@ -160,18 +35,18 @@ export const managerApiRoutes = {
   clients: () => get<ClientGestion[]>('/clients'),
   agents: () => get<AgentGestion[]>('/agents'),
 
-  produits: () => get<ProduitGestion[]>('/produits'),
+  produits: () => get<Produit[]>('/produits'),
   creerProduit: (payload: ProduitPayload) =>
-    post<ProduitGestion>('/produits', payload),
+    post<Produit>('/produits', payload),
   modifierProduit: (id: number, payload: ProduitPayload) =>
-    put<ProduitGestion>(`/produits/${id}`, payload),
+    put<Produit>(`/produits/${id}`, payload),
   supprimerProduit: (id: number) => remove(`/produits/${id}`),
 
-  depots: () => get<DepotGestion[]>('/points-depot'),
+  depots: () => get<Depot[]>('/points-depot'),
   creerDepot: (payload: DepotPayload) =>
-    post<DepotGestion>('/points-depot', payload),
+    post<Depot>('/points-depot', payload),
   modifierDepot: (id: number, payload: DepotPayload) =>
-    put<DepotGestion>(`/points-depot/${id}`, payload),
+    put<Depot>(`/points-depot/${id}`, payload),
   supprimerDepot: (id: number) => remove(`/points-depot/${id}`),
 
   parametres: () => get<ParametresGestion>('/parametres'),
@@ -180,8 +55,4 @@ export const managerApiRoutes = {
 
   geocode: (q: string) =>
     get<GeocodeResult>(`/api/v1/geocode?q=${encodeURIComponent(q)}`),
-  reverse: (lat: number, lon: number) =>
-    get<ReverseGeocodeResult>(`/api/v1/reverse?lat=${lat}&lon=${lon}`),
-  route: (payload: { origin: RoutePoint; destination: RoutePoint }) =>
-    post<RouteResult>('/api/v1/route', payload),
 }

@@ -34,9 +34,9 @@ const TROP_LOIN = /éloignée? du (?:point de )?dépôt \(([\d.]+) km > ([\d.]+)
 const enFrancais = (nombre: string) => nombre.replace('.', ',')
 
 export function traduireMessage(message: string): string {
-  const distance = TROP_LOIN.exec(message)
-  if (distance) {
-    return `Vous êtes à ${enFrancais(distance[1])} km du point de dépôt (${enFrancais(distance[2])} km maximum). Rapprochez-vous, puis réessayez.`
+  const [, distance, maximum] = TROP_LOIN.exec(message) ?? []
+  if (distance && maximum) {
+    return `Vous êtes à ${enFrancais(distance)} km du point de dépôt (${enFrancais(maximum)} km maximum). Rapprochez-vous, puis réessayez.`
   }
   if (message.startsWith('Itinéraire introuvable')) {
     return 'Aucun trajet trouvé entre ces deux endroits.'

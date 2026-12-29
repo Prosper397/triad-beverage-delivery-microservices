@@ -1,35 +1,18 @@
 import * as L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { ExternalLink } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { ATTRIBUTION_OSM, TUILE_OSM } from '../../utils/openStreetMap'
+import type { RouteGeometry } from '@/types'
+import { ATTRIBUTION_OSM, TUILE_OSM } from '@/utils/openStreetMap'
 
-export interface MapPosition {
-  lat: number
-  lng: number
-}
-
-export interface MapMarker {
-  id: string
-  position: MapPosition
-  title: string
-  /** Couleur du repère (vert dépôt par défaut). */
-  couleur?: string
-}
-
-export interface RouteGeometry {
-  type: 'LineString'
-  coordinates: Array<[number, number]>
-}
+import type { MapMarker, MapPosition } from './reperes'
 
 interface OsmMapProps {
   markers: MapMarker[]
   center?: MapPosition
   zoom?: number
   heightClassName?: string
-  /** Contenu affiché à la place de la carte si Leaflet ne peut pas démarrer. */
-  fallback?: ReactNode
   directionsUrl?: string
   directionsLabel?: string
   /** Géométrie GeoJSON LineString ([lon, lat]) à tracer sur la carte. */
@@ -53,15 +36,8 @@ function iconeRepere(couleur: string): L.DivIcon {
   })
 }
 
-function centreParDefaut(
-  markers: MapMarker[],
-  center?: MapPosition,
-): MapPosition {
-  if (center) return center
-  if (markers.length > 0) return markers[0].position
-  // Lomé par défaut : la carte n'est jamais vide.
-  return { lat: 6.1319, lng: 1.2228 }
-}
+// Lomé par défaut : la carte n'est jamais vide.
+const LOME: MapPosition = { lat: 6.1319, lng: 1.2228 }
 
 /**
  * Carte OpenStreetMap (Leaflet) avec repères. Aucune clé API n'est nécessaire :
@@ -72,7 +48,6 @@ export function OsmMap({
   center: centre,
   zoom = 14,
   heightClassName = 'h-44',
-  fallback = null,
   directionsUrl,
   directionsLabel = 'Ouvrir l’itinéraire sur OpenStreetMap',
   routeGeometry = null,
@@ -98,7 +73,7 @@ export function OsmMap({
     let instance: L.Map
     try {
       instance = L.map(noeud, {
-        center: [6.1319, 1.2228],
+        center: LOME,
         zoom,
         zoomControl: true,
         attributionControl: true,
@@ -168,7 +143,7 @@ export function OsmMap({
       return
     }
 
-    const pointCentral = centreParDefaut(markers, center)
+    const pointCentral = center ?? markers[0]?.position ?? LOME
     if (markers.length <= 1) {
       instance.setView(
         [pointCentral.lat, pointCentral.lng],
@@ -198,9 +173,8 @@ export function OsmMap({
   if (echec) {
     return (
       <div>
-        {fallback}
         <p className="text-sm text-warning">
-          Carte OpenStreetMap indisponible : affichage schématique.
+          La carte n’a pas pu s’afficher. Vous pouvez continuer sans elle.
         </p>
         {lien}
       </div>

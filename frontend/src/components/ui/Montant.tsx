@@ -1,4 +1,4 @@
-import { formatNombre } from '../../utils/format'
+import { formatNombre } from '@/utils/format'
 
 /** Montant mis en valeur : le chiffre domine, « FCFA » reste discret. */
 export function Montant({ valeur, className = '' }: { valeur: number; className?: string }) {

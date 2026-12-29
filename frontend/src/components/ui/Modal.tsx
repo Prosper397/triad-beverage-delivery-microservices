@@ -1,8 +1,8 @@
 import { X } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 
-import { FormAlert } from '../FormAlert'
 import { Button, IconButton } from './Button'
+import { FormAlert } from './FormAlert'
 
 interface ModalProps {
   title: string

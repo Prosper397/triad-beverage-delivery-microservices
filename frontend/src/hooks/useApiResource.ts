@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { getErrorMessage } from '../api/errors'
+import { getErrorMessage } from '@/api'
 
 interface ResourceState<T> {
   data: T | null

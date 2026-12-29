@@ -1,4 +1,4 @@
-import images from '../data/produits-images.json'
+import images from '@/data/produits-images.json'
 
 interface VisuelDefini {
   fichier: string

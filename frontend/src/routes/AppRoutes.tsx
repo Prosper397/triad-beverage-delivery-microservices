@@ -1,64 +1,65 @@
 import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 
-import { RequireRole } from '../auth/RequireRole'
-import { ROLE_HOME } from '../auth/roles'
-import { useAuth } from '../auth/useAuth'
-import { PageLoader } from '../components/PageLoader'
-import { LoginPage } from '../pages/LoginPage'
-import { NotFoundPage } from '../pages/NotFoundPage'
-import { TwoFactorPage } from '../pages/TwoFactorPage'
-import { UnauthorizedPage } from '../pages/UnauthorizedPage'
+import { PageLoader } from '@/components/ui/PageLoader'
+import { LoginPage } from '@/features/auth/pages/LoginPage'
+import { TwoFactorPage } from '@/features/auth/pages/TwoFactorPage'
+import { UnauthorizedPage } from '@/features/auth/pages/UnauthorizedPage'
+import { RequireRole } from '@/features/auth/RequireRole'
+import { ROLE_HOME } from '@/features/auth/roles'
+import { useAuth } from '@/features/auth/useAuth'
+
+import { NotFoundPage } from './NotFoundPage'
 
 // Chaque espace est chargé à la demande : /login ne télécharge ni la carte
 // (Leaflet) ni les graphiques (Recharts).
 const ClientHomePage = lazy(() =>
-  import('../pages/ClientHomePage').then((module) => ({
+  import('@/features/client/pages/ClientHomePage').then((module) => ({
     default: module.ClientHomePage,
   })),
 )
 const AgentHomePage = lazy(() =>
-  import('../pages/AgentHomePage').then((module) => ({
+  import('@/features/agent/pages/AgentHomePage').then((module) => ({
     default: module.AgentHomePage,
   })),
 )
 const ManagerLayout = lazy(() =>
-  import('../components/manager/ManagerLayout').then((module) => ({
+  import('@/features/manager/components/ManagerLayout').then((module) => ({
     default: module.ManagerLayout,
   })),
 )
 const ManagerHomePage = lazy(() =>
-  import('../pages/ManagerHomePage').then((module) => ({
+  import('@/features/manager/pages/ManagerHomePage').then((module) => ({
     default: module.ManagerHomePage,
   })),
 )
 const LivraisonsPage = lazy(() =>
-  import('../pages/LivraisonsPage').then((module) => ({
+  import('@/features/manager/pages/LivraisonsPage').then((module) => ({
     default: module.LivraisonsPage,
   })),
 )
 const AgentsPage = lazy(() =>
-  import('../pages/AgentsPage').then((module) => ({
+  import('@/features/manager/pages/AgentsPage').then((module) => ({
     default: module.AgentsPage,
   })),
 )
 const ClientsPage = lazy(() =>
-  import('../pages/ClientsPage').then((module) => ({
+  import('@/features/manager/pages/ClientsPage').then((module) => ({
     default: module.ClientsPage,
   })),
 )
 const ProduitsPage = lazy(() =>
-  import('../pages/ProduitsPage').then((module) => ({
+  import('@/features/manager/pages/ProduitsPage').then((module) => ({
     default: module.ProduitsPage,
   })),
 )
 const DepotsPage = lazy(() =>
-  import('../pages/DepotsPage').then((module) => ({
+  import('@/features/manager/pages/DepotsPage').then((module) => ({
     default: module.DepotsPage,
   })),
 )
 const ParametresPage = lazy(() =>
-  import('../pages/ParametresPage').then((module) => ({
+  import('@/features/manager/pages/ParametresPage').then((module) => ({
     default: module.ParametresPage,
   })),
 )

@@ -1,8 +1,4 @@
-/** Lecture de la position du navigateur, partagée par les espaces client et agent. */
-export interface Coordonnees {
-  latitude: number
-  longitude: number
-}
+import type { Coordonnees } from '@/types'
 
 /** Erreur dont le message est destiné à l'utilisateur. */
 export class PositionError extends Error {}
@@ -16,6 +12,7 @@ function messagePosition(code: number): string {
   return 'Impossible de lire votre position.'
 }
 
+/** Lecture de la position du navigateur, partagée par les espaces client et agent. */
 export async function lirePosition(): Promise<Coordonnees> {
   if (!navigator.geolocation) {
     throw new PositionError('Ce navigateur ne peut pas indiquer votre position. Essayez avec un autre.')

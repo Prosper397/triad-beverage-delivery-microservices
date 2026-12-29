@@ -1,13 +1,13 @@
 import type { AxiosInstance } from 'axios'
 
-import { readToken } from '../auth/storage'
-import { isApiError } from './errors'
+import { ApiError } from './errors'
+import { readToken } from './session'
 
 const DELAI_NOUVEL_ESSAI_MS = 800
 
 /** Coupure, délai dépassé ou serveur saturé : un second essai peut réussir. */
 function estPassager(erreur: unknown): boolean {
-  return isApiError(erreur) && (erreur.status === 0 || erreur.status >= 500)
+  return erreur instanceof ApiError && (erreur.status === 0 || erreur.status >= 500)
 }
 
 export interface Requests {

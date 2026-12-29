@@ -45,9 +45,10 @@ export function Tabs<T extends string>({
       Home: 0,
       End: tabs.length - 1,
     }[event.key]
-    if (cible === undefined) return
+    const onglet = cible === undefined ? undefined : tabs[cible]
+    if (cible === undefined || !onglet) return
     event.preventDefault()
-    onChange(tabs[cible].value)
+    onChange(onglet.value)
     event.currentTarget.querySelectorAll<HTMLButtonElement>('[role=tab]')[cible]?.focus()
   }
 

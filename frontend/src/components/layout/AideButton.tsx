@@ -1,9 +1,9 @@
 import { CircleHelp } from 'lucide-react'
 import { useState } from 'react'
 
-import type { Role } from '../../auth/types'
-import { Button } from '../ui/Button'
-import { Modal } from '../ui/Modal'
+import { Button } from '@/components/ui/Button'
+import { Modal } from '@/components/ui/Modal'
+import type { Role } from '@/types'
 
 interface GuideContenu {
   titre: string

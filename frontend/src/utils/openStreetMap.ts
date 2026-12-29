@@ -1,11 +1,8 @@
-/**
- * Liens et fonds de carte OpenStreetMap.
- * OpenStreetMap est gratuit et ne demande ni clé API ni compte.
+import type { Coordonnees } from '@/types'
+
+/*
+ * Liens et fonds de carte OpenStreetMap : gratuits, sans clé API ni compte.
  */
-export interface PointCarte {
-  latitude: number
-  longitude: number
-}
 
 /** URL des tuiles raster standard, avec attribution obligatoire. */
 export const TUILE_OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
@@ -13,7 +10,7 @@ export const ATTRIBUTION_OSM =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 
 /** Lien vers la carte OpenStreetMap centrée sur un point. */
-export function lienCarteOsm(point: PointCarte, zoom = 16): string {
+export function lienCarteOsm(point: Coordonnees, zoom = 16): string {
   return (
     'https://www.openstreetmap.org/' +
     `?mlat=${point.latitude}&mlon=${point.longitude}` +
@@ -26,8 +23,8 @@ export function lienCarteOsm(point: PointCarte, zoom = 16): string {
  * Sans point de départ, on ouvre simplement la carte sur la destination.
  */
 export function lienItineraire(
-  destination: PointCarte,
-  origine?: PointCarte | null,
+  destination: Coordonnees,
+  origine?: Coordonnees | null,
 ): string {
   if (!origine) return lienCarteOsm(destination)
 

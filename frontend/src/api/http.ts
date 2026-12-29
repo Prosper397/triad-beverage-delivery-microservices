@@ -1,22 +1,10 @@
 import axios, { AxiosError, type AxiosInstance } from 'axios'
 
-import { AUTH_UNAUTHORIZED_EVENT } from '../auth/events'
-import { clearToken, readToken } from '../auth/storage'
-import {
-  MESSAGE_INTERNET,
-  MESSAGE_SAISIE,
-  MESSAGE_SERVEUR,
-  traduireMessage,
-} from './messages'
-
-export interface ApiError {
-  status: number
-  message: string
-  details?: unknown
-}
+import { ApiError, NetworkError, ValidationError } from './errors'
+import { MESSAGE_INTERNET, MESSAGE_SAISIE, MESSAGE_SERVEUR, traduireMessage } from './messages'
+import { AUTH_UNAUTHORIZED_EVENT, clearToken, readToken } from './session'
 
 interface FastApiValidationIssue {
-  msg?: string
   loc?: (string | number)[]
 }
 
@@ -24,37 +12,23 @@ interface FastApiErrorBody {
   detail?: string | FastApiValidationIssue[]
 }
 
-function extractMessage(
-  body: FastApiErrorBody | undefined,
-  fallback: string,
-): string {
-  const detail = body?.detail
-  if (typeof detail === 'string' && detail.trim()) {
-    return traduireMessage(detail)
-  }
-  // Validation technique, en anglais : le détail reste dans `details`.
-  if (Array.isArray(detail)) return MESSAGE_SAISIE
-  return fallback
-}
-
 function toApiError(error: AxiosError<FastApiErrorBody>): ApiError {
-  const status = error.response?.status ?? 0
-
-  if (status === 0) {
-    return {
-      status,
-      message:
-        error.code === AxiosError.ECONNABORTED
-          ? MESSAGE_SERVEUR
-          : MESSAGE_INTERNET,
-    }
+  if (!error.response) {
+    const delaiDepasse = error.code === AxiosError.ECONNABORTED
+    return new NetworkError(delaiDepasse ? MESSAGE_SERVEUR : MESSAGE_INTERNET, delaiDepasse)
   }
 
-  return {
-    status,
-    message: extractMessage(error.response?.data, MESSAGE_SERVEUR),
-    details: error.response?.data,
+  const { status, data } = error.response
+  const detail = data?.detail
+  // Validation technique, en anglais : seuls les noms de champs sont conservés.
+  if (Array.isArray(detail)) {
+    return new ValidationError(
+      MESSAGE_SAISIE,
+      detail.map(({ loc }) => String(loc?.at(-1) ?? '')),
+    )
   }
+  const message = typeof detail === 'string' && detail.trim() ? detail : null
+  return new ApiError(message ? traduireMessage(message) : MESSAGE_SERVEUR, status)
 }
 
 /**

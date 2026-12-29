@@ -1,4 +1,4 @@
-import type { Coordonnees } from './geolocation'
+import type { Coordonnees } from '@/types'
 
 const RAYON_TERRE_KM = 6371
 
