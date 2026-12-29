@@ -1,4 +1,4 @@
-import { ShoppingBasket, Trash2 } from 'lucide-react'
+import { PackageMinus, ShoppingBasket, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { ProduitImage } from '@/components/produits/ProduitImage'
@@ -6,21 +6,27 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { FormAlert } from '@/components/ui/FormAlert'
 import { ConfirmDialog } from '@/components/ui/Modal'
 import { Montant } from '@/components/ui/Montant'
 import { Stepper } from '@/components/ui/Stepper'
 import type { LignePanier } from '@/types'
 import { formatFcfa } from '@/utils/format'
 
+import { lignesEnTrop } from '../hooks/useStockDepot'
+
 interface PanierCardProps {
   lignes: LignePanier[]
   total: number
   onChange: (produitId: number, delta: number) => void
   onVider: () => void
+  /** Stock du dépôt choisi ; null s'il est inconnu. */
+  disponible: (produitId: number) => number | null
 }
 
-export function PanierCard({ lignes, total, onChange, onVider }: PanierCardProps) {
+export function PanierCard({ lignes, total, onChange, onVider, disponible }: PanierCardProps) {
   const [confirmation, setConfirmation] = useState(false)
+  const enTrop = lignesEnTrop(lignes, disponible)
   const articles = lignes.reduce((somme, ligne) => somme + ligne.quantite, 0)
 
   return (
@@ -65,15 +71,39 @@ export function PanierCard({ lignes, total, onChange, onVider }: PanierCardProps
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium leading-snug text-slate-900">{produit.nom}</p>
                   <p className="text-sm text-slate-600">{formatFcfa(sousTotal)}</p>
+                  {enTrop.some(({ produitId }) => produitId === produit.id) ? (
+                    <p className="text-xs font-semibold text-danger">
+                      {disponible(produit.id)
+                        ? `Seulement ${disponible(produit.id)} en stock`
+                        : 'En rupture dans ce dépôt'}
+                    </p>
+                  ) : null}
                 </div>
                 <Stepper
                   nom={`${produit.nom} (panier)`}
                   quantite={quantite}
                   onChange={(delta) => onChange(produit.id, delta)}
+                  max={disponible(produit.id)}
                 />
               </li>
             ))}
           </ul>
+          {enTrop.length > 0 ? (
+            <FormAlert variant="error">
+              <p>Votre panier dépasse le stock du point de dépôt choisi.</p>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={PackageMinus}
+                onClick={() => {
+                  for (const { produitId, surplus } of enTrop) onChange(produitId, -surplus)
+                }}
+                className="mt-2"
+              >
+                Ajuster au stock
+              </Button>
+            </FormAlert>
+          ) : null}
           <div className="mt-2 flex items-center justify-between rounded-xl bg-surface px-4 py-3">
             <span className="text-sm font-medium text-slate-700">Total</span>
             <strong>

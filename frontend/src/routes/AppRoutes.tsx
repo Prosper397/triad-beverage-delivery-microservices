@@ -38,6 +38,9 @@ const ProduitsPage = lazy(async () => ({
 const DepotsPage = lazy(async () => ({
   default: (await PAGES['/manager/depots']()).DepotsPage,
 }))
+const StocksPage = lazy(async () => ({
+  default: (await PAGES['/manager/stocks']()).StocksPage,
+}))
 const ParametresPage = lazy(async () => ({
   default: (await PAGES['/manager/parametres']()).ParametresPage,
 }))
@@ -73,6 +76,7 @@ export function AppRoutes() {
               <Route path="clients" element={<ClientsPage />} />
               <Route path="produits" element={<ProduitsPage />} />
               <Route path="depots" element={<DepotsPage />} />
+              <Route path="stocks" element={<StocksPage />} />
               <Route path="parametres" element={<ParametresPage />} />
             </Route>
           </Route>

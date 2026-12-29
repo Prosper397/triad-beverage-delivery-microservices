@@ -11,6 +11,7 @@ export const PAGES = {
   '/manager/clients': () => import('@/features/manager/pages/ClientsPage'),
   '/manager/produits': () => import('@/features/manager/pages/ProduitsPage'),
   '/manager/depots': () => import('@/features/manager/pages/DepotsPage'),
+  '/manager/stocks': () => import('@/features/manager/pages/StocksPage'),
   '/manager/parametres': () => import('@/features/manager/pages/ParametresPage'),
 } as const
 

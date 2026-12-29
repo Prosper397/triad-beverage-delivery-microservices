@@ -26,10 +26,19 @@ interface OptionsCommande {
   position: PositionVerifiee | null
   onPosition: (position: PositionVerifiee | null) => void
   onCommandePassee: () => void
+  /** Le panier dépasse le stock du dépôt. */
+  stockDepasse: boolean
+  /** Commande refusée : le stock affiché n'est peut-être plus à jour. */
+  onRefus: () => void
 }
 
-function raisonDuBlocage(lignes: LignePanier[], position: PositionVerifiee | null): string | null {
+function raisonDuBlocage(
+  lignes: LignePanier[],
+  position: PositionVerifiee | null,
+  stockDepasse: boolean,
+): string | null {
   if (lignes.length === 0) return 'Ajoutez d’abord une boisson à votre panier.'
+  if (stockDepasse) return 'Votre panier dépasse le stock de ce point de dépôt.'
   if (!position) return 'Appuyez d’abord sur « Vérifier ma position ».'
   if (!position.autorise) return 'Vous êtes hors de la zone de livraison de ce point de dépôt.'
   return null
@@ -44,6 +53,8 @@ export function useCommande({
   position,
   onPosition,
   onCommandePassee,
+  stockDepasse,
+  onRefus,
 }: OptionsCommande) {
   const toast = useToast()
   const envoi = useAction('La commande n’a pas pu être envoyée. Réessayez.')
@@ -97,15 +108,20 @@ export function useCommande({
   }
 
   async function passerCommande(): Promise<void> {
-    if (!depot || !positionCourante?.autorise || lignes.length === 0) return
+    if (!depot || !positionCourante?.autorise || lignes.length === 0 || stockDepasse) return
     setDerniereCommande(null)
     await envoi.executer(async () => {
-      const commande = await clientApiRoutes.creerCommande({
-        point_depot_id: depot.id,
-        latitude: positionCourante.latitude,
-        longitude: positionCourante.longitude,
-        lignes: lignes.map(({ produit, quantite }) => ({ produit_id: produit.id, quantite })),
-      })
+      const commande = await clientApiRoutes
+        .creerCommande({
+          point_depot_id: depot.id,
+          latitude: positionCourante.latitude,
+          longitude: positionCourante.longitude,
+          lignes: lignes.map(({ produit, quantite }) => ({ produit_id: produit.id, quantite })),
+        })
+        .catch((erreur: unknown) => {
+          onRefus()
+          throw erreur
+        })
       setDerniereCommande(commande)
       toast(`Commande #${commande.id} enregistrée`)
       onCommandePassee()
@@ -125,6 +141,6 @@ export function useCommande({
     envoiEnCours: envoi.enCours,
     envoiErreur: envoi.erreur,
     derniereCommande,
-    raisonBlocage: raisonDuBlocage(lignes, positionCourante),
+    raisonBlocage: raisonDuBlocage(lignes, positionCourante, stockDepasse),
   }
 }

@@ -5,9 +5,11 @@ interface StepperProps {
   nom: string
   quantite: number
   onChange: (delta: number) => void
+  /** Quantité maximale ; null si elle est inconnue ou sans limite. */
+  max?: number | null
 }
 
-export function Stepper({ nom, quantite, onChange }: StepperProps) {
+export function Stepper({ nom, quantite, onChange, max = null }: StepperProps) {
   return (
     <div className="inline-flex items-center gap-1">
       <button
@@ -31,7 +33,8 @@ export function Stepper({ nom, quantite, onChange }: StepperProps) {
         type="button"
         aria-label={`Ajouter ${nom}`}
         onClick={() => onChange(1)}
-        className="grid size-11 place-items-center sm:size-9 rounded-xl border border-brand-200 bg-brand-50 text-brand-700 transition hover:border-brand-500 hover:bg-brand-600 hover:text-on-brand"
+        disabled={max !== null && quantite >= max}
+        className="disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-brand-200 disabled:hover:bg-brand-50 disabled:hover:text-brand-700 grid size-11 place-items-center sm:size-9 rounded-xl border border-brand-200 bg-brand-50 text-brand-700 transition hover:border-brand-500 hover:bg-brand-600 hover:text-on-brand"
       >
         <Plus aria-hidden="true" className="size-4" />
       </button>

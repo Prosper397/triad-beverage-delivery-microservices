@@ -43,6 +43,7 @@ interface ConfirmDialogProps {
   title: string
   message: string
   confirmLabel: string
+  cancelLabel?: string
   busy?: boolean
   error?: string | null
   onConfirm: () => void
@@ -53,6 +54,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
+  cancelLabel = 'Annuler',
   busy = false,
   error = null,
   onConfirm,
@@ -68,7 +70,7 @@ export function ConfirmDialog({
       ) : null}
       <div className="mt-6 flex flex-wrap justify-end gap-2">
         <Button variant="secondary" onClick={onCancel} disabled={busy}>
-          Annuler
+          {cancelLabel}
         </Button>
         <Button variant="danger" onClick={onConfirm} loading={busy}>
           {confirmLabel}

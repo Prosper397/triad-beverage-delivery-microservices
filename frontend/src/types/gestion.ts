@@ -79,6 +79,32 @@ export interface Assignation {
   avertissement: string | null
 }
 
+export type NiveauStock = 'ok' | 'bas' | 'rupture'
+
+export interface StockGestion {
+  point_depot_id: number
+  point_depot: string
+  produit_id: number
+  produit: string
+  type: string
+  image_url: string | null
+  quantite: number
+  seuil_alerte: number
+  niveau: NiveauStock
+}
+
+/** Un champ absent garde sa valeur. */
+export interface StockPayload {
+  quantite?: number
+  seuil_alerte?: number
+}
+
+export interface Annulation {
+  id: number
+  statut: string
+  message: string
+}
+
 export interface ParametresGestion {
   /** Rayon autour du client pour confirmer une livraison. */
   distance_max_km: number

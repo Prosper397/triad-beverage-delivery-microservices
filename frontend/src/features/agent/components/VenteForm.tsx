@@ -80,7 +80,7 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
           {depots.length > 0 ? (
             <Select
               label="Point de dépôt"
-              hint="Conseillé : le gestionnaire verra d’où vient la vente."
+              hint="Conseillé : les boissons sont alors retirées du stock de ce dépôt."
               value={depotId}
               onChange={(event) => setDepotId(event.target.value)}
             >

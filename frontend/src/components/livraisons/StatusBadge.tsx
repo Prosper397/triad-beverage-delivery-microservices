@@ -2,7 +2,6 @@ import { Ban, Bike, CircleCheck, Clock, type LucideIcon } from 'lucide-react'
 
 import { Badge, type Tone } from '@/components/ui/Badge'
 
-// « annulee » n'est pas produit par l'API aujourd'hui : prévu pour une évolution.
 const STATUTS: Record<string, { libelle: string; tone: Tone; icon: LucideIcon }> = {
   en_attente: { libelle: 'En attente', tone: 'warning', icon: Clock },
   en_cours: { libelle: 'En cours', tone: 'info', icon: Bike },

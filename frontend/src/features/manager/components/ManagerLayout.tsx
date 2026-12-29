@@ -1,5 +1,6 @@
 import {
   Bike,
+  Boxes,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -40,6 +41,7 @@ const NAVIGATION = [
   { to: '/manager/agents', label: 'Agents', icon: Bike, end: false },
   { to: '/manager/clients', label: 'Clients', icon: Users, end: false },
   { to: '/manager/produits', label: 'Produits', icon: Wine, end: false },
+  { to: '/manager/stocks', label: 'Stocks', icon: Boxes, end: false },
   { to: '/manager/depots', label: 'Dépôts', icon: MapPin, end: false },
   { to: '/manager/parametres', label: 'Paramètres', icon: Settings, end: false },
 ] as const

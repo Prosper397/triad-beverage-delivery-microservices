@@ -34,6 +34,8 @@ interface LivraisonPanelProps {
   position: PositionVerifiee | null
   onPosition: (position: PositionVerifiee | null) => void
   onCommandePassee: () => void
+  stockDepasse: boolean
+  onRefus: () => void
 }
 
 /** Choix du dépôt, vérification de la position et validation de la commande. */
@@ -46,6 +48,8 @@ export function LivraisonPanel({
   position,
   onPosition,
   onCommandePassee,
+  stockDepasse,
+  onRefus,
 }: LivraisonPanelProps) {
   const raisonId = useId()
   const itineraire = useItineraire(clientApiRoutes.route)
@@ -75,6 +79,8 @@ export function LivraisonPanel({
     position,
     onPosition,
     onCommandePassee,
+    stockDepasse,
+    onRefus,
   })
   const { adresse } = itineraire
   const positionValide = positionCourante?.autorise ?? false

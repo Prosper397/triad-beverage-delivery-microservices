@@ -15,12 +15,14 @@ import { useApiResource } from '@/hooks/useApiResource'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { usePanier } from '@/hooks/usePanier'
 import { filtrerProduits } from '@/utils/catalogue'
+import { depotParDefaut } from '@/utils/depots'
 
 import { CommandesCard } from '../components/CommandesCard'
 import { LivraisonPanel } from '../components/LivraisonPanel'
 import { PanierCard } from '../components/PanierCard'
 import { ProduitCard, ProduitCardSkeleton } from '../components/ProduitCard'
 import type { PositionVerifiee } from '../hooks/useCommande'
+import { lignesEnTrop, useStockDepot } from '../hooks/useStockDepot'
 
 const SECTIONS: readonly NavSection[] = [
   { href: '#catalogue', label: 'Catalogue', icon: Wine },
@@ -39,12 +41,14 @@ const ETAPES = [
 const CONSIGNES = [
   'choisissez vos boissons avec le bouton +.',
   'choisissez votre point de dépôt, ou laissez-nous trouver le plus proche.',
-  'appuyez sur « Vérifier ma position ». Il faut être près du point de dépôt.',
+  'appuyez sur « Vérifier ma position » : votre commande sera livrée à cet endroit.',
   'tout est prêt, appuyez sur « Valider la commande ».',
 ] as const
 
 const CONSIGNE_TROP_LOIN =
-  'vous êtes trop loin du point de dépôt. Rapprochez-vous, ou changez de point de dépôt.'
+  'votre position est hors de la zone de livraison. Choisissez un autre point de dépôt.'
+const CONSIGNE_STOCK =
+  'votre panier dépasse le stock de ce point de dépôt. Réduisez-le, ou changez de point de dépôt.'
 
 const GRILLE = 'mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3'
 
@@ -67,6 +71,12 @@ export function ClientHomePage() {
 
   const panier = usePanier(produits.data)
   const { articles, total } = panier
+
+  const listeDepots = depots.data ?? []
+  const depot =
+    listeDepots.find(({ id }) => id === depotChoisi) ?? depotParDefaut(listeDepots) ?? null
+  const stock = useStockDepot(depot?.id ?? null)
+  const stockDepasse = lignesEnTrop(panier.lignes, stock.disponible).length > 0
 
   const positionValide =
     position !== null &&
@@ -103,7 +113,9 @@ export function ClientHomePage() {
               label="Étapes de la commande"
               etapes={ETAPES}
               courante={etape}
-              consigne={tropLoin ? CONSIGNE_TROP_LOIN : CONSIGNES[etape]}
+              consigne={
+                stockDepasse ? CONSIGNE_STOCK : tropLoin ? CONSIGNE_TROP_LOIN : CONSIGNES[etape]
+              }
             />
           </div>
           <FiltreCatalogue
@@ -114,6 +126,14 @@ export function ClientHomePage() {
             onType={setTypeChoisi}
             resultats={produitsFiltres.length}
           />
+          {depot ? (
+            <p className="mt-3 text-sm text-slate-600">
+              Quantités disponibles à : <strong>{depot.nom}</strong>.{' '}
+              <a href="#livraison" className="text-brand-700 underline underline-offset-2">
+                Changer
+              </a>
+            </p>
+          ) : null}
 
           <ResourceView
             resource={produits}
@@ -153,6 +173,7 @@ export function ClientHomePage() {
                       prioritaire={index < 3}
                       quantite={panier.quantite(produit.id)}
                       onChange={(delta) => panier.ajuster(produit.id, delta)}
+                      disponible={stock.disponible(produit.id)}
                     />
                   ))}
                 </div>
@@ -168,6 +189,7 @@ export function ClientHomePage() {
               total={total}
               onChange={panier.ajuster}
               onVider={panier.vider}
+              disponible={stock.disponible}
             />
           </ErreurSection>
           <ErreurSection nom="Point de dépôt" cle={depots.data}>
@@ -182,6 +204,11 @@ export function ClientHomePage() {
               onCommandePassee={() => {
                 panier.vider()
                 void commandes.reload()
+                void stock.recharger()
+              }}
+              stockDepasse={stockDepasse}
+              onRefus={() => {
+                void stock.recharger()
               }}
             />
           </ErreurSection>
@@ -189,7 +216,13 @@ export function ClientHomePage() {
 
         <div className="min-w-0">
           <ErreurSection nom="Mes commandes" cle={commandes.data}>
-            <CommandesCard commandes={commandes} />
+            <CommandesCard
+              commandes={commandes}
+              onAnnulee={() => {
+                void commandes.reload()
+                void stock.recharger()
+              }}
+            />
           </ErreurSection>
         </div>
         {articles > 0 ? (

@@ -10,6 +10,12 @@ export interface Produit extends ProduitBase {
   image_url: string | null
 }
 
+/** Quantité d'un produit dans un dépôt ; un produit absent de la liste est en rupture. */
+export interface StockProduit {
+  produit_id: number
+  quantite: number
+}
+
 export type ProduitPayload = Omit<Produit, 'id'>
 
 export interface LigneCommandePayload {

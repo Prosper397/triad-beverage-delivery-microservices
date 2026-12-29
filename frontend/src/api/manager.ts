@@ -1,5 +1,6 @@
 import type {
   AgentGestion,
+  Annulation,
   Assignation,
   BeverageSplit,
   ClientGestion,
@@ -14,6 +15,8 @@ import type {
   Profil,
   ProfitableDepot,
   Sale,
+  StockGestion,
+  StockPayload,
 } from '@/types'
 
 import { managerApi } from './clients'
@@ -38,6 +41,8 @@ export const managerApiRoutes = {
   assigner: (livraisonId: number, agentId: number) =>
     post<Assignation>(`/livraisons/${livraisonId}/assigner`, { agent_id: agentId }),
 
+  annulerLivraison: (livraisonId: number) => post<Annulation>(`/livraisons/${livraisonId}/annuler`),
+
   clients: (options?: OptionsLecture) => get<ClientGestion[]>('/clients', options),
   agents: (options?: OptionsLecture) => get<AgentGestion[]>('/agents', options),
 
@@ -51,6 +56,12 @@ export const managerApiRoutes = {
   creerDepot: (payload: DepotPayload) => post<Depot>('/points-depot', payload),
   modifierDepot: (id: number, payload: DepotPayload) => put<Depot>(`/points-depot/${id}`, payload),
   supprimerDepot: (id: number) => remove(`/points-depot/${id}`),
+
+  stocks: (options?: OptionsLecture) => get<StockGestion[]>('/stocks', options),
+  corrigerStock: (depotId: number, produitId: number, payload: StockPayload) =>
+    put<StockGestion>(`/stocks/${depotId}/${produitId}`, payload),
+  reapprovisionner: (depotId: number, produitId: number, quantite: number) =>
+    post<StockGestion>(`/stocks/${depotId}/${produitId}/reapprovisionner`, { quantite }),
 
   parametres: (options?: OptionsLecture) => get<ParametresGestion>('/parametres', options),
   enregistrerParametres: (payload: ParametresGestion) =>

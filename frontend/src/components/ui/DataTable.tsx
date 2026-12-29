@@ -16,7 +16,7 @@ interface DataTableProps<T> {
   label: string
   rows: T[]
   columns: ReadonlyArray<Column<T>>
-  rowKey: (row: T) => number
+  rowKey: (row: T) => number | string
   initialSort?: { key: string; descending: boolean }
   pageSize?: number
   empty: ReactNode

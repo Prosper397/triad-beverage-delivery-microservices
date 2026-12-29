@@ -20,7 +20,7 @@ const GUIDES: Record<Role, GuideContenu> = {
     etapes: [
       {
         titre: 'Choisissez vos boissons',
-        texte: 'Appuyez sur + pour en ajouter. Le panier calcule le total.',
+        texte: 'Appuyez sur + pour en ajouter, dans la limite du stock affiché sur chaque boisson.',
       },
       {
         titre: 'Choisissez un point de dépôt',
@@ -38,6 +38,8 @@ const GUIDES: Record<Role, GuideContenu> = {
     ],
     astuces: [
       POINT_DE_DEPOT,
+      'Le stock dépend du point de dépôt : une boisson en rupture peut être disponible ailleurs.',
+      'Une commande « En attente » peut encore être annulée dans « Mes commandes ».',
       'La recherche d’adresse et l’itinéraire sont facultatifs : ils aident à trouver le chemin.',
     ],
   },
@@ -82,6 +84,11 @@ const GUIDES: Record<Role, GuideContenu> = {
         texte: 'Ajoutez, modifiez ou supprimez une boisson ou un point de dépôt.',
       },
       {
+        titre: 'Surveillez les stocks',
+        texte:
+          'Dans « Stocks » : +1, +10 ou une quantité précise. Les ruptures et les stocks bas sont en premier.',
+      },
+      {
         titre: 'Réglez les règles',
         texte:
           'Dans « Paramètres » : la zone de livraison, la distance de confirmation et l’objectif des agents.',
@@ -89,6 +96,7 @@ const GUIDES: Record<Role, GuideContenu> = {
     ],
     astuces: [
       POINT_DE_DEPOT,
+      'Chaque commande retire ses boissons du stock du dépôt ; une annulation les remet.',
       '« Mises à jour en direct » : les nouvelles commandes s’affichent toutes seules.',
     ],
   },

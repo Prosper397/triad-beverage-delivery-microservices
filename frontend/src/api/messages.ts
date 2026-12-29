@@ -23,6 +23,10 @@ const MESSAGES: Record<string, string> = {
   'Livraison déjà prise': 'Un autre agent a déjà pris cette livraison. Actualisez la liste.',
   'Livraison déjà terminée': 'Cette livraison est déjà terminée. Actualisez la liste.',
   'Livraison déjà dans la tournée': 'Cette livraison est déjà dans la tournée.',
+  'Livraison annulée': 'Cette livraison a été annulée. Actualisez la liste.',
+  'Livraison déjà annulée': 'Cette commande est déjà annulée.',
+  'Commande déjà prise en charge : annulation impossible':
+    'Un agent a déjà pris cette commande en charge : elle ne peut plus être annulée.',
   'Agent introuvable': 'Ce compte agent n’existe plus. Actualisez la liste.',
   'Livraison introuvable': 'Cette livraison n’existe plus. Actualisez la liste.',
   'Compte non agent': 'Ce compte n’est pas un compte agent. Choisissez un autre espace.',

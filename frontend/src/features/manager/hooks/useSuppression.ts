@@ -1,19 +1,23 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import { useAction } from '@/hooks/useAction'
 
-/** Suppression en deux temps : choix de l'élément, puis confirmation. */
+/** Suppression ou annulation en deux temps : choix de l'élément, puis confirmation. */
 export function useSuppression<T extends { id: number }>(
   supprimer: (id: number) => Promise<void>,
   onDeleted: (cible: T) => void,
+  messageSecours = 'Suppression impossible.',
 ) {
   const [cible, setCible] = useState<T | null>(null)
-  const { enCours, erreur, executer, annuler } = useAction('Suppression impossible.')
+  const { enCours, erreur, executer, annuler } = useAction(messageSecours)
 
-  function choisir(element: T | null): void {
-    setCible(element)
-    annuler()
-  }
+  const choisir = useCallback(
+    (element: T | null): void => {
+      setCible(element)
+      annuler()
+    },
+    [annuler],
+  )
 
   async function confirmer(): Promise<void> {
     if (!cible) return

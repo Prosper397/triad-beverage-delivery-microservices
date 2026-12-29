@@ -87,4 +87,5 @@ export const SALE_STATUS_LABELS: Record<string, string> = {
   en_attente: 'En attente',
   en_cours: 'En cours',
   livree: 'Livrée',
+  annulee: 'Annulée',
 }

@@ -1,4 +1,5 @@
 import { ProduitImage } from '@/components/produits/ProduitImage'
+import { StockProduit } from '@/components/produits/StockProduit'
 import { TypeBadge } from '@/components/produits/TypeBoisson'
 import { Montant } from '@/components/ui/Montant'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -9,6 +10,8 @@ interface ProduitCardProps {
   produit: Produit
   quantite: number
   onChange: (delta: number) => void
+  /** Stock du dépôt choisi ; null s'il est inconnu. */
+  disponible: number | null
   /** Carte visible sans défiler. */
   prioritaire?: boolean
 }
@@ -18,6 +21,7 @@ export function ProduitCard({
   produit,
   quantite,
   onChange,
+  disponible,
   prioritaire = false,
 }: ProduitCardProps) {
   return (
@@ -41,11 +45,15 @@ export function ProduitCard({
         <h2 className="mt-2 text-base font-semibold leading-snug tracking-tight text-slate-900 sm:min-h-11">
           {produit.nom}
         </h2>
+        {/* Hauteur réservée : la carte ne bouge pas à l'arrivée du stock. */}
+        <div className="mt-1 min-h-4">
+          {disponible !== null ? <StockProduit quantite={disponible} /> : null}
+        </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-2 pt-2">
           <p>
             <Montant valeur={produit.prix} className="text-xl text-brand-700" />
           </p>
-          <Stepper nom={produit.nom} quantite={quantite} onChange={onChange} />
+          <Stepper nom={produit.nom} quantite={quantite} onChange={onChange} max={disponible} />
         </div>
       </div>
     </article>
@@ -62,6 +70,7 @@ export function ProduitCardSkeleton() {
         <div className="mt-2 sm:min-h-11">
           <Skeleton className="h-5 w-3/4" />
         </div>
+        <Skeleton className="mt-1 h-4 w-20" />
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
           <Skeleton className="h-7 w-20" />
           <Skeleton className="h-11 w-28 sm:h-9" />
