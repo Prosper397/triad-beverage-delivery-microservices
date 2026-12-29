@@ -1,5 +1,7 @@
 import { X } from 'lucide-react'
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
+
+import { useDialogModal } from '@/hooks/useDialogModal'
 
 import { Button, IconButton } from './Button'
 import { FormAlert } from './FormAlert'
@@ -11,32 +13,15 @@ interface ModalProps {
   size?: 'sm' | 'lg'
 }
 
-/**
- * Fenêtre modale fondée sur <dialog> : focus piégé, touche Échap et retour du
- * focus sont gérés par le navigateur. À monter seulement quand elle est ouverte.
- */
+/** Fenêtre modale : à monter seulement quand elle est ouverte. */
 export function Modal({ title, onClose, children, size = 'lg' }: ModalProps) {
-  const dialog = useRef<HTMLDialogElement>(null)
+  const dialog = useDialogModal(onClose)
   const titleId = useId()
-
-  // useLayoutEffect : close() doit précéder le retrait du DOM pour rendre le focus.
-  useLayoutEffect(() => {
-    const noeud = dialog.current
-    noeud?.showModal()
-    return () => noeud?.close()
-  }, [])
 
   return (
     <dialog
       ref={dialog}
       aria-labelledby={titleId}
-      onCancel={(event) => {
-        event.preventDefault()
-        onClose()
-      }}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
       className={`m-auto max-h-[90dvh] w-[calc(100%-2rem)] animate-modal overflow-y-auto rounded-2xl border border-line bg-card shadow-overlay ${
         size === 'sm' ? 'max-w-md' : 'max-w-2xl'
       }`}

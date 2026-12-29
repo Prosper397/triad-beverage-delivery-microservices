@@ -40,7 +40,7 @@ export function ProduitsPage() {
   })
 
   const types = useMemo(
-    () => [...new Set([...DEFAULT_TYPES, ...(produits.data ?? []).map((p) => p.type)])].sort(),
+    () => [...new Set([...DEFAULT_TYPES, ...(produits.data ?? []).map((p) => p.type)])].toSorted(),
     [produits.data],
   )
   const lignes = useMemo(

@@ -30,13 +30,14 @@ export function libelleType(type: string): string {
   return LIBELLES_TYPE[normaliser(type)] ?? type
 }
 
+function rang(type: string): number {
+  const index = ORDRE_TYPES.indexOf(normaliser(type))
+  return index === -1 ? ORDRE_TYPES.length : index
+}
+
 /** Types présents au catalogue, les types connus en premier. */
 export function typesDuCatalogue(produits: ProduitFiltrable[]): string[] {
-  const rang = (type: string) => {
-    const index = ORDRE_TYPES.indexOf(normaliser(type))
-    return index === -1 ? ORDRE_TYPES.length : index
-  }
-  return [...new Set(produits.map((produit) => produit.type))].sort(
+  return [...new Set(produits.map((produit) => produit.type))].toSorted(
     (a, b) => rang(a) - rang(b) || a.localeCompare(b, 'fr'),
   )
 }

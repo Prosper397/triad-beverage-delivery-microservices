@@ -29,6 +29,7 @@ export function Tabs<T extends string>({ label, tabs, value, onChange, children 
     const observateur = new ResizeObserver(placer)
     for (const onglet of conteneur.querySelectorAll('[role=tab]')) observateur.observe(onglet)
     return () => observateur.disconnect()
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- l'onglet actif est lu dans le DOM
   }, [value])
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -48,6 +49,8 @@ export function Tabs<T extends string>({ label, tabs, value, onChange, children 
 
   return (
     <>
+      {/* Le focus va à l'onglet actif, jamais à la barre elle-même. */}
+      {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus */}
       <div
         ref={liste}
         role="tablist"

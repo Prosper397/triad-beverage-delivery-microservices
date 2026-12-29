@@ -2,9 +2,10 @@ import type { Coordonnees } from '@/types'
 
 const RAYON_TERRE_KM = 6371
 
+const rad = (degres: number) => (degres * Math.PI) / 180
+
 /** Distance Haversine en km. L'API reste seule juge de la distance autorisée. */
 export function distanceKm(a: Coordonnees, b: Coordonnees): number {
-  const rad = (degres: number) => (degres * Math.PI) / 180
   const h =
     Math.sin(rad(b.latitude - a.latitude) / 2) ** 2 +
     Math.cos(rad(a.latitude)) *

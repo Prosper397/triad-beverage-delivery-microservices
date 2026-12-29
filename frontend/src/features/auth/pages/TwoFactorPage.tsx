@@ -94,6 +94,7 @@ export function TwoFactorPage() {
           pattern="[0-9]*"
           maxLength={6}
           required
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- seul champ, attendu tout de suite
           autoFocus
           value={code}
           onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}

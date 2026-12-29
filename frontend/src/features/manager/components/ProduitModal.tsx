@@ -76,7 +76,7 @@ export function ProduitModal({ produit, types, onClose, onSaved }: ProduitModalP
             />
             <datalist id={listeId}>
               {types.map((valeur) => (
-                <option key={valeur} value={valeur} />
+                <option key={valeur}>{valeur}</option>
               ))}
             </datalist>
             <Input

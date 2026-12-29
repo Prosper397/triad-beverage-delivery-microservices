@@ -55,21 +55,21 @@ export function useManagerDashboardSocket(
       setStatus('connecting')
       socket = new WebSocket(buildSocketUrl(token))
 
-      socket.onopen = () => {
+      socket.addEventListener('open', () => {
         attempts = 0
         setStatus('connected')
-      }
+      })
 
-      socket.onmessage = (event) => {
+      socket.addEventListener('message', (event) => {
         try {
           const message = JSON.parse(String(event.data)) as DashboardSocketMessage
           onMessageRef.current(message)
         } catch {
           // Message non JSON : ignoré.
         }
-      }
+      })
 
-      socket.onclose = (event) => {
+      socket.addEventListener('close', (event) => {
         if (closedByUs) return
 
         if (event.code === 1008) {
@@ -81,7 +81,7 @@ export function useManagerDashboardSocket(
         const delay = Math.min(30_000, 1_000 * 2 ** attempts)
         attempts += 1
         retryTimer = window.setTimeout(connect, delay)
-      }
+      })
     }
 
     connect()

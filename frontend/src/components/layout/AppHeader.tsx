@@ -35,7 +35,8 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
 
   useEffect(() => {
     if (!ouvert) return
-    const surClic = (event: PointerEvent) => {
+    // Clic ou tabulation en dehors du menu.
+    const surSortie = (event: PointerEvent | FocusEvent) => {
       if (!conteneur.current?.contains(event.target as Node)) setOuvert(false)
     }
     const surTouche = (event: KeyboardEvent) => {
@@ -43,11 +44,13 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
       setOuvert(false)
       bouton.current?.focus()
     }
-    document.addEventListener('pointerdown', surClic)
+    document.addEventListener('pointerdown', surSortie)
     document.addEventListener('keydown', surTouche)
+    document.addEventListener('focusin', surSortie)
     return () => {
-      document.removeEventListener('pointerdown', surClic)
+      document.removeEventListener('pointerdown', surSortie)
       document.removeEventListener('keydown', surTouche)
+      document.removeEventListener('focusin', surSortie)
     }
   }, [ouvert])
 

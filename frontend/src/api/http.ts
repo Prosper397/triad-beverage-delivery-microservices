@@ -1,4 +1,4 @@
-import axios, { AxiosError, type AxiosInstance } from 'axios'
+import { AxiosError, create, isCancel, type AxiosInstance } from 'axios'
 
 import { ApiError, NetworkError, ValidationError } from './errors'
 import { MESSAGE_INTERNET, MESSAGE_SAISIE, MESSAGE_SERVEUR, traduireMessage } from './messages'
@@ -36,7 +36,7 @@ function toApiError(error: AxiosError<FastApiErrorBody>): ApiError {
  * sur 401 (hors routes /auth/, où un 401 signifie « identifiants invalides »).
  */
 export function createHttpClient(baseURL: string): AxiosInstance {
-  const http = axios.create({
+  const http = create({
     baseURL,
     timeout: 15_000,
     headers: { 'Content-Type': 'application/json' },
@@ -54,7 +54,7 @@ export function createHttpClient(baseURL: string): AxiosInstance {
     (response) => response,
     (error: AxiosError<FastApiErrorBody>) => {
       // Requête abandonnée par l'interface : ce n'est pas une panne.
-      if (axios.isCancel(error)) return Promise.reject(error)
+      if (isCancel(error)) return Promise.reject(error)
       const isAuthRoute = error.config?.url?.includes('/auth/') ?? false
       if (error.response?.status === 401 && !isAuthRoute) {
         clearToken()

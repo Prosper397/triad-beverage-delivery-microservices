@@ -36,7 +36,8 @@ export function meilleurJour(jours: VentesDuJour[]): VentesDuJour | null {
 export function classerBoissons(ventes: BeverageSplit[], maximum: number): BeverageSplit[] {
   const triees = ventes
     .filter(({ quantite }) => quantite > 0)
-    .sort((a, b) => b.quantite - a.quantite)
+
+    .toSorted((a, b) => b.quantite - a.quantite)
   if (triees.length <= maximum) return triees
   const reste = triees.slice(maximum - 1)
   return [

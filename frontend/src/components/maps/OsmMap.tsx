@@ -128,7 +128,9 @@ export function OsmMap({
     traceItineraire.current?.remove()
     traceItineraire.current = null
     if (routeGeometry?.type === 'LineString' && routeGeometry.coordinates.length > 1) {
-      const points = routeGeometry.coordinates.map(([lon, lat]) => [lat, lon] as [number, number])
+      const points = routeGeometry.coordinates.map(
+        ([lon, latitude]) => [latitude, lon] as [number, number],
+      )
       traceItineraire.current = L.polyline(points, {
         color: 'var(--color-info)',
         weight: 5,
@@ -178,9 +180,8 @@ export function OsmMap({
   return (
     <div>
       <div className="relative isolate z-0 overflow-hidden rounded-xl border border-line">
-        <div
+        <section
           ref={conteneur}
-          role="region"
           aria-label="Carte OpenStreetMap"
           className={`${heightClassName} w-full bg-surface-sunken`}
         />

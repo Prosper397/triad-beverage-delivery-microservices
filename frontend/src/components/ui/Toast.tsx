@@ -13,6 +13,12 @@ const DUREE_MS = 4_000
 const SORTIE_MS = 180
 const MAX_TOASTS = 4
 
+/** Une erreur interrompt la lecture en cours ; le reste attend son tour. */
+const ZONES = [
+  { role: 'alert', erreur: true },
+  { role: 'status', erreur: false },
+] as const
+
 const STYLES = {
   success: { icon: CircleCheck, classes: 'text-success' },
   error: { icon: CircleAlert, classes: 'text-danger' },
@@ -38,7 +44,10 @@ function Toast({ toast, onClose }: { toast: ToastItem; onClose: (id: number) => 
   }, [sortie, onClose, toast.id])
 
   return (
-    <li
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- simple pause de la minuterie
+    <div
+      onFocus={() => setPause(true)}
+      onBlur={() => setPause(false)}
       onMouseEnter={() => setPause(true)}
       onMouseLeave={() => setPause(false)}
       className={`pointer-events-auto flex items-center gap-3 rounded-2xl border border-line bg-card py-2 pl-4 pr-2 shadow-overlay ${
@@ -55,7 +64,7 @@ function Toast({ toast, onClose }: { toast: ToastItem; onClose: (id: number) => 
       >
         <X aria-hidden="true" className="size-4" />
       </button>
-    </li>
+    </div>
   )
 }
 
@@ -76,15 +85,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <ul
-        aria-live="polite"
+      {/* Zones présentes dès le départ : chaque message y est annoncé une seule fois. */}
+      <section
         aria-label="Notifications"
-        className="pointer-events-none fixed inset-x-4 top-20 z-50 space-y-2 sm:left-auto sm:w-96"
+        className="pointer-events-none fixed inset-x-4 top-20 z-50 flex flex-col gap-2 sm:left-auto sm:w-96"
       >
-        {toasts.map((toast) => (
-          <Toast key={toast.id} toast={toast} onClose={close} />
+        {ZONES.map(({ role, erreur }) => (
+          <div key={role} role={role} aria-atomic={false} className="flex flex-col gap-2">
+            {toasts
+              .filter(({ tone }) => (tone === 'error') === erreur)
+              .map((toast) => (
+                <Toast key={toast.id} toast={toast} onClose={close} />
+              ))}
+          </div>
         ))}
-      </ul>
+      </section>
     </ToastContext>
   )
 }

@@ -128,7 +128,7 @@ export function BoissonsChartCard({ drinks, produits }: BoissonsChartCardProps) 
                         width={LARGEUR_NOMS}
                         tickLine={false}
                         axisLine={false}
-                        tick={(props) => <NomBoisson {...props} types={types} />}
+                        tick={<NomBoisson types={types} />}
                       />
                       <Tooltip {...INFOBULLE} formatter={(value) => `${Number(value)} boissons`} />
                       <Bar

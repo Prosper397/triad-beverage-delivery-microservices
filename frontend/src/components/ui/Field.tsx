@@ -2,9 +2,9 @@ import { ChevronDown, Search } from 'lucide-react'
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
 
 const CONTROL =
-  'w-full min-h-11 rounded-xl border bg-card px-3 text-sm text-slate-900 transition hover:border-brand-500 placeholder:text-slate-500 focus:outline-none focus:ring-3 disabled:bg-slate-100'
-const ETAT_NORMAL = 'border-line-strong focus:border-brand-500 focus:ring-brand-100'
-const ETAT_ERREUR = 'border-danger focus:border-danger focus:ring-danger-soft'
+  'w-full min-h-11 rounded-xl border bg-card px-3 text-sm text-slate-900 transition hover:border-brand-500 placeholder:text-slate-500 disabled:bg-slate-100'
+const ETAT_NORMAL = 'border-line-strong'
+const ETAT_ERREUR = 'border-danger'
 
 interface FieldShellProps {
   id: string

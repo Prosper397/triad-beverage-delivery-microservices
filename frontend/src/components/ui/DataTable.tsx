@@ -41,7 +41,7 @@ export function DataTable<T>({
     const valeur = columns.find((column) => column.key === sort?.key)?.sortValue
     if (!sort || !valeur) return rows
     const sens = sort.descending ? -1 : 1
-    return [...rows].sort((a, b) => {
+    return rows.toSorted((a, b) => {
       const va = valeur(a)
       const vb = valeur(b)
       if (va === null || vb === null) return va === vb ? 0 : va === null ? 1 : -1
@@ -61,10 +61,11 @@ export function DataTable<T>({
 
   return (
     <div>
-      <div
-        role="region"
-        aria-label={label}
+      {/* Focalisable : le tableau doit pouvoir défiler au clavier. */}
+      <section
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
+        aria-label={label}
         className="relative max-h-[70dvh] overflow-auto overscroll-x-contain [scrollbar-width:thin] rounded-xl border border-line"
       >
         <table className={`w-full ${minWidth} border-separate border-spacing-0 text-left text-sm`}>
@@ -127,7 +128,7 @@ export function DataTable<T>({
             ))}
           </tbody>
         </table>
-      </div>
+      </section>
       {pages > 1 ? (
         <nav
           aria-label={`Pagination : ${label}`}

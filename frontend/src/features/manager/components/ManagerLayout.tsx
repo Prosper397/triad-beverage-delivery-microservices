@@ -12,7 +12,7 @@ import {
   Wine,
   X,
 } from 'lucide-react'
-import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
 import { managerApiRoutes } from '@/api'
@@ -26,6 +26,7 @@ import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/toastContext'
 import { useAuth } from '@/features/auth/useAuth'
 import { useApiResource } from '@/hooks/useApiResource'
+import { useDialogModal } from '@/hooks/useDialogModal'
 import { prechargementAuSurvol } from '@/routes/pages'
 
 import { useManagerDashboardSocket } from '../hooks/useManagerDashboardSocket'
@@ -117,7 +118,7 @@ function Sidebar({ profil, onNavigate }: SidebarProps) {
   )
 }
 
-/** Tiroir de navigation mobile : <dialog> gère le focus et la touche Échap. */
+/** Tiroir de navigation mobile. */
 function MobileDrawer({
   profil,
   onClose,
@@ -125,25 +126,12 @@ function MobileDrawer({
   profil: SidebarProps['profil']
   onClose: () => void
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-
-  useLayoutEffect(() => {
-    const noeud = dialog.current
-    noeud?.showModal()
-    return () => noeud?.close()
-  }, [])
+  const dialog = useDialogModal(onClose)
 
   return (
     <dialog
       ref={dialog}
       aria-label="Menu"
-      onCancel={(event) => {
-        event.preventDefault()
-        onClose()
-      }}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
       className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[85vw] animate-drawer bg-card shadow-overlay"
     >
       <div className="flex min-h-full flex-col p-4">
@@ -168,6 +156,8 @@ export function ManagerLayout() {
   const ventes = useApiResource(managerApiRoutes.sales, ventesUtiles)
   const [menuOuvert, setMenuOuvert] = useState(false)
   const listeners = useRef(new Set<() => void>())
+  const contenu = useRef<HTMLElement>(null)
+  const pageAffichee = useRef(pathname)
   const rechargement = useRef<number | undefined>(undefined)
 
   const subscribe = useCallback((listener: () => void) => {
@@ -192,8 +182,12 @@ export function ManagerLayout() {
 
   useEffect(() => () => window.clearTimeout(rechargement.current), [])
 
+  // Changement de page : le lecteur d'écran et le clavier repartent du contenu.
   useEffect(() => {
+    if (pageAffichee.current === pathname) return
+    pageAffichee.current = pathname
     window.scrollTo(0, 0)
+    contenu.current?.focus({ preventScroll: true })
   }, [pathname])
 
   const contexte: ManagerContext = { profil, ventes, subscribe }
@@ -222,6 +216,7 @@ export function ManagerLayout() {
 
       <main
         key={pathname}
+        ref={contenu}
         id="contenu"
         tabIndex={-1}
         className="mx-auto max-w-7xl animate-page px-4 py-6 sm:px-6 lg:py-8"

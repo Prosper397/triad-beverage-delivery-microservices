@@ -17,7 +17,7 @@ export function CommandesCard({ commandes }: { commandes: ApiResource<Commande[]
   const [tout, setTout] = useState(false)
   const triees = useMemo(
     () =>
-      [...(commandes.data ?? [])].sort((a, b) =>
+      (commandes.data ?? []).toSorted((a, b) =>
         (b.date_heure ?? '').localeCompare(a.date_heure ?? ''),
       ),
     [commandes.data],
