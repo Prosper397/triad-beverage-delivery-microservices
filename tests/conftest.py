@@ -31,6 +31,7 @@ from common.models import (  # noqa: E402
     Livraison,
     PointDepot,
     Produit,
+    StockDepot,
     Utilisateur,
 )
 from common.security import create_access_token, hash_password  # noqa: E402
@@ -53,7 +54,7 @@ def _assign_sqlite_id(mapper, connection, target) -> None:
         target.id = next(_ids)
 
 
-for _model in (Utilisateur, PointDepot, Produit, Livraison, LigneLivraison):
+for _model in (Utilisateur, PointDepot, Produit, Livraison, LigneLivraison, StockDepot):
     event.listen(_model, "before_insert", _assign_sqlite_id)
 
 
@@ -151,6 +152,16 @@ def create_produit(session, **kwargs) -> Produit:
     session.commit()
     session.refresh(produit)
     return produit
+
+
+def create_stock(session, depot_id: int, produit_id: int, quantite: int = 10, **kwargs) -> StockDepot:
+    stock = StockDepot(
+        point_depot_id=depot_id, produit_id=produit_id, quantite=quantite, **kwargs
+    )
+    session.add(stock)
+    session.commit()
+    session.refresh(stock)
+    return stock
 
 
 def create_livraison(session, **kwargs) -> Livraison:

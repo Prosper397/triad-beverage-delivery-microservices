@@ -49,6 +49,14 @@ class Livraison {
   + calculerMontant() : Decimal
   + prendreEnCharge(agent : Utilisateur) : void
   + livrer(lat : Double, lon : Double, montant : Decimal) : void
+  + annuler() : void
+}
+class StockDepot {
+  - id : Long
+  - quantite : Integer
+  - seuilAlerte : Integer
+  + reserver(quantite : Integer) : void
+  + reapprovisionner(quantite : Integer) : void
 }
 class LigneLivraison {
   - id : Long
@@ -69,6 +77,7 @@ enum StatutLivraison <<enumeration>> {
   en_attente
   en_cours
   livree
+  annulee
 }
 
 Utilisateur "0..1" -- "0..*" Livraison : passe >\n{rôle client}
@@ -76,6 +85,8 @@ Utilisateur "0..1" -- "0..*" Livraison : effectue >\n{rôle agent}
 PointDepot "0..1" -- "0..*" Livraison : retrait / départ >
 Livraison "1" *-- "0..*" LigneLivraison
 LigneLivraison "0..*" --> "1" Produit : concerne >
+PointDepot "1" *-- "0..*" StockDepot : stocke >
+StockDepot "0..*" --> "1" Produit : quantité de >
 Utilisateur ..> Role
 Livraison ..> StatutLivraison
 @enduml

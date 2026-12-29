@@ -2,7 +2,7 @@
 import pytest
 
 from conftest import (
-    auth_headers, create_depot, create_livraison, create_produit, create_user,
+    auth_headers, create_depot, create_livraison, create_produit, create_stock, create_user,
 )
 
 DEPOT = {"latitude": 6.1319, "longitude": 1.2228}
@@ -23,6 +23,7 @@ def commander(make_client):
         headers = auth_headers(create_user(db, "client"))
         depot_id = create_depot(db, **DEPOT).id
         produit_id = create_produit(db).id
+        create_stock(db, depot_id, produit_id)
 
     def _commander(position):
         return client.post(

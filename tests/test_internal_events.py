@@ -3,7 +3,7 @@ import json
 import time
 
 from common.internal import signed_headers
-from conftest import auth_headers, create_depot, create_produit, create_user
+from conftest import auth_headers, create_depot, create_produit, create_stock, create_user
 
 EVENT = {
     "type": "commande_creee",
@@ -85,6 +85,7 @@ def test_commande_client_publie_un_evenement(make_client):
     user = create_user(Session(), "client")
     depot = create_depot(Session())
     produit = create_produit(Session())
+    create_stock(Session(), depot.id, produit.id)
 
     publies = []
 

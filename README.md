@@ -27,9 +27,9 @@ ESSIVIVI-Sarl livre des boissons à des bars et des restaurants. Le cahier des c
 
 | | Interface | Utilisateur | Ce qu'elle permet |
 |---|---|---|---|
-| <img src="docs/icons/shopping-bag.svg" height="22"> | Client | Le client final | Parcourir le catalogue, remplir un panier, valider une commande si l'on est assez près du point de dépôt |
+| <img src="docs/icons/shopping-bag.svg" height="22"> | Client | Le client final | Parcourir le catalogue, voir le stock du point de dépôt, remplir un panier, commander dans la zone de livraison, annuler une commande en attente |
 | <img src="docs/icons/truck.svg" height="22"> | Agent | Le commercial | Voir sa tournée, saisir une vente, capturer la position GPS du point de dépôt |
-| <img src="docs/icons/layout-dashboard.svg" height="22"> | Gestionnaire | Le responsable | Suivre le chiffre d'affaires, les livraisons, les agents, le point de dépôt le plus rentable |
+| <img src="docs/icons/layout-dashboard.svg" height="22"> | Gestionnaire | Le responsable | Suivre le chiffre d'affaires, les livraisons, les agents, les stocks de chaque dépôt, le point de dépôt le plus rentable |
 
 ## <img src="docs/icons/network.svg" height="24" align="top"> Architecture
 
@@ -82,10 +82,10 @@ Les cinq diagrammes du projet sont disponibles dans `docs/uml/`, avec le PDF com
 | Diagramme | Contenu | Aperçu | Source |
 |---|---|---|---|
 | Cas d'utilisation | Acteurs principaux et secondaires (OpenStreetMap, TOTP, géolocalisation) | [PNG](docs/uml/01_cas_utilisation.png) · [SVG](docs/uml/01_cas_utilisation.svg) | [PlantUML](docs/uml/src/01_cas_utilisation.puml) |
-| Séquence — commande client | Zone de livraison (10 km), création, prise en charge, événements WebSocket | [PNG](docs/uml/02_sequence_commande.png) · [SVG](docs/uml/02_sequence_commande.svg) | [PlantUML](docs/uml/src/02_sequence_commande.puml) |
+| Séquence — commande client | Zone de livraison (10 km), vérification du stock, création, prise en charge, événements WebSocket | [PNG](docs/uml/02_sequence_commande.png) · [SVG](docs/uml/02_sequence_commande.svg) | [PlantUML](docs/uml/src/02_sequence_commande.puml) |
 | Séquence — livraison agent | GPS, contrôle de distance au client (1 km), diffusion de l'événement au dashboard manager | [PNG](docs/uml/03_sequence_livraison.png) · [SVG](docs/uml/03_sequence_livraison.svg) | [PlantUML](docs/uml/src/03_sequence_livraison.puml) |
 | Activités | Cycle de vie d'une commande, refus hors rayon, notifications temps réel | [PNG](docs/uml/04_activites.png) · [SVG](docs/uml/04_activites.svg) | [PlantUML](docs/uml/src/04_activites.puml) |
-| Classes | Modèle métier, dont `Produit.imageUrl` | [PNG](docs/uml/05_classes.png) · [SVG](docs/uml/05_classes.svg) | [PlantUML](docs/uml/src/05_classes.puml) |
+| Classes | Modèle métier, dont `StockDepot` et `Produit.imageUrl` | [PNG](docs/uml/05_classes.png) · [SVG](docs/uml/05_classes.svg) | [PlantUML](docs/uml/src/05_classes.puml) |
 
 Le document complet est aussi disponible en [PDF](docs/uml/UML_Triad-Beverage-Delivery.pdf).
 
@@ -96,9 +96,11 @@ triad-beverage-delivery-microservices/
   index.html               maquette interactive
   database/
     schema.sql             schéma de la base (à exécuter dans Supabase)
+    sql/                   migration du stock et stock initial, pour le SQL Editor
   common/
     database.py            connexion à la base
     models.py              modèles SQLAlchemy partagés
+    stock.py               réservation, réapprovisionnement et annulation
     internal.py            signature HMAC du canal interne
     internal_client.py     publication des événements vers le manager
   microservice-client/     API de l'interface client (+ Dockerfile)
@@ -207,7 +209,7 @@ PYTHONPATH=. python database/seed_demo.py
 2. Dans `.env`, remplacer `DATABASE_URL` par la chaîne **Session pooler** du projet, en gardant le préfixe `postgresql+psycopg2://` et l'utilisateur `postgres.<project-ref>`. Le profil 2 de `.env.example` sert de modèle.
 3. Appliquer le schéma, au choix :
    - recommandé : `PYTHONPATH=. python -m alembic upgrade head` ;
-   - ou exécuter `database/schema.sql` dans le SQL Editor Supabase, puis `PYTHONPATH=. python -m alembic stamp head` pour marquer les migrations comme déjà appliquées.
+   - ou exécuter `database/schema.sql` dans le SQL Editor Supabase, puis `PYTHONPATH=. python -m alembic stamp head` pour marquer les migrations comme déjà appliquées. Sur une base **neuve** seulement : ce fichier ne modifie pas les tables existantes.
 4. Recharger éventuellement les données de démonstration avec `database/seed.py` et `database/seed_demo.py`.
 5. Redémarrer les trois API, puis vérifier `GET /health/db` sur les ports 8000, 8001 et 8002.
 
@@ -221,6 +223,31 @@ Deux règles de distance, modifiables par le gestionnaire dans « Paramètres »
 L'agent choisit ses livraisons, triées du dépôt le plus proche au plus lointain s'il partage sa position. Il ne peut pas en avoir plus de 3 en cours (`max_livraisons_en_cours`), et une commande ne peut être prise que par un seul agent. Le gestionnaire peut aussi assigner une livraison en attente depuis la page Livraisons ; il est averti si l'agent dépasse ce maximum, sans être bloqué.
 
 En local, ouvrez les DevTools du navigateur → **Sensors / Capteurs** → **Location**, puis utilisez `6.1319` / `1.2228` (latitude / longitude du dépôt de démo).
+
+#### Stock par point de dépôt
+
+Chaque dépôt a son propre stock pour chaque boisson (table `stock_depot`). Un produit jamais approvisionné dans un dépôt y est en rupture.
+
+| Action | Effet sur le stock |
+|---|---|
+| Commande d'un client | Retirée du dépôt choisi ; refusée (409) si le stock ne suffit pas, avec les produits manquants |
+| Vente directe d'un agent | Retirée du dépôt choisi (409 si insuffisant) ; sans dépôt, le stock ne bouge pas |
+| Annulation par le client (commande en attente) | Remise dans le dépôt |
+| Annulation par le gestionnaire (livraison en cours) | Remise dans le dépôt |
+| Réapprovisionnement ou correction | Page « Stocks » du gestionnaire |
+
+La vérification et le retrait se font dans la même transaction, lignes de stock verrouillées : deux clients ne peuvent pas acheter la même dernière bouteille. Les livraisons annulées ne comptent pas dans les statistiques. Le stock transporté par les agents n'est pas suivi.
+
+| Route | Service | Rôle |
+|---|---|---|
+| `GET /points-depot/{id}/stocks` | client, agent | public côté client, agent connecté côté agent |
+| `POST /commandes/{id}/annuler` | client | client propriétaire de la commande |
+| `GET /stocks` | gestionnaire | gestionnaire |
+| `PUT /stocks/{depot}/{produit}` | gestionnaire | gestionnaire (quantité comptée, seuil d'alerte) |
+| `POST /stocks/{depot}/{produit}/reapprovisionner` | gestionnaire | gestionnaire |
+| `POST /livraisons/{id}/annuler` | gestionnaire | gestionnaire |
+
+Sur une base existante : appliquer la migration (`alembic upgrade head`, ou `database/sql/a4d9c2b71e60_stock_depot.sql` dans le SQL Editor), exécuter `database/sql/stock_initial.sql` (20 à 50 unités par produit), puis redémarrer les trois API. Sans stock initial, toutes les boissons apparaissent en rupture. En local, `seed.py` crée ce stock sans toucher aux quantités existantes.
 
 ### 4. Tests et contrôles
 
@@ -241,7 +268,7 @@ npm run test
 GOMAXPROCS=1 npm run build
 ```
 
-La suite pytest utilise une base SQLite isolée : elle n'a donc pas besoin de Supabase ni du `.env`.
+La suite pytest utilise une base SQLite isolée : elle n'a donc pas besoin de Supabase ni du `.env`. SQLite ignore les verrous de ligne : les commandes simultanées ont été vérifiées à part, sur PostgreSQL.
 
 ### 5. Limites connues
 
@@ -276,6 +303,7 @@ La branche `main` reste stable. Chaque fonctionnalité se développe sur sa prop
 - [x] Dashboard en temps réel (WebSocket, endpoint `/ws/dashboard` côté gestionnaire)
 - [x] Connexion des interfaces React aux API
 - [x] Administration gestionnaire (livraisons, agents, clients, produits, paramètres, dépôts)
+- [x] Stock par point de dépôt (contrôle à la commande, réapprovisionnement, annulation)
 - [x] Tests automatisés (pytest, base SQLite isolée)
 - [x] Dockerisation et documentation (Docker Compose, Nginx)
 
