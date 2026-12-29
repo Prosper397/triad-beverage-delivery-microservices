@@ -72,7 +72,7 @@ export function CommandesCard({ commandes }: { commandes: ApiResource<Commande[]
                     </p>
                     <p className="text-sm text-slate-600">
                       {formatDateTime(commande.date_heure)} ·{' '}
-                      {commande.point_depot ?? 'Dépôt inconnu'}
+                      {commande.point_depot ?? 'Dépôt non renseigné'}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">

@@ -8,6 +8,7 @@ import { Avatar } from '../components/ui/Avatar'
 import { Card } from '../components/ui/Card'
 import { DataTable, type Column } from '../components/ui/DataTable'
 import { EmptyState } from '../components/ui/EmptyState'
+import { NonRenseigne } from '../components/ui/NonRenseigne'
 import { StatCard } from '../components/ui/StatCard'
 import { useApiResource } from '../hooks/useApiResource'
 import { formatDateTime, formatFcfa } from '../utils/format'
@@ -52,7 +53,12 @@ const COLONNES: ReadonlyArray<Column<AgentGestion>> = [
     key: 'derniere',
     header: 'Dernière livraison',
     sortValue: (agent) => agent.derniere_livraison,
-    render: (agent) => formatDateTime(agent.derniere_livraison),
+    render: (agent) =>
+      agent.derniere_livraison ? (
+        formatDateTime(agent.derniere_livraison)
+      ) : (
+        <NonRenseigne raison="Cet agent n’a pas encore terminé de livraison">Aucune</NonRenseigne>
+      ),
   },
 ]
 

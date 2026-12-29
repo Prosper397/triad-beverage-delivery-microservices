@@ -151,10 +151,11 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
           {depots.length > 0 ? (
             <Select
               label="Point de dépôt"
+              hint="Conseillé : le gestionnaire verra d’où vient la vente."
               value={depotId}
               onChange={(event) => setDepotId(event.target.value)}
             >
-              <option value="">Non précisé</option>
+              <option value="">Vente sans dépôt</option>
               {depots.map((depot) => (
                 <option key={depot.id} value={depot.id}>
                   {depot.nom}

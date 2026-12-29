@@ -73,7 +73,7 @@ export function LivraisonCard({
               <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
             </a>
           ) : (
-            (livraison.point_depot ?? 'Dépôt non précisé')
+            (livraison.point_depot ?? 'Dépôt non renseigné')
           )}
         </li>
         <li className="flex items-center gap-2">

@@ -24,9 +24,9 @@ export function downloadSalesCsv(sales: Sale[]): void {
 
   const rows = sales.map((sale) => [
     formatDateTime(sale.date_heure),
-    sale.agent,
+    sale.agent ?? 'Non assigné',
     sale.client_telephone,
-    sale.point_depot,
+    sale.point_depot ?? 'Non renseigné',
     sale.adresse,
     sale.latitude,
     sale.longitude,

@@ -1,7 +1,10 @@
+import { MapPinOff, Store, UserRoundX } from 'lucide-react'
+
 import type { Sale } from '../../api/manager'
 import { formatDateTime, formatFcfa } from '../../utils/format'
 import { StatusBadge } from '../ui/Badge'
 import type { Column } from '../ui/DataTable'
+import { NonRenseigne } from '../ui/NonRenseigne'
 
 /**
  * Colonnes partagées par le tableau de bord et la page Livraisons. Statut et
@@ -49,22 +52,33 @@ export const VENTES_COLUMNS: ReadonlyArray<Column<Sale>> = [
     key: 'agent',
     header: 'Agent',
     sortValue: (vente) => vente.agent,
-    render: (vente) => (
-      <span className="whitespace-nowrap">{vente.agent ?? 'Non assigné'}</span>
-    ),
+    render: (vente) =>
+      vente.agent ? (
+        <span className="whitespace-nowrap">{vente.agent}</span>
+      ) : (
+        <NonRenseigne icon={UserRoundX} raison="Aucun agent n’a encore pris cette commande">
+          Non assigné
+        </NonRenseigne>
+      ),
   },
   {
     key: 'depot',
     header: 'Point de dépôt',
     sortValue: (vente) => vente.point_depot,
-    render: (vente) => (
-      <span className="block max-w-56">
-        <span className="block text-slate-900">{vente.point_depot ?? '—'}</span>
-        {vente.adresse ? (
-          <span className="block truncate text-xs text-slate-600">{vente.adresse}</span>
-        ) : null}
-      </span>
-    ),
+    // Une commande client a toujours un dépôt : seule une vente directe peut en manquer.
+    render: (vente) =>
+      vente.point_depot ? (
+        <span className="block max-w-56">
+          <span className="block text-slate-900">{vente.point_depot}</span>
+          {vente.adresse ? (
+            <span className="block truncate text-xs text-slate-600">{vente.adresse}</span>
+          ) : null}
+        </span>
+      ) : (
+        <NonRenseigne icon={Store} raison="Vente directe saisie sans dépôt">
+          Non renseigné
+        </NonRenseigne>
+      ),
   },
   {
     key: 'quantite',
@@ -82,7 +96,9 @@ export const VENTES_COLUMNS: ReadonlyArray<Column<Sale>> = [
           {vente.latitude.toFixed(4)} / {vente.longitude.toFixed(4)}
         </span>
       ) : (
-        '—'
+        <NonRenseigne icon={MapPinOff} raison="Position non ajoutée lors de la saisie de la vente">
+          GPS non capturé
+        </NonRenseigne>
       ),
   },
 ]

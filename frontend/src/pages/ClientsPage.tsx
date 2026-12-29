@@ -9,6 +9,7 @@ import { Card } from '../components/ui/Card'
 import { DataTable, type Column } from '../components/ui/DataTable'
 import { EmptyState } from '../components/ui/EmptyState'
 import { SearchInput } from '../components/ui/Field'
+import { NonRenseigne } from '../components/ui/NonRenseigne'
 import { StatCard } from '../components/ui/StatCard'
 import { useApiResource } from '../hooks/useApiResource'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
@@ -48,7 +49,12 @@ const COLONNES: ReadonlyArray<Column<ClientGestion>> = [
     key: 'derniere',
     header: 'Dernière commande',
     sortValue: (client) => client.derniere_commande,
-    render: (client) => formatDateTime(client.derniere_commande),
+    render: (client) =>
+      client.derniere_commande ? (
+        formatDateTime(client.derniere_commande)
+      ) : (
+        <NonRenseigne raison="Ce client n’a pas encore commandé">Aucune</NonRenseigne>
+      ),
   },
 ]
 

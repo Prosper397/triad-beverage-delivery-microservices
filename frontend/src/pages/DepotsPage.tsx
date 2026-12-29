@@ -11,6 +11,7 @@ import { Card } from '../components/ui/Card'
 import { DataTable, type Column } from '../components/ui/DataTable'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ConfirmDialog } from '../components/ui/Modal'
+import { NonRenseigne } from '../components/ui/NonRenseigne'
 import { Skeleton } from '../components/ui/Skeleton'
 import { useToast } from '../components/ui/toastContext'
 import { useApiResource } from '../hooks/useApiResource'
@@ -84,7 +85,11 @@ export function DepotsPage() {
       header: 'Dépôt le plus proche',
       render: (depot) => {
         const proche = voisin(depot)
-        return proche ? `${proche.nom} (${formatDistance(distanceKm(depot, proche))})` : '—'
+        return proche ? (
+          `${proche.nom} (${formatDistance(distanceKm(depot, proche))})`
+        ) : (
+          <NonRenseigne raison="C’est le seul point de dépôt enregistré">Aucun autre</NonRenseigne>
+        )
       },
     },
     {

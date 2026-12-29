@@ -58,7 +58,7 @@ export function KpiCards({ summary }: { summary: ApiResource<DashboardSummary> }
             <StatCard
               label="Meilleur agent"
               teinte="agents"
-              value={data.meilleur_agent?.nom ?? '—'}
+              value={data.meilleur_agent?.nom ?? 'Aucun pour l’instant'}
               hint={
                 data.meilleur_agent
                   ? `${data.meilleur_agent.livraisons} livraisons · ${formatFcfa(data.meilleur_agent.chiffre_affaires)}`

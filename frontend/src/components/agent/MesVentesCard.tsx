@@ -40,7 +40,7 @@ export function MesVentesCard({ ventes }: { ventes: ApiResource<Livraison[]> }) 
                   </p>
                   <p className="text-sm text-slate-600">
                     {formatDateTime(vente.date_heure)} ·{' '}
-                    {vente.point_depot ?? 'Dépôt non précisé'}
+                    {vente.point_depot ?? 'Dépôt non renseigné'}
                   </p>
                 </div>
                 <p className="shrink-0 text-sm font-bold text-slate-900">

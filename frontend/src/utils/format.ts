@@ -55,16 +55,16 @@ export function formatCompactFcfa(value: number): string {
 }
 
 export function formatDateTime(iso: string | null): string {
-  if (!iso) return '—'
+  if (!iso) return 'Date inconnue'
   const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return '—'
+  if (Number.isNaN(date.getTime())) return 'Date inconnue'
   return dateTimeFormatter.format(date)
 }
 
 export function formatDate(iso: string | null): string {
-  if (!iso) return '—'
+  if (!iso) return 'Date inconnue'
   const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return '—'
+  if (Number.isNaN(date.getTime())) return 'Date inconnue'
   return dateFormatter.format(date)
 }
 
