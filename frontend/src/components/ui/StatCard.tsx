@@ -12,7 +12,7 @@ const TEINTES = {
 
 interface StatCardProps {
   label: string
-  value: string
+  value: ReactNode
   hint?: ReactNode
   icon: LucideIcon
   teinte: keyof typeof TEINTES
@@ -43,7 +43,7 @@ export function StatCard({
       </div>
       <p
         className={`mt-2 break-words chiffre ${
-          highlight ? 'text-2xl text-brand-700 sm:text-3xl' : 'text-xl text-slate-900 sm:text-2xl'
+          highlight ? 'text-3xl text-brand-700 sm:text-4xl' : 'text-2xl text-slate-900 sm:text-3xl'
         }`}
       >
         {value}

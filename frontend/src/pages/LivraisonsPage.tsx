@@ -51,6 +51,7 @@ export function LivraisonsPage() {
   return (
     <>
       <PageHeader
+        surtitre="Activité"
         title="Livraisons"
         subtitle="Suivez chaque commande jusqu’à sa livraison (200 dernières)"
         actions={<ExportCsvButton ventes={ventes.data ? lignes : null} />}

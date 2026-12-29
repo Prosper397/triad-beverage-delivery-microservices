@@ -26,6 +26,7 @@ import { Select } from '../ui/Field'
 import { Skeleton } from '../ui/Skeleton'
 import { useToast } from '../ui/toastContext'
 import type { LignePanier } from './PanierCard'
+import { Montant } from '../ui/Montant'
 
 export interface PositionVerifiee {
   depotId: number
@@ -365,8 +366,8 @@ export function LivraisonPanel({
               {lignes.length > 0 ? (
                 <p className="mb-3 flex items-center justify-between text-sm text-slate-700">
                   Total à payer
-                  <strong className="chiffre text-lg text-slate-900">
-                    {formatFcfa(total)}
+                  <strong>
+                    <Montant valeur={total} className="text-2xl text-slate-900" />
                   </strong>
                 </p>
               ) : null}

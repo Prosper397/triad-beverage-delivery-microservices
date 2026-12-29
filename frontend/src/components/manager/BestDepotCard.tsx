@@ -2,11 +2,11 @@ import { MapPin } from 'lucide-react'
 
 import type { ProfitableDepot } from '../../api/manager'
 import type { ApiResource } from '../../hooks/useApiResource'
-import { formatFcfa } from '../../utils/format'
 import { ResourceView } from '../ResourceView'
 import { Card, CardHeader } from '../ui/Card'
 import { EmptyState } from '../ui/EmptyState'
 import { Skeleton } from '../ui/Skeleton'
+import { Montant } from '../ui/Montant'
 
 /** Dépôt au plus gros montant livré, toutes périodes confondues. */
 export function BestDepotCard({ depots }: { depots: ApiResource<ProfitableDepot[]> }) {
@@ -21,8 +21,8 @@ export function BestDepotCard({ depots }: { depots: ApiResource<ProfitableDepot[
               subtitle={`Point de dépôt le plus rentable · ${depot.adresse ?? 'Adresse non renseignée'}`}
               action={
                 <div className="sm:text-right">
-                  <p className="chiffre text-xl text-slate-900">
-                    {formatFcfa(depot.chiffre_affaires)}
+                  <p>
+                    <Montant valeur={depot.chiffre_affaires} className="text-2xl text-slate-900" />
                   </p>
                   <p className="text-xs text-slate-600">
                     {depot.nb_livraisons} livraison{depot.nb_livraisons > 1 ? 's' : ''}, depuis

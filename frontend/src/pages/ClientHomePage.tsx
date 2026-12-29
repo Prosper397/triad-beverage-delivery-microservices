@@ -16,7 +16,7 @@ import { Skeleton } from '../components/ui/Skeleton'
 import { useApiResource } from '../hooks/useApiResource'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { filtrerProduits } from '../utils/catalogue'
-import { formatFcfa } from '../utils/format'
+import { Montant } from '../components/ui/Montant'
 
 const SECTIONS: readonly NavSection[] = [
   { href: '#catalogue', label: 'Catalogue', icon: Wine },
@@ -103,6 +103,7 @@ export function ClientHomePage() {
 
       <main id="contenu" tabIndex={-1} className="mx-auto grid max-w-7xl animate-page gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:grid-rows-[auto_1fr] lg:gap-8 lg:py-8">
         <section id="catalogue" aria-labelledby="titre-catalogue" className="min-w-0">
+          <p className="surtitre mb-1">Nos boissons</p>
           <h1 id="titre-catalogue" className="titre-page">
             Bonjour{profil.data ? `, ${profil.data.nom}` : ''}
           </h1>
@@ -207,7 +208,7 @@ export function ClientHomePage() {
               <ShoppingBasket aria-hidden="true" className="size-5 text-accent-400" />
               Voir le panier ({articles})
             </span>
-            <span className="chiffre text-base">{formatFcfa(total)}</span>
+            <Montant valeur={total} className="text-lg" />
           </a>
         ) : null}
       </main>

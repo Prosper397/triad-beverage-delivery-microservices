@@ -53,6 +53,7 @@ export function ManagerHomePage() {
   return (
     <>
       <PageHeader
+        surtitre="Vue d’ensemble"
         title="Tableau de bord"
         heading={profil.data ? `Bonjour, ${profil.data.nom}` : 'Bonjour'}
         subtitle={`Voici l’activité du ${aujourdhui}.`}

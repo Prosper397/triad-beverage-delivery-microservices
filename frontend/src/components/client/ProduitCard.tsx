@@ -1,7 +1,7 @@
 import type { Produit } from '../../api/client'
-import { formatFcfa } from '../../utils/format'
 import { ProduitImage } from '../ProduitImage'
 import { TypeBadge } from '../TypeBoisson'
+import { Montant } from '../ui/Montant'
 import { Stepper } from '../ui/Stepper'
 
 interface ProduitCardProps {
@@ -29,11 +29,13 @@ export function ProduitCard({ produit, quantite, onChange }: ProduitCardProps) {
         <div>
           <TypeBadge type={produit.type} />
         </div>
-        <h2 className="mt-2 text-sm font-semibold leading-snug text-slate-900 sm:min-h-10">
+        <h2 className="mt-2 text-base font-semibold leading-snug tracking-tight text-slate-900 sm:min-h-11">
           {produit.nom}
         </h2>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-2 pt-2">
-          <p className="chiffre text-base text-brand-700">{formatFcfa(produit.prix)}</p>
+          <p>
+            <Montant valeur={produit.prix} className="text-xl text-brand-700" />
+          </p>
           <Stepper nom={produit.nom} quantite={quantite} onChange={onChange} />
         </div>
       </div>

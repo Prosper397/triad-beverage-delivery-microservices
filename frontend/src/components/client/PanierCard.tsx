@@ -10,6 +10,7 @@ import { Card, CardHeader } from '../ui/Card'
 import { EmptyState } from '../ui/EmptyState'
 import { ConfirmDialog } from '../ui/Modal'
 import { Stepper } from '../ui/Stepper'
+import { Montant } from '../ui/Montant'
 
 export interface LignePanier {
   produit: Produit
@@ -81,7 +82,9 @@ export function PanierCard({ lignes, total, onChange, onVider }: PanierCardProps
           </ul>
           <div className="mt-2 flex items-center justify-between rounded-xl bg-surface px-4 py-3">
             <span className="text-sm font-medium text-slate-700">Total</span>
-            <strong className="chiffre text-xl text-slate-900">{formatFcfa(total)}</strong>
+            <strong>
+            <Montant valeur={total} className="text-2xl text-slate-900" />
+          </strong>
           </div>
           <Button
             variant="ghost"

@@ -20,6 +20,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useSuppression } from '../hooks/useSuppression'
 import { filtrerProduits, libelleType } from '../utils/catalogue'
 import { formatFcfa } from '../utils/format'
+import { Montant } from '../components/ui/Montant'
 
 const DEFAULT_TYPES = ['soda', 'jus', 'biere', 'eau']
 
@@ -113,6 +114,7 @@ export function ProduitsPage() {
   return (
     <>
       <PageHeader
+        surtitre="Catalogue"
         title="Produits"
         subtitle="Catalogue partagé avec les clients et les agents"
         actions={
@@ -132,7 +134,7 @@ export function ProduitsPage() {
         <StatCard
           label="Prix moyen"
           teinte="agents"
-          value={liste ? formatFcfa(prixMoyen) : '…'}
+          value={liste ? <Montant valeur={prixMoyen} /> : '…'}
           icon={Banknote}
         />
       </div>

@@ -6,6 +6,7 @@ import { formatFcfa } from '../../utils/format'
 import { ResourceView } from '../ResourceView'
 import { Skeleton } from '../ui/Skeleton'
 import { StatCard } from '../ui/StatCard'
+import { Montant } from '../ui/Montant'
 
 const GRILLE = 'grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4'
 
@@ -35,7 +36,7 @@ export function KpiCards({ summary }: { summary: ApiResource<DashboardSummary> }
               highlight
               label="Chiffre d’affaires sur 7 jours"
               teinte="argent"
-              value={formatFcfa(data.chiffre_affaires_7j)}
+              value={<Montant valeur={data.chiffre_affaires_7j} />}
               hint={`${formatEvolution(data.evolution_7j_pct)} · ${formatFcfa(data.chiffre_affaires_jour)} aujourd’hui`}
               icon={Banknote}
             />

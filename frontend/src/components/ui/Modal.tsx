@@ -43,7 +43,7 @@ export function Modal({ title, onClose, children, size = 'lg' }: ModalProps) {
     >
       <div className="p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id={titleId} className="text-lg font-semibold text-slate-900">
+          <h2 id={titleId} className="text-xl font-semibold tracking-tight text-slate-900">
             {title}
           </h2>
           <IconButton icon={X} label="Fermer" onClick={onClose} />

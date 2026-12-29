@@ -1,11 +1,12 @@
 import { Banknote, Bike, PackageCheck, RotateCw, ShoppingBag } from 'lucide-react'
 
 import type { ObjectifsAgent } from '../../api/agent'
-import { formatFcfa, formatLongDate } from '../../utils/format'
+import { formatLongDate } from '../../utils/format'
 import { RetryError } from '../RetryError'
 import { Button } from '../ui/Button'
 import { Skeleton } from '../ui/Skeleton'
 import { StatCard } from '../ui/StatCard'
+import { Montant } from '../ui/Montant'
 
 interface AgentObjectifsCardProps {
   nom: string | null
@@ -47,7 +48,7 @@ export function AgentObjectifsCard({
     <section id="objectifs" aria-labelledby="titre-objectifs">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-slate-600 first-letter:uppercase">
+          <p className="surtitre mb-1">
             {objectifs
               ? formatLongDate(new Date(`${objectifs.date}T12:00:00`))
               : 'Aujourd’hui'}
@@ -89,11 +90,11 @@ export function AgentObjectifsCard({
                   <p className="text-sm font-medium text-slate-700">
                     Objectif de livraisons du jour
                   </p>
-                  <p className="mt-1 chiffre text-2xl text-slate-900">
+                  <p className="mt-1 chiffre text-3xl text-slate-900">
                     {objectifs.livraisons_faites_jour} sur {objectifs.objectif_livraisons}
                   </p>
                 </div>
-                <p className="chiffre text-2xl text-accent-800">
+                <p className="chiffre text-3xl text-accent-800">
                   {objectifs.pourcentage_objectif} %
                 </p>
               </div>
@@ -121,7 +122,7 @@ export function AgentObjectifsCard({
               <StatCard
                 teinte="argent"
                 label="Chiffre d’affaires du jour"
-                value={formatFcfa(objectifs.chiffre_affaires_jour)}
+                value={<Montant valeur={objectifs.chiffre_affaires_jour} />}
                 icon={Banknote}
               />
               <StatCard

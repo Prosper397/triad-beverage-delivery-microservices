@@ -1,12 +1,11 @@
 @import "tailwindcss";
 /* Polices servies par l'application : aucun appel à un CDN. */
 @import "@fontsource-variable/inter";
-@import "@fontsource/poppins/latin-600.css";
-@import "@fontsource/poppins/latin-700.css";
+@import "@fontsource-variable/fraunces";
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Poppins", "Inter Variable", ui-sans-serif, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, ui-serif, serif;
 
   /* Vert Triad : accent identitaire (600), jamais en grande surface. */
   --color-brand-50: #eaf5ee;
@@ -166,14 +165,21 @@
 
 /* Échelle typographique : un style par rôle, commun à tous les écrans. */
 @utility titre-page {
-  @apply font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl;
+  @apply font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl;
 }
 @utility titre-section {
-  @apply font-display text-base font-semibold tracking-tight text-slate-900;
+  @apply font-display text-lg font-semibold tracking-tight text-slate-900;
 }
-/* Montants et totaux : Inter, dont les chiffres ont tous la même largeur. */
+/* Petites capitales au-dessus d'un titre : un ou deux mots, jamais une phrase. */
+@utility surtitre {
+  @apply text-xs font-semibold uppercase tracking-widest text-slate-600;
+}
+/*
+ * Montants, totaux et indicateurs mis en valeur. Fraunces n'a pas de chiffres à
+ * largeur fixe : dans les colonnes de tableau, garder Inter.
+ */
 @utility chiffre {
-  @apply font-sans font-bold tracking-tight tabular-nums;
+  @apply font-display font-semibold tracking-tight tabular-nums;
 }
 
 @layer base {
@@ -186,8 +192,7 @@
   }
 
   h1,
-  h2,
-  h3 {
+  h2 {
     @apply font-display tracking-tight;
   }
 

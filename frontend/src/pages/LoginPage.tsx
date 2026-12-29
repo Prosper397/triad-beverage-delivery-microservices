@@ -100,9 +100,11 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <title>Connexion — Triad</title>
-      <h1 className="titre-page">Bienvenue sur Triad</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Vos boissons préférées, près de chez vous.
+      <h1 className="titre-page w-fit bg-linear-to-r from-brand-700 to-accent-800 bg-clip-text pb-1 text-transparent">
+        Bienvenue sur Triad
+      </h1>
+      <p className="mt-1 text-base text-slate-600">
+        Une petite soif ? Vos boissons préférées vous attendent, tout près de chez vous.
       </p>
       {from ? (
         <div className="mt-4">

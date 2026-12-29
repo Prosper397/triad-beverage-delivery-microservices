@@ -27,6 +27,11 @@ const longDateFormatter = new Intl.DateTimeFormat('fr-FR', {
 
 const weekdayFormatter = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' })
 
+/** Nombre seul. Espace insécable normale : Fraunces n'a pas l'espace fine de Intl. */
+export function formatNombre(value: number): string {
+  return fcfFormatter.format(value).replace(/\u202f/g, '\u00a0')
+}
+
 export function formatFcfa(value: number): string {
   return `${fcfFormatter.format(value)} FCFA`
 }

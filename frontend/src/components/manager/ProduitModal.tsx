@@ -2,13 +2,13 @@ import { useId, useState, type FormEvent } from 'react'
 
 import { getErrorMessage } from '../../api/errors'
 import { managerApiRoutes, type ProduitGestion } from '../../api/manager'
-import { formatFcfa } from '../../utils/format'
 import { FormAlert } from '../FormAlert'
 import { ProduitImage } from '../ProduitImage'
 import { TypeBadge } from '../TypeBoisson'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Field'
 import { Modal } from '../ui/Modal'
+import { Montant } from '../ui/Montant'
 
 interface ProduitModalProps {
   /** Produit à modifier ; `null` pour une création. */
@@ -109,11 +109,11 @@ export function ProduitModal({ produit, types, onClose, onSaved }: ProduitModalP
             <ProduitImage decorative nom={nom} imageUrl={imageUrl} className="w-full" />
             <div className="p-3">
               <TypeBadge type={type || 'Type'} />
-              <p className="mt-2 break-words text-sm font-semibold text-slate-900">
+              <p className="mt-2 break-words font-display text-base font-semibold tracking-tight text-slate-900">
                 {nom || 'Nom du produit'}
               </p>
-              <p className="text-sm font-bold text-slate-900">
-                {formatFcfa(prixValide ? montant : 0)}
+              <p>
+                <Montant valeur={prixValide ? montant : 0} className="text-xl text-brand-700" />
               </p>
             </div>
           </div>

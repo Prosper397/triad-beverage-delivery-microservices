@@ -115,7 +115,7 @@ export function ParametresPage() {
 
   return (
     <>
-      <PageHeader title="Paramètres" subtitle="Les règles appliquées aux clients et aux agents" />
+      <PageHeader surtitre="Règles" title="Paramètres" subtitle="Les règles appliquées aux clients et aux agents" />
       <div className="space-y-6">
         <ResourceView
           resource={parametres}

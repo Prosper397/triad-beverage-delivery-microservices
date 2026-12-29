@@ -27,7 +27,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             <Logo inverse />
           </div>
           <div className="relative mt-24">
-            <p className="font-display text-3xl font-bold leading-tight">
+            <p className="font-display text-4xl font-semibold leading-tight tracking-tight">
               Vos boissons, au point de dépôt le plus proche.
             </p>
             <ul className="mt-8 space-y-4">

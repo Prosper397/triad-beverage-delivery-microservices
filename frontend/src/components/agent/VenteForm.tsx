@@ -19,6 +19,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { filtrerProduits } from '../../utils/catalogue'
 import { lirePosition, type Coordonnees } from '../../utils/geolocation'
 import { formatFcfa } from '../../utils/format'
+import { Montant } from '../ui/Montant'
 
 interface VenteFormProps {
   produits: ApiResource<ProduitAgent[]>
@@ -246,7 +247,9 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
           <span className="text-sm font-medium text-slate-700">
             Total{articles > 0 ? ` · ${articles} article${articles > 1 ? 's' : ''}` : ''}
           </span>
-          <strong className="chiffre text-xl text-slate-900">{formatFcfa(total)}</strong>
+          <strong>
+            <Montant valeur={total} className="text-2xl text-slate-900" />
+          </strong>
         </div>
 
         {erreur ? <FormAlert variant="error">{erreur}</FormAlert> : null}

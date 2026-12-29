@@ -117,6 +117,7 @@ export function DepotsPage() {
   return (
     <>
       <PageHeader
+        surtitre="Réseau"
         title="Dépôts"
         subtitle="Les lieux où les commandes sont préparées et remises aux clients"
         actions={
