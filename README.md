@@ -229,6 +229,7 @@ Pour le frontend :
 ```bash
 cd frontend
 npm run lint
+npm run format:check
 GOMAXPROCS=1 npm run build
 ```
 
@@ -238,7 +239,6 @@ La suite pytest utilise une base SQLite isolée : elle n'a donc pas besoin de Su
 
 - Aucun linter Python n'est installé dans l'environnement (`ruff` absent) : `compileall` sert de contrôle syntaxique.
 - Le compilateur TypeScript 7 est natif (Go) : sous Windows, sans `GOMAXPROCS=1`, le build peut échouer avec `VirtualAlloc ... failed with errno=1455` / `out of memory`. `GOMAXPROCS=1` est déjà positionné dans le Dockerfile du frontend.
-- `oxlint` signale un avertissement non bloquant `react(set-state-in-effect)` dans `frontend/src/hooks/useApiResource.ts`.
 - Les cartes utilisent les tuiles publiques d'OpenStreetMap via Leaflet : aucune clé n'est nécessaire, mais le serveur de tuiles communautaire est prévu pour un usage modéré. Pour une charge de production, pointez `TUILE_OSM` vers un fournisseur de tuiles (MapTiler, Thunderforest, serveur auto-hébergé) et conservez l'attribution. Les itinéraires passent par le site public OpenStreetMap (moteur OSRM), gratuit.
 - `DATABASE_URL` doit être joignable depuis les conteneurs : utilisez l'hôte public Supabase (`db.xxxxxxxx.supabase.co`), jamais `localhost`.
 
