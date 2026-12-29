@@ -116,13 +116,13 @@ PRODUITS = [
         "nom": "Eau Vitale 1,5L",
         "type": "eau",
         "prix": Decimal("500.00"),
-        "image_url": "/images/produits/eau.svg",
+        "image_url": "/images/produits/eau-vitale.webp",
     },
     {
         "nom": "Eau Voltic 1,5L",
         "type": "eau",
         "prix": Decimal("500.00"),
-        "image_url": "/images/produits/eau.svg",
+        "image_url": "/images/produits/eau-voltic.webp",
     },
     {
         "nom": "Bissap 50cl",
@@ -152,7 +152,7 @@ PRODUITS = [
         "nom": "Flag 33cl",
         "type": "biere",
         "prix": Decimal("450.00"),
-        "image_url": "/images/produits/biere.webp",
+        "image_url": "/images/produits/biere-flag.webp",
     },
     {
         "nom": "Red Bull 25cl",

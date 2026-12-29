@@ -24,12 +24,12 @@
     "alt": "Soda cocktail de fruits servi dans un verre"
   },
   "eau-vitale-1-5l": {
-    "fichier": "eau.svg",
-    "alt": "Bouteille d'eau minérale"
+    "fichier": "eau-vitale.webp",
+    "alt": "Eau versée d'une bouteille dans un verre"
   },
   "eau-voltic-1-5l": {
-    "fichier": "eau.svg",
-    "alt": "Bouteille d'eau minérale"
+    "fichier": "eau-voltic.webp",
+    "alt": "Haut d'une bouteille d'eau fermée par un bouchon orange"
   },
   "bissap-50cl": {
     "fichier": "jus-bissap.webp",
@@ -48,8 +48,8 @@
     "alt": "Bière servie dans un verre"
   },
   "flag-33cl": {
-    "fichier": "biere.webp",
-    "alt": "Bière servie dans un verre"
+    "fichier": "biere-flag.webp",
+    "alt": "Verre de bière couvert de mousse, avec des amuse-bouches"
   },
   "red-bull-25cl": {
     "fichier": "energisant.svg",

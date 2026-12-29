@@ -13,11 +13,13 @@ Toutes les sources sont utilisables gratuitement, y compris commercialement, san
 | `jus-orange.webp` | Jus d'orange 1L (type jus) | Wikimedia Commons — `Orange juice (Unsplash).jpg` | Piotr Chrobot (chrumo) | CC0 1.0 | <https://commons.wikimedia.org/wiki/File:Orange_juice_%28Unsplash%29.jpg> |
 | `soda-orange.webp` | Fanta Orange 33cl | Pexels — photo n° 8679434 | Timur Weber | Licence Pexels | <https://www.pexels.com/photo/8679434/> |
 | `soda-cocktail.webp` | Youki Cocktail 30cl | Pexels — photo n° 35255180 | abdellahbnz (pseudo Pexels) | Licence Pexels | <https://www.pexels.com/photo/35255180/> |
-| `eau.svg` | Eau Vitale 1,5L, Eau Voltic 1,5L | Créé pour ce projet | Équipe Triad | Œuvre originale du projet | — |
+| `eau-vitale.webp` | Eau Vitale 1,5L | Pexels (déclaré par l’équipe) | Non identifié | Licence Pexels | Page précise à compléter |
+| `eau-voltic.webp` | Eau Voltic 1,5L | Pexels (déclaré par l’équipe) | Non identifié | Licence Pexels | Page précise à compléter |
 | `jus-bissap.webp` | Bissap 50cl | Pexels — photo n° 34567207 | vintagelenses (pseudo Pexels ; signature du fichier : Israyosoy) | Licence Pexels | <https://www.pexels.com/photo/34567207/> |
 | `jus-gingembre.webp` | Gnamankoudji (gingembre) 50cl | Pexels — photo n° 4443466 | Polina Tankilevitch | Licence Pexels | <https://www.pexels.com/photo/4443466/> |
 | `jus-ananas.webp` | Jus d'ananas 50cl | Pexels — photo n° 30759939 | nandamends (pseudo Pexels) | Licence Pexels | <https://www.pexels.com/photo/30759939/> |
-| `biere.webp` | Awooyo 33cl, Flag 33cl | Pexels — photo n° 19750079 | Manav Chahal (signature du fichier : 24Megapixels / Nishant Jha) | Licence Pexels | <https://www.pexels.com/photo/19750079/> |
+| `biere.webp` | Awooyo 33cl | Pexels — photo n° 19750079 | Manav Chahal (signature du fichier : 24Megapixels / Nishant Jha) | Licence Pexels | <https://www.pexels.com/photo/19750079/> |
+| `biere-flag.webp` | Flag 33cl | Pexels (déclaré par l’équipe) | Non identifié | Licence Pexels | Page précise à compléter |
 | `energisant.svg` | Red Bull 25cl | Créé pour ce projet | Équipe Triad | Œuvre originale du projet | — |
 | `laitier.webp` | Yogo 33cl | Pexels — photo n° 6174867 | Teguh Sugi | Licence Pexels | <https://www.pexels.com/photo/6174867/> |
 | `default.svg` | Visuel par défaut | Créé pour ce projet | Équipe Triad | Œuvre originale du projet | — |
@@ -34,3 +36,5 @@ Toutes les sources sont utilisables gratuitement, y compris commercialement, san
 - Les images ont été choisies pour éviter les packagings de marques reconnaissables : verres de boisson génériques, pas de logo Coca-Cola, Sprite ou autre marque.
 - Le champ `produit.image_url` (géré par l'espace gestionnaire) est prioritaire. Le mapping `frontend/src/data/produits-images.json` sert de secours pour les produits sans `image_url`, puis `default.svg` est utilisé.
 - Date de récupération des images : 3 décembre 2026 (Wikimedia Commons), 28 décembre 2026 (Pexels).
+- `eau-voltic.webp` et `biere-flag.webp` sont cadrées de façon à exclure les étiquettes et logos visibles sur les photos d'origine. Ces photos sont des illustrations : elles ne montrent pas les produits réels Voltic et Flag.
+- Les photos `eau-vitale`, `eau-voltic` et `biere-flag` ont été fournies par l'équipe sans lien précis : leur page Pexels et leur auteur restent à renseigner.
