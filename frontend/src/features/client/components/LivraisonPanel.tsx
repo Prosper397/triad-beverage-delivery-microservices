@@ -89,7 +89,7 @@ export function LivraisonPanel({
       <CardHeader
         icon={MapPin}
         title="Point de dépôt"
-        subtitle="L’endroit où votre commande est préparée et remise"
+        subtitle="Votre commande y est préparée, puis livrée à votre position"
       />
       <div className="mt-4">
         <ResourceView
@@ -194,18 +194,19 @@ export function LivraisonPanel({
                 {positionCourante ? (
                   positionValide ? (
                     <FormAlert variant="success">
-                      C’est bon ! Vous êtes à {formatDistance(positionCourante.distanceKm)} du point
-                      de dépôt. Vous pouvez valider votre commande.
+                      C’est bon ! Vous êtes dans la zone de livraison, à{' '}
+                      {formatDistance(positionCourante.distanceKm)} du point de dépôt. Votre
+                      commande sera livrée à votre position actuelle.
                     </FormAlert>
                   ) : (
                     <FormAlert variant="error">
                       <p>
                         Vous êtes à {formatDistance(positionCourante.distanceKm)} du point de dépôt.
-                        Pour commander, il faut être à{' '}
-                        {formatDistance(positionCourante.distanceMaxKm)} au maximum.{' '}
+                        Nous livrons jusqu’à {formatDistance(positionCourante.distanceMaxKm)} autour
+                        de ce point.{' '}
                         {alternative
-                          ? 'Rapprochez-vous ou choisissez un point plus proche :'
-                          : `Aucun point de dépôt n’est assez près de vous. Rapprochez-vous de ${(plusProche ?? depot).nom}, puis vérifiez à nouveau.`}
+                          ? 'Un autre point de dépôt peut vous livrer :'
+                          : `Aucun point de dépôt ne livre à votre position. Le plus proche est ${(plusProche ?? depot).nom}.`}
                       </p>
                       {alternative ? (
                         <Button

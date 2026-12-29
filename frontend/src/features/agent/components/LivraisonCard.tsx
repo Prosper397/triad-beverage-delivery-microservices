@@ -1,4 +1,11 @@
-import { CalendarClock, ExternalLink, MapPin, Phone, type LucideIcon } from 'lucide-react'
+import {
+  CalendarClock,
+  ExternalLink,
+  Navigation,
+  Phone,
+  Store,
+  type LucideIcon,
+} from 'lucide-react'
 
 import { StatusBadge } from '@/components/livraisons/StatusBadge'
 import { Button } from '@/components/ui/Button'
@@ -36,12 +43,9 @@ export function LivraisonCard({
   positionAgent = null,
 }: LivraisonCardProps) {
   const itineraire =
-    livraison.depot_latitude !== null && livraison.depot_longitude !== null
+    livraison.latitude !== null && livraison.longitude !== null
       ? lienItineraire(
-          {
-            latitude: livraison.depot_latitude,
-            longitude: livraison.depot_longitude,
-          },
+          { latitude: livraison.latitude, longitude: livraison.longitude },
           positionAgent,
         )
       : null
@@ -64,20 +68,24 @@ export function LivraisonCard({
           </a>
         </li>
         <li className="flex items-center gap-2">
-          <MapPin aria-hidden="true" className="size-4 shrink-0 text-brand-500" />
+          <Store aria-hidden="true" className="size-4 shrink-0 text-brand-500" />
+          {livraison.point_depot ?? 'Dépôt non renseigné'}
+        </li>
+        <li className="flex items-center gap-2">
+          <Navigation aria-hidden="true" className="size-4 shrink-0 text-brand-500" />
           {itineraire ? (
             <a
               href={itineraire}
               target="_blank"
               rel="noreferrer"
-              aria-label={`Itinéraire vers ${livraison.point_depot ?? 'le dépôt'}`}
+              aria-label={`Itinéraire vers le client de la commande #${livraison.id}`}
               className="inline-flex min-h-11 min-w-0 items-center gap-1 text-brand-700 underline underline-offset-2 sm:min-h-0"
             >
-              {livraison.point_depot ?? 'Itinéraire vers le dépôt'}
+              Itinéraire vers le client
               <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
             </a>
           ) : (
-            (livraison.point_depot ?? 'Dépôt non renseigné')
+            'Position du client non renseignée'
           )}
         </li>
         <li className="flex items-center gap-2">

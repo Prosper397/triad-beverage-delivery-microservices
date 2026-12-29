@@ -22,7 +22,8 @@ rectangle "Système Triad-Beverage-Delivery" {
   usecase "Vérifier le code 2FA" as UC2
   usecase "Consulter les produits" as UC3
   usecase "Passer une commande" as UC4
-  usecase "Vérifier la distance\nau dépôt (1 km)" as UC19
+  usecase "Vérifier la zone de livraison\n(10 km autour du dépôt)" as UC19
+  usecase "Vérifier la distance\nau client (1 km)" as UC23
   usecase "Choisir un point de dépôt" as UC5
   usecase "Consulter la carte\net l’itinéraire" as UC24
   usecase "Suivre sa commande" as UC6
@@ -70,12 +71,14 @@ M -- UC21
 UC4 .> UC19 : <<include>>
 UC4 .> UC5 : <<include>>
 UC11 .> UC12 : <<include>>
+UC11 .> UC23 : <<include>>
 UC11 .> UC13 : <<include>>
 UC2 .> UC1 : <<extend>>
 UC5 .> UC24 : <<include>>
 UC20 .> UC22 : <<include>>
 UC12 -- G
 UC19 -- G
+UC23 -- G
 UC24 -- OSM
 UC2 -- T
 @enduml

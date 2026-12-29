@@ -1,4 +1,4 @@
-import { CircleUserRound, Ruler, ShieldCheck, ShieldOff, Target } from 'lucide-react'
+import { CircleUserRound, MapPinned, Ruler, ShieldCheck, ShieldOff, Target } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { managerApiRoutes } from '@/api'
@@ -18,30 +18,40 @@ import { formatDistance } from '@/utils/format'
 import { PageHeader } from '../components/PageHeader'
 import { useManagerContext } from '../managerContext'
 
+const ERREUR_DISTANCE = 'Saisissez une distance entre 0,01 et 1000 km.'
+
+const lireKm = (texte: string) => Number(texte.replace(',', '.'))
+const estDistanceValide = (km: number) => Number.isFinite(km) && km >= 0.01 && km <= 1_000
+
 function ReglesForm({ initiales }: { initiales: ParametresGestion }) {
   const toast = useToast()
   const [distance, setDistance] = useState(String(initiales.distance_max_km))
+  const [zone, setZone] = useState(String(initiales.zone_livraison_km))
   const [objectif, setObjectif] = useState(String(initiales.objectif_livraisons_jour))
   const [actuels, setActuels] = useState(initiales)
   const [soumis, setSoumis] = useState(false)
   const { enCours, erreur, executer } = useAction('Enregistrement impossible.')
 
-  const km = Number(distance.replace(',', '.'))
+  const km = lireKm(distance)
+  const zoneKm = lireKm(zone)
   const nombre = Number(objectif)
-  const kmValide = Number.isFinite(km) && km >= 0.01 && km <= 1_000
+  const kmValide = estDistanceValide(km)
+  const zoneValide = estDistanceValide(zoneKm)
   const objectifValide = Number.isInteger(nombre) && nombre >= 1 && nombre <= 1_000
 
   async function enregistrer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSoumis(true)
-    if (!kmValide || !objectifValide) return
+    if (!zoneValide || !kmValide || !objectifValide) return
     await executer(async () => {
       const enregistres = await managerApiRoutes.enregistrerParametres({
         distance_max_km: km,
+        zone_livraison_km: zoneKm,
         objectif_livraisons_jour: nombre,
       })
       setActuels(enregistres)
       setDistance(String(enregistres.distance_max_km))
+      setZone(String(enregistres.zone_livraison_km))
       setObjectif(String(enregistres.objectif_livraisons_jour))
       toast('C’est enregistré ! Les nouvelles règles sont appliquées.')
     })
@@ -51,22 +61,39 @@ function ReglesForm({ initiales }: { initiales: ParametresGestion }) {
     <form noValidate onSubmit={enregistrer} className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader icon={Ruler} title="Distance maximale" />
+          <CardHeader icon={MapPinned} title="Zone de livraison" />
           <div className="mt-4 space-y-3">
             <Input
-              label="Distance maximale (en km)"
+              label="Rayon autour du point de dépôt (en km)"
+              inputMode="decimal"
+              value={zone}
+              onChange={(event) => setZone(event.target.value)}
+              error={soumis && !zoneValide ? ERREUR_DISTANCE : null}
+            />
+            <p className="text-sm leading-relaxed text-slate-600">
+              Un client peut commander s’il se trouve dans cette zone. La commande est livrée à sa
+              position.
+            </p>
+            <p className="rounded-xl bg-surface px-3 py-2 text-sm text-slate-700">
+              Actuellement : <strong>{formatDistance(actuels.zone_livraison_km)}</strong>.
+            </p>
+          </div>
+        </Card>
+        <Card>
+          <CardHeader icon={Ruler} title="Confirmation de livraison" />
+          <div className="mt-4 space-y-3">
+            <Input
+              label="Distance maximale au client (en km)"
               inputMode="decimal"
               value={distance}
               onChange={(event) => setDistance(event.target.value)}
-              error={soumis && !kmValide ? 'Saisissez une distance entre 0,01 et 1000 km.' : null}
+              error={soumis && !kmValide ? ERREUR_DISTANCE : null}
             />
             <p className="text-sm leading-relaxed text-slate-600">
-              C’est la distance maximale entre le client et le point de dépôt pour pouvoir
-              commander. L’agent doit aussi respecter cette distance pour confirmer une livraison.
+              L’agent doit être à cette distance du client, ou moins, pour confirmer une livraison.
             </p>
             <p className="rounded-xl bg-surface px-3 py-2 text-sm text-slate-700">
-              Actuellement : <strong>{formatDistance(actuels.distance_max_km)}</strong>. Pour la
-              démo, 1 km est la règle normale.
+              Actuellement : <strong>{formatDistance(actuels.distance_max_km)}</strong>.
             </p>
           </div>
         </Card>

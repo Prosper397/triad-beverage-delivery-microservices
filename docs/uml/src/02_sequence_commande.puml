@@ -22,12 +22,12 @@ SC -> G : vérifierDistance(position, dépôt)
 activate G
 G --> SC : distanceKm
 deactivate G
-alt distance <= 1 km
+alt distance <= zone_livraison_km (10 km)
   SC -> DB : lireProduits(produitIds)
   activate DB
   DB --> SC : produits (prix)
   deactivate DB
-  SC -> DB : creerLivraison(clientId, clientTelephone,\npointDepotId, statut = en_attente)
+  SC -> DB : creerLivraison(clientId, clientTelephone,\npointDepotId, position, statut = en_attente)
   activate DB
   DB --> SC : livraisonId
   deactivate DB
@@ -40,8 +40,8 @@ alt distance <= 1 km
   SM -> WM : diffuser(commande_creee)
   deactivate SM
   SC --> C : confirmation(livraisonId)
-else distance > 1 km
-  SC --> C : refus(position trop éloignée du dépôt)
+else distance > zone_livraison_km (10 km)
+  SC --> C : refus(hors de la zone de livraison)
 end
 deactivate SC
 

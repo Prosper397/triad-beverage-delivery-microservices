@@ -192,6 +192,7 @@
 
   --carte-depot: var(--color-brand-600);
   --carte-adresse: var(--color-accent-500);
+  --carte-client: #b03d80;
 }
 
 /* Tropique : orange mangue et vert menthe. */

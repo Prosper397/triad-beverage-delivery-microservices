@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
@@ -11,7 +11,7 @@ from common.geocoding import register_geocoding_routes
 from common.haversine import distance_km
 from common.internal_client import publish_event
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
-from common.parametres import distance_max_km
+from common.parametres import zone_livraison_km
 from common.security import (
     create_access_token,
     decode_token,
@@ -63,8 +63,9 @@ class LigneCommande(BaseModel):
 
 class CommandeRequest(BaseModel):
     point_depot_id: int
-    latitude: float | None = None
-    longitude: float | None = None
+    # Position du client : c'est la destination de la livraison.
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
     lignes: list[LigneCommande]
 
 
@@ -190,7 +191,7 @@ def check_distance(payload: DistanceCheckRequest, db: Session = Depends(get_db))
     if not depot:
         raise HTTPException(status_code=404, detail="Point de dépôt introuvable")
     dist = distance_km(payload.latitude, payload.longitude, depot.latitude, depot.longitude)
-    limite = distance_max_km(db)
+    limite = zone_livraison_km(db)
     return {
         "distance_km": round(dist, 3),
         "distance_max_km": limite,
@@ -204,14 +205,13 @@ async def creer_commande(payload: CommandeRequest, user: Utilisateur = Depends(r
     depot = db.get(PointDepot, payload.point_depot_id)
     if not depot:
         raise HTTPException(status_code=404, detail="Point de dépôt introuvable")
-    if payload.latitude is not None and payload.longitude is not None:
-        dist = distance_km(payload.latitude, payload.longitude, depot.latitude, depot.longitude)
-        limite = distance_max_km(db)
-        if dist > limite:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Trop éloigné du point de dépôt ({dist:.2f} km > {limite:g} km)",
-            )
+    dist = distance_km(payload.latitude, payload.longitude, depot.latitude, depot.longitude)
+    limite = zone_livraison_km(db)
+    if dist > limite:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Hors de la zone de livraison ({dist:.2f} km > {limite:g} km)",
+        )
     if not payload.lignes:
         raise HTTPException(status_code=400, detail="Panier vide")
 

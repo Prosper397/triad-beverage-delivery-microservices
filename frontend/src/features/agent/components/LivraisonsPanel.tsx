@@ -75,7 +75,7 @@ export function LivraisonsPanel({
       <p className="mb-3 text-sm text-slate-700">
         {mode === 'prendre'
           ? 'Choisissez une commande à livrer. Elle passera dans votre tournée.'
-          : 'Une fois au point de dépôt, confirmez. Votre position sera vérifiée automatiquement.'}
+          : 'Une fois chez le client, confirmez. Votre position sera vérifiée automatiquement.'}
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {livraisons.map((livraison) => (

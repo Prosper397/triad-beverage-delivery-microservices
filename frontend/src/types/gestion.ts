@@ -71,6 +71,9 @@ export interface AgentGestion {
 }
 
 export interface ParametresGestion {
+  /** Rayon autour du client pour confirmer une livraison. */
   distance_max_km: number
+  /** Rayon autour du dépôt où un client peut commander. */
+  zone_livraison_km: number
   objectif_livraisons_jour: number
 }

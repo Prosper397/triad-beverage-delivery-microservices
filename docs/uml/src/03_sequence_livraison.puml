@@ -18,11 +18,11 @@ actor "Client" as C
 
 A -> SA : livrer(livraisonId, latitude, longitude, montantPercu)
 activate SA
-SA -> G : obtenirPosition() / vérifierDistance(dépôt)
+SA -> G : obtenirPosition() / vérifierDistance(client, à défaut dépôt)
 activate G
 G --> SA : latitude, longitude, distanceKm
 deactivate G
-alt distance <= 1 km
+alt distance <= distance_max_km (1 km)
   SA -> DB : maj(statut = livree, latitude,\nlongitude, montantPercu)
   activate DB
   DB --> SA : ok
@@ -32,8 +32,8 @@ alt distance <= 1 km
   SM -> WM : diffuser(livraison_statut, livree)
   deactivate SM
   SA --> A : livraison enregistrée
-else distance > 1 km
-  SA --> A : erreur(position trop éloignée du dépôt)
+else distance > distance_max_km (1 km)
+  SA --> A : erreur(position trop éloignée du client)
 end
 deactivate SA
 

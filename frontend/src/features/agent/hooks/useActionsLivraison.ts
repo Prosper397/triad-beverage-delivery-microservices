@@ -47,7 +47,7 @@ export function useActionsLivraison({
     await onChanged()
   }
 
-  /** Jamais optimiste : seul le serveur juge la distance au dépôt. */
+  /** Jamais optimiste : seul le serveur juge la distance au client. */
   async function livrer(livraison: Livraison): Promise<void> {
     setEnCours(livraison.id)
     setEchec(null)

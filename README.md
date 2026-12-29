@@ -60,7 +60,7 @@ Chaque service a ses propres routes et son propre port. Les trois partagent une 
 | Authentification | JWT et 2FA par code à 6 chiffres (TOTP, via pyotp) | Compatible avec les applications d'authentification, sans dépendre d'un service SMS payant |
 | Vérification de distance | Formule de Haversine côté serveur, cartes OpenStreetMap (Leaflet) | Le calcul reste fiable et testable ; les cartes sont libres, sans clé API ni facturation |
 | Communication inter-services | HTTP interne signé en HMAC avec horodatage | Les événements du client et de l'agent atteignent le manager sans dépendre d'un courtier de messages |
-| Administration gestionnaire | CRUD produits et points de dépôt, paramètres métier stockés en base | Le gestionnaire pilote le catalogue, les dépôts et les règles (distance, objectif) sans redéploiement |
+| Administration gestionnaire | CRUD produits et points de dépôt, paramètres métier stockés en base | Le gestionnaire pilote le catalogue, les dépôts et les règles (zone de livraison, distance de confirmation, objectif) sans redéploiement |
 | Images produits | Photos libres stockées en local, mapping JSON et visuel par défaut | Pas de hotlinking, licences tracées dans `docs/CREDITS.md`, fallback pour les produits sans photo |
 | Temps réel | WebSocket | Les nouvelles ventes apparaissent sur le dashboard sans recharger la page |
 | Interfaces | React + Vite + Tailwind, servies par Nginx | Trois espaces connectés aux API, avec géolocalisation du navigateur |
@@ -69,7 +69,7 @@ Chaque service a ses propres routes et son propre port. Les trois partagent une 
 
 Le fichier `index.html` est un prototype interactif sans backend : trois boutons en haut de page permettent de passer d'une interface à l'autre. Les données sont fictives.
 
-- **Client** : catalogue (Coca-Cola, Sprite, jus d'orange, bière locale), panier avec total, message de distance (2,5 km, validation bloquée tant que l'on est à plus de 1 km), connexion 2FA dans une fenêtre dédiée (code de démonstration : `123456`).
+- **Client** : catalogue (Coca-Cola, Sprite, jus d'orange, bière locale), panier avec total, message de zone de livraison (validation bloquée à plus de 10 km du dépôt), connexion 2FA dans une fenêtre dédiée (code de démonstration : `123456`).
 - **Gestionnaire** : menu latéral complet (tableau de bord, livraisons, agents, clients, produits, paramètres), chiffre d'affaires, graphique des ventes sur 7 jours, répartition des boissons, point de dépôt le plus rentable, tableau des dernières transactions (agent, téléphone, adresse, GPS, quantité, montant, heure). L'administration permet de filtrer les livraisons, rechercher un client, gérer le catalogue et les points de dépôt, et modifier les paramètres métier.
 - **Agent** : ventes et livraisons du jour, objectif quotidien, liste des livraisons à faire, et un bouton « + » qui ouvre le formulaire de saisie d'une vente avec capture de la position GPS (géolocalisation du navigateur, position simulée en secours).
 
@@ -77,13 +77,13 @@ Charte : vert profond `#145c45`, orange `#f28c28`, fond crème `#f7f5ef`, police
 
 ## <img src="docs/icons/network.svg" height="24" align="top"> Diagrammes UML
 
-Les cinq diagrammes du projet sont disponibles dans `docs/uml/`, avec le PDF complet, les exports PNG et SVG, et les sources PlantUML dans `docs/uml/src/`. Ils couvrent la vérification de distance au dépôt, le tableau de bord (KPI, graphiques, meilleur dépôt), l'export CSV, les événements WebSocket et OpenStreetMap.
+Les cinq diagrammes du projet sont disponibles dans `docs/uml/`, avec le PDF complet, les exports PNG et SVG, et les sources PlantUML dans `docs/uml/src/`. Ils couvrent la zone de livraison autour du dépôt et la confirmation près du client, le tableau de bord (KPI, graphiques, meilleur dépôt), l'export CSV, les événements WebSocket et OpenStreetMap.
 
 | Diagramme | Contenu | Aperçu | Source |
 |---|---|---|---|
 | Cas d'utilisation | Acteurs principaux et secondaires (OpenStreetMap, TOTP, géolocalisation) | [PNG](docs/uml/01_cas_utilisation.png) · [SVG](docs/uml/01_cas_utilisation.svg) | [PlantUML](docs/uml/src/01_cas_utilisation.puml) |
-| Séquence — commande client | Vérification de distance, création, prise en charge, événements WebSocket | [PNG](docs/uml/02_sequence_commande.png) · [SVG](docs/uml/02_sequence_commande.svg) | [PlantUML](docs/uml/src/02_sequence_commande.puml) |
-| Séquence — livraison agent | GPS, contrôle de distance, diffusion de l'événement au dashboard manager | [PNG](docs/uml/03_sequence_livraison.png) · [SVG](docs/uml/03_sequence_livraison.svg) | [PlantUML](docs/uml/src/03_sequence_livraison.puml) |
+| Séquence — commande client | Zone de livraison (10 km), création, prise en charge, événements WebSocket | [PNG](docs/uml/02_sequence_commande.png) · [SVG](docs/uml/02_sequence_commande.svg) | [PlantUML](docs/uml/src/02_sequence_commande.puml) |
+| Séquence — livraison agent | GPS, contrôle de distance au client (1 km), diffusion de l'événement au dashboard manager | [PNG](docs/uml/03_sequence_livraison.png) · [SVG](docs/uml/03_sequence_livraison.svg) | [PlantUML](docs/uml/src/03_sequence_livraison.puml) |
 | Activités | Cycle de vie d'une commande, refus hors rayon, notifications temps réel | [PNG](docs/uml/04_activites.png) · [SVG](docs/uml/04_activites.svg) | [PlantUML](docs/uml/src/04_activites.puml) |
 | Classes | Modèle métier, dont `Produit.imageUrl` | [PNG](docs/uml/05_classes.png) · [SVG](docs/uml/05_classes.svg) | [PlantUML](docs/uml/src/05_classes.puml) |
 
@@ -213,7 +213,12 @@ PYTHONPATH=. python database/seed_demo.py
 
 #### Tester les parcours GPS
 
-La vérification de distance du client et la livraison avec GPS de l'agent exigent d'être à moins de 1 km du dépôt de Lomé. En local, ouvrez les DevTools du navigateur → **Sensors / Capteurs** → **Location**, puis utilisez `6.1319` / `1.2228` (latitude / longitude du dépôt de démo).
+Deux règles de distance, modifiables par le gestionnaire dans « Paramètres » :
+
+- **Client** : il doit se trouver dans la zone de livraison du dépôt (`zone_livraison_km`, 10 km par défaut). Sa position est obligatoire et devient l'adresse de livraison.
+- **Agent** : il confirme la livraison à 1 km au plus du client (`distance_max_km`), ou du dépôt si la commande n'a pas de position.
+
+En local, ouvrez les DevTools du navigateur → **Sensors / Capteurs** → **Location**, puis utilisez `6.1319` / `1.2228` (latitude / longitude du dépôt de démo).
 
 ### 4. Tests et contrôles
 

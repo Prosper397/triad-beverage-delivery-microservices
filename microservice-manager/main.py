@@ -16,6 +16,7 @@ from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilis
 from common.parametres import (
     DISTANCE_MAX_KM_KEY,
     OBJECTIF_LIVRAISONS_JOUR_KEY,
+    ZONE_LIVRAISON_KM_KEY,
     enregistrer_parametres,
     lire_parametres,
 )
@@ -149,6 +150,8 @@ class DepotPayload(BaseModel):
 class ParametresPayload(BaseModel):
     distance_max_km: float = Field(gt=0, le=1000)
     objectif_livraisons_jour: int = Field(gt=0, le=1000)
+    # Absent : la valeur enregistrée est conservée.
+    zone_livraison_km: float | None = Field(default=None, gt=0, le=1000)
 
 
 class InternalEvent(BaseModel):
@@ -261,6 +264,7 @@ def _parametres_out(db: Session) -> dict:
     valeurs = lire_parametres(db)
     return {
         DISTANCE_MAX_KM_KEY: valeurs[DISTANCE_MAX_KM_KEY],
+        ZONE_LIVRAISON_KM_KEY: valeurs[ZONE_LIVRAISON_KM_KEY],
         OBJECTIF_LIVRAISONS_JOUR_KEY: int(valeurs[OBJECTIF_LIVRAISONS_JOUR_KEY]),
     }
 
@@ -444,13 +448,8 @@ def update_parametres(
     user: Utilisateur = Depends(require_role("manager")),
     db: Session = Depends(get_db),
 ):
-    enregistrer_parametres(
-        db,
-        {
-            DISTANCE_MAX_KM_KEY: payload.distance_max_km,
-            OBJECTIF_LIVRAISONS_JOUR_KEY: float(payload.objectif_livraisons_jour),
-        },
-    )
+    recus = payload.model_dump(exclude_none=True)
+    enregistrer_parametres(db, {cle: float(valeur) for cle, valeur in recus.items()})
     return _parametres_out(db)
 
 

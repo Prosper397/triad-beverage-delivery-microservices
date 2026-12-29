@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { agentApiRoutes } from '@/api'
 import { ErreurSection } from '@/components/erreurs/ErreurSection'
 import { AppHeader, type NavSection } from '@/components/layout/AppHeader'
+import type { ClientALivrer } from '@/components/maps/reperes'
 import { useApiResource } from '@/hooks/useApiResource'
 import type { Coordonnees, Depot } from '@/types'
 
@@ -52,6 +53,16 @@ export function AgentHomePage() {
     }
     return Array.from(connus.values())
   }, [disponibles.data, tournee.data])
+
+  const clients = useMemo<ClientALivrer[]>(
+    () =>
+      (tournee.data ?? []).flatMap(({ id, client_telephone, latitude, longitude }) =>
+        latitude !== null && longitude !== null
+          ? [{ livraisonId: id, telephone: client_telephone, latitude, longitude }]
+          : [],
+      ),
+    [tournee.data],
+  )
 
   // Liste complète des dépôts ; à défaut, ceux des livraisons déjà chargées.
   const depots = listeDepots.data ?? depotsLivraisons
@@ -127,6 +138,7 @@ export function AgentHomePage() {
               <CartePanel
                 depots={depots}
                 depotsLivraisons={depotsLivraisons}
+                clients={clients}
                 position={maPosition}
                 onPosition={setMaPosition}
               />

@@ -7,10 +7,11 @@ import type { CommandeCreee, Coordonnees, Depot, LignePanier } from '@/types'
 import { depotLePlusProche, depotParDefaut, distanceKm } from '@/utils/depots'
 import { lirePosition } from '@/utils/geolocation'
 
-/** Position contrôlée par l'API, valable pour un seul dépôt. */
+/** Adresse de livraison : position contrôlée par l'API, valable pour un seul dépôt. */
 export interface PositionVerifiee extends Coordonnees {
   depotId: number
   distanceKm: number
+  /** Rayon de la zone de livraison du dépôt. */
   distanceMaxKm: number
   autorise: boolean
 }
@@ -30,11 +31,11 @@ interface OptionsCommande {
 function raisonDuBlocage(lignes: LignePanier[], position: PositionVerifiee | null): string | null {
   if (lignes.length === 0) return 'Ajoutez d’abord une boisson à votre panier.'
   if (!position) return 'Appuyez d’abord sur « Vérifier ma position ».'
-  if (!position.autorise) return 'Vous êtes trop loin du point de dépôt choisi.'
+  if (!position.autorise) return 'Vous êtes hors de la zone de livraison de ce point de dépôt.'
   return null
 }
 
-/** Règles de la commande : dépôt retenu, contrôle de distance et envoi. */
+/** Règles de la commande : dépôt retenu, contrôle de la zone de livraison et envoi. */
 export function useCommande({
   depots,
   lignes,

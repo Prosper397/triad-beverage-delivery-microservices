@@ -71,7 +71,8 @@ def test_distance_check_autorise_et_refuse(make_client):
     )
     assert proche.status_code == 200
     assert proche.json()["autorise"] is True
-    assert proche.json()["distance_max_km"] == 1
+    # Le client dépend de la zone de livraison, plus de la limite de 1 km de l'agent.
+    assert proche.json()["distance_max_km"] == 10
 
     loin = client.post(
         "/distance/check",

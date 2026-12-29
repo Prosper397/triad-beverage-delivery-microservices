@@ -201,6 +201,7 @@ const P=[
  ['Bière locale','65 cl',800,'fa-beer-mug-empty','#fef3c7','#b45309'],
  ['Eau minérale','1,5 L',500,'fa-droplet','#e0f2fe','#0369a1']];
 const ST={livree:['Livrée','bg-emerald-50 text-emerald-800'],en_cours:['En cours','bg-amber-50 text-amber-800'],en_attente:['En attente','bg-slate-100 text-slate-600']};
+const ZONE_KM=10;
 let cart={},dist=null,sim=0,gps=null,tt;
 
 /* Navigation et fenêtres */
@@ -224,13 +225,13 @@ const km=d=>d<1?Math.round(d*1000)+' m':d.toFixed(1).replace('.',',')+' km';
 function renderCart(){
  const c=count();$('badge').textContent=c;$('cnt').textContent=c?c+(c>1?' articles':' article'):'vide';$('tot').textContent=f(total())+' FCFA';
  let cls,txt;
- if(dist===null){cls='bg-slate-100 text-slate-600';txt='Position non vérifiée. Il faut être à moins de 1 km du point de dépôt pour valider.'}
- else if(dist>1){cls='bg-amber-50 text-amber-800';txt=`Vous êtes à <b>${km(dist)}</b> du dépôt. Il faut être à moins de <b>1 km</b> pour valider.`}
- else{cls='bg-emerald-50 text-emerald-800';txt=`Vous êtes à <b>${km(dist)}</b> du dépôt : vous pouvez valider.`}
+ if(dist===null){cls='bg-slate-100 text-slate-600';txt='Position non vérifiée. Nous livrons jusqu’à 10 km autour du point de dépôt.'}
+ else if(dist>ZONE_KM){cls='bg-amber-50 text-amber-800';txt=`Vous êtes à <b>${km(dist)}</b> du dépôt. Nous livrons jusqu’à <b>${ZONE_KM} km</b> autour de ce point.`}
+ else{cls='bg-emerald-50 text-emerald-800';txt=`Vous êtes à <b>${km(dist)}</b> du dépôt, dans la zone de livraison : vous pouvez valider.`}
  $('dmsg').className='text-[12px] rounded-xl p-3 mt-2 leading-relaxed '+cls;$('dmsg').innerHTML=txt;
- $('ok').disabled=!(c&&dist!==null&&dist<=1)}
+ $('ok').disabled=!(c&&dist!==null&&dist<=ZONE_KM)}
 function hav(a,b,c,d){const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))}
-const demoPos=()=>{dist=[2.5,0.4][sim++%2];renderCart()};
+const demoPos=()=>{dist=[14,2.5][sim++%2];renderCart()};
 function checkPos(){
  if(!navigator.geolocation)return demoPos();
  navigator.geolocation.getCurrentPosition(p=>{dist=hav(p.coords.latitude,p.coords.longitude,...DEPOT);renderCart()},()=>{toast('GPS indisponible, position simulée');demoPos()},{timeout:6000})}

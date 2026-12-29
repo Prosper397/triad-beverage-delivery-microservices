@@ -14,6 +14,7 @@ export interface DistancePayload extends Coordonnees {
 
 export interface DistanceResult {
   distance_km: number
+  /** Rayon de la zone de livraison (paramètre zone_livraison_km). */
   distance_max_km: number
   autorise: boolean
 }

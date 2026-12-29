@@ -286,15 +286,22 @@ async def livrer(livraison_id: int, latitude: float | None = None, longitude: fl
         raise HTTPException(status_code=404, detail="Livraison introuvable")
     if (latitude is None) != (longitude is None):
         raise HTTPException(status_code=400, detail="Latitude et longitude doivent être fournies ensemble")
-    if latitude is not None and longitude is not None and livraison.point_depot_id:
-        depot = db.get(PointDepot, livraison.point_depot_id)
-        if depot:
-            dist = distance_km(latitude, longitude, depot.latitude, depot.longitude)
+    if latitude is not None and longitude is not None:
+        # La commande est remise chez le client ; à défaut de position, au dépôt.
+        cible, lieu = None, "client"
+        if livraison.latitude is not None and livraison.longitude is not None:
+            cible = (livraison.latitude, livraison.longitude)
+        elif livraison.point_depot_id:
+            depot = db.get(PointDepot, livraison.point_depot_id)
+            if depot:
+                cible, lieu = (depot.latitude, depot.longitude), "dépôt"
+        if cible:
+            dist = distance_km(latitude, longitude, *cible)
             limite = distance_max_km(db)
             if dist > limite:
                 raise HTTPException(
                     status_code=400,
-                    detail=f"Position trop éloignée du dépôt ({dist:.2f} km > {limite:g} km)",
+                    detail=f"Position trop éloignée du {lieu} ({dist:.2f} km > {limite:g} km)",
                 )
     livraison.statut = "livree"
     if latitude is not None:

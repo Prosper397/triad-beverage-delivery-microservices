@@ -4,7 +4,7 @@ import type { Coordonnees, GeocodeResult, RoutePayload, RouteResult } from '@/ty
 
 import { useAction } from './useAction'
 
-/** Trajet vers un dépôt, depuis la position de l'utilisateur ou une adresse recherchée. */
+/** Trajet vers un dépôt ou un client, depuis la position de l'utilisateur ou une adresse recherchée. */
 export function useItineraire(
   calculer: (payload: RoutePayload, options: { signal: AbortSignal }) => Promise<RouteResult>,
 ) {
@@ -24,7 +24,7 @@ export function useItineraire(
   }
 
   /** La position réelle est toujours préférée à l'adresse recherchée. */
-  async function lancer(position: Coordonnees | null, depot: Coordonnees): Promise<void> {
+  async function lancer(position: Coordonnees | null, arrivee: Coordonnees): Promise<void> {
     const origin = position ? { lat: position.latitude, lon: position.longitude } : adresse
     if (!origin) return
     setTrajet(null)
@@ -33,7 +33,7 @@ export function useItineraire(
         await calculer(
           {
             origin: { lat: origin.lat, lon: origin.lon },
-            destination: { lat: depot.latitude, lon: depot.longitude },
+            destination: { lat: arrivee.latitude, lon: arrivee.longitude },
           },
           { signal },
         ),

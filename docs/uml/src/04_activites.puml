@@ -15,9 +15,9 @@ else (non)
 endif
 :Choisir un point de dépôt;
 :Choisir les produits et les quantités;
-:Vérifier la distance au dépôt;
-if (distance <= 1 km ?) then (non)
-  :Afficher le refus\n(position trop éloignée);
+:Vérifier la zone de livraison;
+if (distance au dépôt <= 10 km ?) then (non)
+  :Afficher le refus\n(hors de la zone de livraison);
   stop
 else (oui)
 endif
@@ -34,10 +34,14 @@ endif
 |Agent livreur|
 :Se rendre chez le client;
 :Livrer la commande;
-:Enregistrer la position GPS;
 :Encaisser le montant;
+repeat
+  :Envoyer la position GPS;
+  |Système|
+  :Vérifier la distance au client;
+  |Agent livreur|
+repeat while (distance au client <= 1 km ?) is (non) not (oui)
 |Système|
-:Vérifier la distance au dépôt;
 :Mettre le statut à livree;
 :Publier l’événement livraison_statut\nvers le dashboard manager;
 |Client|

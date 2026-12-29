@@ -11,13 +11,17 @@ from sqlalchemy.orm import Session
 
 from .models import Parametre
 
+# Rayon autour du client dans lequel l'agent peut confirmer une livraison.
 DISTANCE_MAX_KM_KEY = "distance_max_km"
+# Rayon autour du dépôt dans lequel un client peut se faire livrer.
+ZONE_LIVRAISON_KM_KEY = "zone_livraison_km"
 OBJECTIF_LIVRAISONS_JOUR_KEY = "objectif_livraisons_jour"
 
 # Valeurs par défaut : environnements existants et tests continuent de marcher
 # tant que le gestionnaire n'a rien enregistré en base.
 DEFAULTS: dict[str, float] = {
     DISTANCE_MAX_KM_KEY: float(os.getenv("DISTANCE_MAX_KM", "1")),
+    ZONE_LIVRAISON_KM_KEY: float(os.getenv("ZONE_LIVRAISON_KM", "10")),
     OBJECTIF_LIVRAISONS_JOUR_KEY: float(os.getenv("OBJECTIF_LIVRAISONS_JOUR", "12")),
 }
 
@@ -51,6 +55,10 @@ def enregistrer_parametres(db: Session, valeurs: dict[str, float]) -> dict[str, 
 
 def distance_max_km(db: Session) -> float:
     return lire_parametres(db)[DISTANCE_MAX_KM_KEY]
+
+
+def zone_livraison_km(db: Session) -> float:
+    return lire_parametres(db)[ZONE_LIVRAISON_KM_KEY]
 
 
 def objectif_livraisons_jour(db: Session) -> int:

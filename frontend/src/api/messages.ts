@@ -32,7 +32,8 @@ const MESSAGES: Record<string, string> = {
     'Ce point de dépôt figure dans des commandes : il ne peut pas être supprimé.',
 }
 
-const TROP_LOIN = /éloignée? du (?:point de )?dépôt \(([\d.]+) km > ([\d.]+) km\)/
+const HORS_ZONE = /^Hors de la zone de livraison \(([\d.]+) km > ([\d.]+) km\)/
+const TROP_LOIN = /éloignée du (client|dépôt) \(([\d.]+) km > ([\d.]+) km\)/
 
 const enFrancais = (nombre: string) => nombre.replace('.', ',')
 
@@ -41,9 +42,13 @@ export function traduireMessage(message: string, status: number): string {
   if (status >= 500) {
     return /cartographie|géocodage|itinéraire/i.test(message) ? MESSAGE_CARTE : MESSAGE_SERVEUR
   }
-  const [, distance, maximum] = TROP_LOIN.exec(message) ?? []
-  if (distance && maximum) {
-    return `Vous êtes à ${enFrancais(distance)} km du point de dépôt (${enFrancais(maximum)} km maximum). Rapprochez-vous, puis réessayez.`
+  const [, eloignement, zone] = HORS_ZONE.exec(message) ?? []
+  if (eloignement && zone) {
+    return `Vous êtes à ${enFrancais(eloignement)} km du point de dépôt. Nous livrons jusqu’à ${enFrancais(zone)} km : choisissez un point plus proche.`
+  }
+  const [, lieu, distance, maximum] = TROP_LOIN.exec(message) ?? []
+  if (lieu && distance && maximum) {
+    return `Vous êtes à ${enFrancais(distance)} km du ${lieu === 'client' ? 'client' : 'point de dépôt'} (${enFrancais(maximum)} km maximum). Rapprochez-vous, puis réessayez.`
   }
   if (message.startsWith('Itinéraire introuvable')) {
     return 'Aucun trajet trouvé entre ces deux endroits.'

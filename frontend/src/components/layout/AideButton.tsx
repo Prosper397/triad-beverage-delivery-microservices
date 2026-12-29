@@ -11,7 +11,8 @@ interface GuideContenu {
   astuces: ReadonlyArray<string>
 }
 
-const POINT_DE_DEPOT = 'Le point de dépôt est l’endroit où la commande est préparée et remise.'
+const POINT_DE_DEPOT =
+  'Le point de dépôt est l’endroit où la commande est préparée avant d’être livrée.'
 
 const GUIDES: Record<Role, GuideContenu> = {
   client: {
@@ -27,7 +28,8 @@ const GUIDES: Record<Role, GuideContenu> = {
       },
       {
         titre: 'Vérifiez votre position',
-        texte: 'Autorisez votre téléphone à indiquer où vous êtes : il faut être près du dépôt.',
+        texte:
+          'Autorisez votre téléphone à indiquer où vous êtes : la commande sera livrée à cet endroit.',
       },
       {
         titre: 'Validez la commande',
@@ -47,16 +49,16 @@ const GUIDES: Record<Role, GuideContenu> = {
         texte: 'Dans « Disponibles », choisissez une commande. Elle passe dans votre tournée.',
       },
       {
-        titre: 'Rendez-vous au point de dépôt',
-        texte: 'Appuyez sur le nom du dépôt pour ouvrir le trajet.',
+        titre: 'Récupérez-la, puis allez chez le client',
+        texte: 'Passez au point de dépôt, puis appuyez sur « Itinéraire vers le client ».',
       },
       {
         titre: 'Confirmez la livraison',
-        texte: 'Une fois sur place, appuyez sur « Confirmer la livraison ».',
+        texte: 'Une fois chez le client, appuyez sur « Confirmer la livraison ».',
       },
     ],
     astuces: [
-      'Votre position est vérifiée au moment de confirmer : restez près du point de dépôt.',
+      'Votre position est vérifiée au moment de confirmer : restez près du client.',
       'Un client achète sans avoir commandé ? Utilisez « Saisir une vente ».',
     ],
   },
@@ -77,7 +79,8 @@ const GUIDES: Record<Role, GuideContenu> = {
       },
       {
         titre: 'Réglez les règles',
-        texte: 'Dans « Paramètres » : la distance maximale et l’objectif des agents.',
+        texte:
+          'Dans « Paramètres » : la zone de livraison, la distance de confirmation et l’objectif des agents.',
       },
     ],
     astuces: [

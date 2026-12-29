@@ -21,6 +21,21 @@ export function repereDepot({ id, nom, adresse, latitude, longitude }: Depot): M
   }
 }
 
+/** Client à livrer. */
+export interface ClientALivrer extends Coordonnees {
+  livraisonId: number
+  telephone: string
+}
+
+export function repereClient({ livraisonId, telephone, latitude, longitude }: ClientALivrer) {
+  return {
+    id: `client-${livraisonId}`,
+    position: { lat: latitude, lng: longitude },
+    title: `Client de la commande #${livraisonId} — ${telephone}`,
+    couleur: 'var(--carte-client)',
+  } satisfies MapMarker
+}
+
 /** Point de départ : la position de l'utilisateur, à défaut l'adresse recherchée. */
 export function repereDepart(
   position: Coordonnees | null,
