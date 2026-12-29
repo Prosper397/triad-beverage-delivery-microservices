@@ -8,11 +8,11 @@ export function useSuppression<T extends { id: number }>(
   onDeleted: (cible: T) => void,
 ) {
   const [cible, setCible] = useState<T | null>(null)
-  const { enCours, erreur, executer, effacerErreur } = useAction('Suppression impossible.')
+  const { enCours, erreur, executer, annuler } = useAction('Suppression impossible.')
 
   function choisir(element: T | null): void {
     setCible(element)
-    effacerErreur()
+    annuler()
   }
 
   async function confirmer(): Promise<void> {

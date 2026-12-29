@@ -22,10 +22,11 @@ import { SkipLink } from '@/components/layout/SkipLink'
 import { ThemeSelector } from '@/components/layout/ThemeSelector'
 import { Avatar } from '@/components/ui/Avatar'
 import { IconButton } from '@/components/ui/Button'
-import { PageLoader } from '@/components/ui/PageLoader'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/toastContext'
 import { useAuth } from '@/features/auth/useAuth'
 import { useApiResource } from '@/hooks/useApiResource'
+import { prechargementAuSurvol } from '@/routes/pages'
 
 import { useManagerDashboardSocket } from '../hooks/useManagerDashboardSocket'
 import type { ManagerContext } from '../managerContext'
@@ -60,6 +61,7 @@ function Sidebar({ profil, onNavigate }: SidebarProps) {
             to={to}
             end={end}
             onClick={onNavigate}
+            {...prechargementAuSurvol(to)}
             className={({ isActive }) =>
               `relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition ${
                 isActive
@@ -116,7 +118,13 @@ function Sidebar({ profil, onNavigate }: SidebarProps) {
 }
 
 /** Tiroir de navigation mobile : <dialog> gère le focus et la touche Échap. */
-function MobileDrawer({ profil, onClose }: { profil: SidebarProps['profil']; onClose: () => void }) {
+function MobileDrawer({
+  profil,
+  onClose,
+}: {
+  profil: SidebarProps['profil']
+  onClose: () => void
+}) {
   const dialog = useRef<HTMLDialogElement>(null)
 
   useLayoutEffect(() => {
@@ -212,8 +220,13 @@ export function ManagerLayout() {
         </div>
       </header>
 
-      <main key={pathname} id="contenu" tabIndex={-1} className="mx-auto max-w-7xl animate-page px-4 py-6 sm:px-6 lg:py-8">
-        <Suspense fallback={<PageLoader />}>
+      <main
+        key={pathname}
+        id="contenu"
+        tabIndex={-1}
+        className="mx-auto max-w-7xl animate-page px-4 py-6 sm:px-6 lg:py-8"
+      >
+        <Suspense fallback={<PageSkeleton />}>
           <Outlet context={contexte} />
         </Suspense>
       </main>

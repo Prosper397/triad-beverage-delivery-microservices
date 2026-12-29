@@ -1,6 +1,8 @@
 export const MESSAGE_SERVEUR = 'Le serveur ne répond pas pour le moment. Réessayez dans un instant.'
 export const MESSAGE_INTERNET =
   'Connexion au serveur impossible. Vérifiez votre connexion internet, puis réessayez.'
+const MESSAGE_CARTE =
+  'Le service de carte ne répond pas pour le moment. Vous pouvez continuer sans lui.'
 export const MESSAGE_SAISIE = 'Certaines informations sont incorrectes. Vérifiez votre saisie.'
 
 const SESSION_EXPIREE = 'Votre session a expiré. Reconnectez-vous.'
@@ -20,9 +22,10 @@ const MESSAGES: Record<string, string> = {
   'Accès refusé': 'Votre compte ne permet pas de faire cette action.',
   'Livraison déjà prise': 'Un autre agent a déjà pris cette livraison. Actualisez la liste.',
   'Livraison introuvable': 'Cette livraison n’existe plus. Actualisez la liste.',
+  'Compte non agent': 'Ce compte n’est pas un compte agent. Choisissez un autre espace.',
+  'Compte non client': 'Ce compte n’est pas un compte client. Choisissez un autre espace.',
   'Panier vide': 'Votre panier est vide. Ajoutez au moins une boisson.',
-  'Adresse introuvable.':
-    'Adresse introuvable. Essayez avec le nom du quartier et de la ville.',
+  'Adresse introuvable.': 'Adresse introuvable. Essayez avec le nom du quartier et de la ville.',
   'Produit utilisé dans des livraisons : suppression impossible.':
     'Ce produit figure dans des commandes : il ne peut pas être supprimé.',
   'Dépôt utilisé dans des livraisons : suppression impossible.':
@@ -33,7 +36,11 @@ const TROP_LOIN = /éloignée? du (?:point de )?dépôt \(([\d.]+) km > ([\d.]+)
 
 const enFrancais = (nombre: string) => nombre.replace('.', ',')
 
-export function traduireMessage(message: string): string {
+/** Une panne (5xx) ne montre jamais le détail technique renvoyé par le serveur. */
+export function traduireMessage(message: string, status: number): string {
+  if (status >= 500) {
+    return /cartographie|géocodage|itinéraire/i.test(message) ? MESSAGE_CARTE : MESSAGE_SERVEUR
+  }
   const [, distance, maximum] = TROP_LOIN.exec(message) ?? []
   if (distance && maximum) {
     return `Vous êtes à ${enFrancais(distance)} km du point de dépôt (${enFrancais(maximum)} km maximum). Rapprochez-vous, puis réessayez.`

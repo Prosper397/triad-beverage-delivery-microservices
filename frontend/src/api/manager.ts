@@ -16,7 +16,7 @@ import type {
 } from '@/types'
 
 import { managerApi } from './clients'
-import { createRequests } from './requests'
+import { createRequests, type OptionsLecture } from './requests'
 
 const { get, post, put, remove, invalidate } = createRequests(managerApi)
 
@@ -24,35 +24,34 @@ const { get, post, put, remove, invalidate } = createRequests(managerApi)
 export const managerApiRoutes = {
   /** À appeler quand un autre utilisateur a modifié les données. */
   invalidate,
-  me: () => get<Profil>('/me'),
-  summary: () => get<DashboardSummary>('/dashboard/summary'),
-  salesLast7Days: () => get<DailySales[]>('/ventes/7jours'),
-  beverageSplit: () => get<BeverageSplit[]>('/repartition-boissons'),
-  profitableDepots: () => get<ProfitableDepot[]>('/points-depot/rentables'),
+  me: (options?: OptionsLecture) => get<Profil>('/me', options),
+  summary: (options?: OptionsLecture) => get<DashboardSummary>('/dashboard/summary', options),
+  salesLast7Days: (options?: OptionsLecture) => get<DailySales[]>('/ventes/7jours', options),
+  beverageSplit: (options?: OptionsLecture) =>
+    get<BeverageSplit[]>('/repartition-boissons', options),
+  profitableDepots: (options?: OptionsLecture) =>
+    get<ProfitableDepot[]>('/points-depot/rentables', options),
   // Requête la plus lente de l'API (détail de 200 livraisons) : délai allongé.
-  sales: () => get<Sale[]>('/ventes', 45_000),
+  sales: (options?: OptionsLecture) => get<Sale[]>('/ventes', { ...options, timeout: 45_000 }),
 
-  clients: () => get<ClientGestion[]>('/clients'),
-  agents: () => get<AgentGestion[]>('/agents'),
+  clients: (options?: OptionsLecture) => get<ClientGestion[]>('/clients', options),
+  agents: (options?: OptionsLecture) => get<AgentGestion[]>('/agents', options),
 
-  produits: () => get<Produit[]>('/produits'),
-  creerProduit: (payload: ProduitPayload) =>
-    post<Produit>('/produits', payload),
+  produits: (options?: OptionsLecture) => get<Produit[]>('/produits', options),
+  creerProduit: (payload: ProduitPayload) => post<Produit>('/produits', payload),
   modifierProduit: (id: number, payload: ProduitPayload) =>
     put<Produit>(`/produits/${id}`, payload),
   supprimerProduit: (id: number) => remove(`/produits/${id}`),
 
-  depots: () => get<Depot[]>('/points-depot'),
-  creerDepot: (payload: DepotPayload) =>
-    post<Depot>('/points-depot', payload),
-  modifierDepot: (id: number, payload: DepotPayload) =>
-    put<Depot>(`/points-depot/${id}`, payload),
+  depots: (options?: OptionsLecture) => get<Depot[]>('/points-depot', options),
+  creerDepot: (payload: DepotPayload) => post<Depot>('/points-depot', payload),
+  modifierDepot: (id: number, payload: DepotPayload) => put<Depot>(`/points-depot/${id}`, payload),
   supprimerDepot: (id: number) => remove(`/points-depot/${id}`),
 
-  parametres: () => get<ParametresGestion>('/parametres'),
+  parametres: (options?: OptionsLecture) => get<ParametresGestion>('/parametres', options),
   enregistrerParametres: (payload: ParametresGestion) =>
     put<ParametresGestion>('/parametres', payload),
 
-  geocode: (q: string) =>
-    get<GeocodeResult>(`/api/v1/geocode?q=${encodeURIComponent(q)}`),
+  geocode: (q: string, options?: OptionsLecture) =>
+    get<GeocodeResult>(`/api/v1/geocode?q=${encodeURIComponent(q)}`, options),
 }

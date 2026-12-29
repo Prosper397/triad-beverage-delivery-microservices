@@ -8,8 +8,8 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Etapes } from '@/components/ui/Etapes'
 import { Montant } from '@/components/ui/Montant'
-import { RetryError } from '@/components/ui/RetryError'
-import { Skeleton } from '@/components/ui/Skeleton'
+import { ResourceView } from '@/components/ui/ResourceView'
+import { SkeletonGroup } from '@/components/ui/Skeleton'
 import { useApiResource } from '@/hooks/useApiResource'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { usePanier } from '@/hooks/usePanier'
@@ -18,7 +18,7 @@ import { filtrerProduits } from '@/utils/catalogue'
 import { CommandesCard } from '../components/CommandesCard'
 import { LivraisonPanel } from '../components/LivraisonPanel'
 import { PanierCard } from '../components/PanierCard'
-import { ProduitCard } from '../components/ProduitCard'
+import { ProduitCard, ProduitCardSkeleton } from '../components/ProduitCard'
 import type { PositionVerifiee } from '../hooks/useCommande'
 
 const SECTIONS: readonly NavSection[] = [
@@ -71,8 +71,7 @@ export function ClientHomePage() {
     position !== null &&
     position.autorise &&
     (depotChoisi === null || depotChoisi === position.depotId)
-  const etape =
-    articles === 0 ? 0 : positionValide ? 3 : depotChoisi === null && !position ? 1 : 2
+  const etape = articles === 0 ? 0 : positionValide ? 3 : depotChoisi === null && !position ? 1 : 2
 
   const tropLoin =
     etape === 2 &&
@@ -85,7 +84,11 @@ export function ClientHomePage() {
       <title>Espace client — Triad</title>
       <AppHeader role="client" profil={profil.data} sections={SECTIONS} />
 
-      <main id="contenu" tabIndex={-1} className="mx-auto grid max-w-7xl animate-page gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:grid-rows-[auto_1fr] lg:gap-8 lg:py-8">
+      <main
+        id="contenu"
+        tabIndex={-1}
+        className="mx-auto grid max-w-7xl animate-page gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:grid-rows-[auto_1fr] lg:gap-8 lg:py-8"
+      >
         <section id="catalogue" aria-labelledby="titre-catalogue" className="min-w-0">
           <p className="surtitre mb-1">Nos boissons</p>
           <h1 id="titre-catalogue" className="titre-page">
@@ -111,51 +114,49 @@ export function ClientHomePage() {
             resultats={produitsFiltres.length}
           />
 
-          {produits.error && !produits.data ? (
-            <div className="mt-5">
-              <RetryError
-                message={produits.error}
-                onRetry={() => {
-                  void produits.reload()
-                }}
-              />
-            </div>
-          ) : !produits.data ? (
-            <div role="status" aria-label="Chargement du catalogue" className={GRILLE}>
-              {Array.from({ length: 6 }, (_, index) => (
-                <Skeleton key={index} className="h-32 rounded-2xl sm:h-72" />
-              ))}
-            </div>
-          ) : produitsFiltres.length === 0 ? (
-            <EmptyState
-              icon={SearchX}
-              title="Aucune boisson trouvée"
-              action={
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setRecherche('')
-                    setTypeChoisi(null)
-                  }}
+          <ResourceView
+            resource={produits}
+            skeleton={
+              <SkeletonGroup label="Chargement du catalogue" className={GRILLE}>
+                {Array.from({ length: 6 }, (_, index) => (
+                  <ProduitCardSkeleton key={index} />
+                ))}
+              </SkeletonGroup>
+            }
+          >
+            {() =>
+              produitsFiltres.length === 0 ? (
+                <EmptyState
+                  icon={SearchX}
+                  title="Aucune boisson trouvée"
+                  action={
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        setRecherche('')
+                        setTypeChoisi(null)
+                      }}
+                    >
+                      Afficher tout le catalogue
+                    </Button>
+                  }
                 >
-                  Afficher tout le catalogue
-                </Button>
-              }
-            >
-              Essayez un autre nom ou un autre type.
-            </EmptyState>
-          ) : (
-            <div className={GRILLE}>
-              {produitsFiltres.map((produit) => (
-                <ProduitCard
-                  key={produit.id}
-                  produit={produit}
-                  quantite={panier.quantite(produit.id)}
-                  onChange={(delta) => panier.ajuster(produit.id, delta)}
-                />
-              ))}
-            </div>
-          )}
+                  Essayez un autre nom ou un autre type.
+                </EmptyState>
+              ) : (
+                <div className={GRILLE}>
+                  {produitsFiltres.map((produit) => (
+                    <ProduitCard
+                      key={produit.id}
+                      produit={produit}
+                      quantite={panier.quantite(produit.id)}
+                      onChange={(delta) => panier.ajuster(produit.id, delta)}
+                    />
+                  ))}
+                </div>
+              )
+            }
+          </ResourceView>
         </section>
 
         <aside className="min-w-0 space-y-6 lg:row-span-2" aria-label="Panier et livraison">

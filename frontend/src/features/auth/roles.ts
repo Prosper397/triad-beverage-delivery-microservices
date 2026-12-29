@@ -1,10 +1,10 @@
 import type { Role } from '@/types'
 
-export const ROLE_HOME: Record<Role, string> = {
+export const ROLE_HOME = {
   client: '/client',
   agent: '/agent',
   manager: '/manager',
-}
+} as const satisfies Record<Role, string>
 
 export const ROLE_LABEL: Record<Role, string> = {
   client: 'Client',

@@ -13,22 +13,20 @@ import type {
 } from '@/types'
 
 import { clientApi } from './clients'
-import { createRequests } from './requests'
+import { createRequests, type OptionsLecture, type OptionsRequete } from './requests'
 
 const { get, post } = createRequests(clientApi)
 
 /** Endpoints exposés par microservice-client. */
 export const clientApiRoutes = {
-  me: () => get<Profil>('/me'),
-  produits: () => get<Produit[]>('/produits'),
-  pointsDepot: () => get<Depot[]>('/points-depot'),
-  distanceCheck: (payload: DistancePayload) =>
-    post<DistanceResult>('/distance/check', payload),
-  creerCommande: (payload: CommandePayload) =>
-    post<CommandeCreee>('/commandes', payload),
-  mesCommandes: () => get<Commande[]>('/mes-commandes'),
-  geocode: (q: string) =>
-    get<GeocodeResult>(`/api/v1/geocode?q=${encodeURIComponent(q)}`),
-  route: (payload: RoutePayload) =>
-    post<RouteResult>('/api/v1/route', payload),
+  me: (options?: OptionsLecture) => get<Profil>('/me', options),
+  produits: (options?: OptionsLecture) => get<Produit[]>('/produits', options),
+  pointsDepot: (options?: OptionsLecture) => get<Depot[]>('/points-depot', options),
+  distanceCheck: (payload: DistancePayload) => post<DistanceResult>('/distance/check', payload),
+  creerCommande: (payload: CommandePayload) => post<CommandeCreee>('/commandes', payload),
+  mesCommandes: (options?: OptionsLecture) => get<Commande[]>('/mes-commandes', options),
+  geocode: (q: string, options?: OptionsLecture) =>
+    get<GeocodeResult>(`/api/v1/geocode?q=${encodeURIComponent(q)}`, options),
+  route: (payload: RoutePayload, options?: OptionsRequete) =>
+    post<RouteResult>('/api/v1/route', payload, options),
 }

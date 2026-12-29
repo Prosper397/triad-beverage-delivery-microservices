@@ -1,14 +1,14 @@
 import { Search } from 'lucide-react'
 import { useState } from 'react'
 
-import { getErrorMessage } from '@/api'
 import { IconButton } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import { FormAlert } from '@/components/ui/FormAlert'
+import { useAction } from '@/hooks/useAction'
 import type { GeocodeResult } from '@/types'
 
 interface RechercheAdresseProps {
-  geocode: (q: string) => Promise<GeocodeResult>
+  geocode: (q: string, options: { signal: AbortSignal }) => Promise<GeocodeResult>
   /** `null` au lancement d'une recherche : le résultat précédent est périmé. */
   onResultat: (adresse: GeocodeResult | null) => void
 }
@@ -17,29 +17,24 @@ interface RechercheAdresseProps {
 export function RechercheAdresse({ geocode, onResultat }: RechercheAdresseProps) {
   const [texte, setTexte] = useState('')
   const [trouvee, setTrouvee] = useState<string | null>(null)
-  const [enCours, setEnCours] = useState(false)
-  const [erreur, setErreur] = useState<string | null>(null)
+  const { enCours, erreur, executer } = useAction('Recherche d’adresse impossible.')
+  const [saisieVide, setSaisieVide] = useState(false)
 
+  /** Une nouvelle recherche annule la précédente. */
   async function rechercher(): Promise<void> {
     const q = texte.trim()
-    if (!q) {
-      setErreur('Saisissez une adresse à rechercher.')
-      return
-    }
-    setEnCours(true)
-    setErreur(null)
+    setSaisieVide(!q)
+    if (!q) return
     setTrouvee(null)
     onResultat(null)
-    try {
-      const resultat = await geocode(q)
+    await executer(async (signal) => {
+      const resultat = await geocode(q, { signal })
       setTrouvee(resultat.display_name)
       onResultat(resultat)
-    } catch (caught) {
-      setErreur(getErrorMessage(caught, 'Recherche d’adresse impossible.'))
-    } finally {
-      setEnCours(false)
-    }
+    })
   }
+
+  const message = saisieVide ? 'Saisissez une adresse à rechercher.' : erreur
 
   return (
     <div className="space-y-2">
@@ -66,7 +61,7 @@ export function RechercheAdresse({ geocode, onResultat }: RechercheAdresseProps)
           />
         }
       />
-      {erreur ? <FormAlert variant="error">{erreur}</FormAlert> : null}
+      {message ? <FormAlert variant="error">{message}</FormAlert> : null}
     </div>
   )
 }

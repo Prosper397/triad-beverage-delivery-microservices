@@ -2,11 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { API_URLS } from '@/config/env'
 
-export type DashboardSocketStatus =
-  | 'connecting'
-  | 'connected'
-  | 'disconnected'
-  | 'denied'
+export type DashboardSocketStatus = 'connecting' | 'connected' | 'disconnected' | 'denied'
 
 export interface DashboardSocketMessage {
   type?: string
@@ -90,7 +86,16 @@ export function useManagerDashboardSocket(
 
     connect()
 
+    // Au retour d'internet, inutile d'attendre la fin du délai de reconnexion.
+    const auRetour = () => {
+      if (socket?.readyState !== WebSocket.CLOSED) return
+      window.clearTimeout(retryTimer)
+      connect()
+    }
+    window.addEventListener('online', auRetour)
+
     return () => {
+      window.removeEventListener('online', auRetour)
       closedByUs = true
       window.clearTimeout(retryTimer)
       socket?.close()

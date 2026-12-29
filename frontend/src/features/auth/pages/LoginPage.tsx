@@ -5,6 +5,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { Button, IconButton } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import { FormAlert } from '@/components/ui/FormAlert'
+import { prechargementAuSurvol } from '@/routes/pages'
 import type { Role } from '@/types'
 
 import { AuthLayout } from '../components/AuthLayout'
@@ -88,6 +89,7 @@ export function LoginPage() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => selectRole(value)}
+                  {...prechargementAuSurvol(ROLE_HOME[value])}
                   className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border-2 px-1 text-xs font-semibold transition active:scale-[0.98] sm:text-sm ${
                     selected
                       ? 'border-brand-500 bg-brand-50 text-brand-700 shadow-card'

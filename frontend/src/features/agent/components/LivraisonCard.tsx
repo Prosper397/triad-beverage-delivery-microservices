@@ -3,6 +3,7 @@ import { CalendarClock, ExternalLink, MapPin, Phone, type LucideIcon } from 'luc
 import { StatusBadge } from '@/components/livraisons/StatusBadge'
 import { Button } from '@/components/ui/Button'
 import { FormAlert } from '@/components/ui/FormAlert'
+import { Skeleton } from '@/components/ui/Skeleton'
 import type { Livraison } from '@/types'
 import { formatDateTime, formatFcfa } from '@/utils/format'
 import { lienItineraire } from '@/utils/openStreetMap'
@@ -55,7 +56,10 @@ export function LivraisonCard({
       <ul className="mt-3 space-y-2 text-sm text-slate-700">
         <li className="flex items-center gap-2">
           <Phone aria-hidden="true" className="size-4 shrink-0 text-brand-500" />
-          <a href={`tel:${livraison.client_telephone}`} className="inline-flex min-h-11 items-center hover:underline sm:min-h-0">
+          <a
+            href={`tel:${livraison.client_telephone}`}
+            className="inline-flex min-h-11 items-center hover:underline sm:min-h-0"
+          >
             {livraison.client_telephone}
           </a>
         </li>
@@ -112,5 +116,21 @@ export function LivraisonCard({
         </Button>
       </div>
     </article>
+  )
+}
+
+export function LivraisonCardSkeleton() {
+  return (
+    <div className="rounded-2xl border border-line p-4">
+      <div className="flex items-center justify-between gap-2">
+        <Skeleton className="h-5 w-28" />
+        <Skeleton className="h-6 w-20 rounded-full" />
+      </div>
+      <Skeleton className="mt-4 h-4 w-28" />
+      <Skeleton className="mt-3 h-4 w-44" />
+      <Skeleton className="mt-3 h-4 w-36" />
+      <Skeleton className="mt-4 h-20" />
+      <Skeleton className="mt-4 h-11 sm:h-10" />
+    </div>
   )
 }

@@ -29,7 +29,7 @@ export function useSaisieVente(catalogue: ProduitBase[] | null, onSaved: () => v
   }
 
   async function enregistrer(): Promise<void> {
-    envoi.effacerErreur()
+    envoi.annuler()
     const absents = { telephone: !telephone.trim(), boissons: panier.lignes.length === 0 }
     // Un seul message à la fois : le téléphone est demandé en premier.
     setManques({ ...absents, boissons: absents.boissons && !absents.telephone })

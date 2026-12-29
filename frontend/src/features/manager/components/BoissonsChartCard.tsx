@@ -16,7 +16,7 @@ import { TypeIcon } from '@/components/produits/TypeBoisson'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ResourceView } from '@/components/ui/ResourceView'
-import { Skeleton } from '@/components/ui/Skeleton'
+import { SkeletonChart } from '@/components/ui/Skeleton'
 import type { ApiResource } from '@/hooks/useApiResource'
 import type { BeverageSplit, Produit } from '@/types'
 import { libelleType, typesDuCatalogue } from '@/utils/catalogue'
@@ -88,9 +88,13 @@ export function BoissonsChartCard({ drinks, produits }: BoissonsChartCardProps) 
   const ventes = pret ? drinks : { ...drinks, data: null }
   return (
     <Card className="h-full">
-      <CardHeader icon={Wine} title="Boissons les plus vendues" subtitle="Nombre de boissons livrées" />
+      <CardHeader
+        icon={Wine}
+        title="Boissons les plus vendues"
+        subtitle="Nombre de boissons livrées"
+      />
       <div className="mt-5">
-        <ResourceView resource={ventes} skeleton={<Skeleton className="h-72 w-full" />}>
+        <ResourceView resource={ventes} skeleton={<SkeletonChart horizontal />}>
           {(data) => {
             const barres = classerBoissons(data, MAX_BARRES)
             const [preferee] = barres

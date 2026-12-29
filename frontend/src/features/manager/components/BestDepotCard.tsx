@@ -4,7 +4,7 @@ import { Card, CardHeader } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Montant } from '@/components/ui/Montant'
 import { ResourceView } from '@/components/ui/ResourceView'
-import { Skeleton } from '@/components/ui/Skeleton'
+import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton'
 import type { ApiResource } from '@/hooks/useApiResource'
 import type { ProfitableDepot } from '@/types'
 
@@ -12,7 +12,19 @@ import type { ProfitableDepot } from '@/types'
 export function BestDepotCard({ depots }: { depots: ApiResource<ProfitableDepot[]> }) {
   return (
     <Card>
-      <ResourceView resource={depots} skeleton={<Skeleton className="h-12 w-full" />}>
+      <ResourceView
+        resource={depots}
+        skeleton={
+          <SkeletonGroup className="flex items-center gap-3">
+            <Skeleton className="size-10 shrink-0" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-5 w-48 max-w-full" />
+              <Skeleton className="h-3 w-64 max-w-full" />
+            </div>
+            <Skeleton className="h-8 w-28" />
+          </SkeletonGroup>
+        }
+      >
         {([depot]) =>
           depot ? (
             <CardHeader

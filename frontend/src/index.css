@@ -1,15 +1,15 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 /* Polices servies par l'application : aucun appel à un CDN. */
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/fraunces";
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
 
 /*
  * Thème « Forêt », par défaut. Les autres ambiances redéfinissent ces mêmes
  * variables plus bas : un écran ne doit jamais contenir de couleur en dur.
  */
 @theme static {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces Variable", Georgia, ui-serif, serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, ui-serif, serif;
 
   /* Vert Triad : accent identitaire (600), jamais en grande surface. */
   --color-brand-50: #eaf5ee;
@@ -167,10 +167,10 @@
   }
   @keyframes shimmer {
     from {
-      background-position: 100% 0;
+      transform: translateX(-100%);
     }
     to {
-      background-position: -100% 0;
+      transform: translateX(100%);
     }
   }
 }
@@ -193,7 +193,7 @@
 }
 
 /* Tropique : orange mangue et vert menthe. */
-[data-theme="tropique"] {
+[data-theme='tropique'] {
   --color-brand-50: #fdeedd;
   --color-brand-100: #fbdfc0;
   --color-brand-200: #f3c08f;
@@ -228,7 +228,7 @@
 }
 
 /* Bissap : hibiscus et or doux. */
-[data-theme="bissap"] {
+[data-theme='bissap'] {
   --color-brand-50: #fbe8ec;
   --color-brand-100: #f6d3db;
   --color-brand-200: #e9abba;
@@ -266,7 +266,7 @@
  * Nuit douce : brun chaud, jamais de noir pur. Les échelles s'inversent : un
  * numéro élevé reste un texte lisible, un numéro faible reste un fond discret.
  */
-[data-theme="nuit"] {
+[data-theme='nuit'] {
   color-scheme: dark;
 
   --color-brand-50: #3a2f1c;
@@ -442,6 +442,6 @@
 }
 
 /* De nuit, le fond de carte s'assombrit ; les repères gardent leurs couleurs. */
-[data-theme="nuit"] .leaflet-tile-pane {
+[data-theme='nuit'] .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) sepia(0.15);
 }

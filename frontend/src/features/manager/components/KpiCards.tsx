@@ -2,7 +2,7 @@ import { Banknote, Bike, Trophy, Truck, Users } from 'lucide-react'
 
 import { Montant } from '@/components/ui/Montant'
 import { ResourceView } from '@/components/ui/ResourceView'
-import { Skeleton } from '@/components/ui/Skeleton'
+import { SkeletonGroup, SkeletonStat } from '@/components/ui/Skeleton'
 import { StatCard } from '@/components/ui/StatCard'
 import type { ApiResource } from '@/hooks/useApiResource'
 import type { DashboardSummary } from '@/types'
@@ -21,12 +21,14 @@ export function KpiCards({ summary }: { summary: ApiResource<DashboardSummary> }
     <ResourceView
       resource={summary}
       skeleton={
-        <div role="status" aria-label="Chargement des indicateurs" className={GRILLE}>
-          <Skeleton className="col-span-2 h-32 rounded-2xl" />
-          {[0, 1, 2, 3].map((index) => (
-            <Skeleton key={index} className="h-32 rounded-2xl" />
-          ))}
-        </div>
+        <SkeletonGroup label="Chargement des indicateurs" className={GRILLE}>
+          <SkeletonStat className="col-span-2" />
+          <SkeletonStat />
+          <SkeletonStat />
+          <SkeletonStat className="col-span-2" />
+          <SkeletonStat />
+          <SkeletonStat />
+        </SkeletonGroup>
       }
     >
       {(data) => (

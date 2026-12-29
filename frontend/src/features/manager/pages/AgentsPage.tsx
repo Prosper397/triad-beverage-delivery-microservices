@@ -71,11 +71,15 @@ export function AgentsPage() {
   })
 
   const somme = (valeur: (agent: AgentGestion) => number) =>
-    agents.data ? String(agents.data.reduce((total, agent) => total + valeur(agent), 0)) : '…'
+    agents.data ? String(agents.data.reduce((total, agent) => total + valeur(agent), 0)) : null
 
   return (
     <>
-      <PageHeader surtitre="Équipe" title="Agents" subtitle="Performance de l’équipe, depuis l’ouverture" />
+      <PageHeader
+        surtitre="Équipe"
+        title="Agents"
+        subtitle="Performance de l’équipe, depuis l’ouverture"
+      />
       <div className="mb-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard label="Agents" teinte="agents" value={somme(() => 1)} icon={Bike} />
         <StatCard

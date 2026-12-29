@@ -1,19 +1,19 @@
 import { Check, Hand, Inbox, MapPinCheck, PackageCheck, Route, RotateCw } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 
 import { StatusBadge } from '@/components/livraisons/StatusBadge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { RetryError } from '@/components/ui/RetryError'
-import { SkeletonList } from '@/components/ui/Skeleton'
+import { ResourceView } from '@/components/ui/ResourceView'
+import { SkeletonGroup } from '@/components/ui/Skeleton'
 import { Tabs } from '@/components/ui/Tabs'
 import type { ApiResource } from '@/hooks/useApiResource'
 import type { Coordonnees, Livraison } from '@/types'
 import { formatDateTime, formatFcfa } from '@/utils/format'
 
 import { useActionsLivraison } from '../hooks/useActionsLivraison'
-import { LivraisonCard } from './LivraisonCard'
+import { LivraisonCard, LivraisonCardSkeleton } from './LivraisonCard'
 
 type Onglet = 'disponibles' | 'tournee' | 'terminees'
 
@@ -26,7 +26,6 @@ interface LivraisonsPanelProps {
   onChanged: () => Promise<void>
 }
 
-/** Affiche une ressource : erreur, attente, liste vide ou contenu. */
 function Liste({
   ressource,
   vide,
@@ -36,19 +35,19 @@ function Liste({
   vide: ReactNode
   children: (livraisons: Livraison[]) => ReactNode
 }) {
-  if (ressource.error && !ressource.data) {
-    return (
-      <RetryError
-        message={ressource.error}
-        onRetry={() => {
-          void ressource.reload()
-        }}
-      />
-    )
-  }
-  if (!ressource.data) return <SkeletonList rows={2} className="h-44" />
-  if (ressource.data.length === 0) return vide
-  return children(ressource.data)
+  return (
+    <ResourceView
+      resource={ressource}
+      skeleton={
+        <SkeletonGroup className="grid gap-3 sm:grid-cols-2">
+          <LivraisonCardSkeleton />
+          <LivraisonCardSkeleton />
+        </SkeletonGroup>
+      }
+    >
+      {(livraisons) => (livraisons.length === 0 ? vide : children(livraisons))}
+    </ResourceView>
+  )
 }
 
 export function LivraisonsPanel({
@@ -61,7 +60,15 @@ export function LivraisonsPanel({
 }: LivraisonsPanelProps) {
   const [onglet, setOnglet] = useState<Onglet>('disponibles')
   const [actualisation, setActualisation] = useState(false)
-  const { enCours, echec, prendre, livrer } = useActionsLivraison(onChanged)
+  const conteneur = useRef<HTMLDivElement>(null)
+  const { enCours, echec, prendre, livrer } = useActionsLivraison({
+    disponibles,
+    tournee,
+    onChanged,
+    // La carte change de liste avec son bouton : le focus revient sur l'onglet.
+    onDeplacee: () =>
+      conteneur.current?.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.focus(),
+  })
 
   const cartes = (livraisons: Livraison[], mode: 'prendre' | 'livrer') => (
     <>
@@ -112,7 +119,7 @@ export function LivraisonsPanel({
           </Button>
         }
       />
-      <div className="mt-4">
+      <div ref={conteneur} className="mt-4">
         <Tabs<Onglet>
           label="Livraisons"
           value={onglet}

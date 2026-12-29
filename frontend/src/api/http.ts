@@ -28,7 +28,7 @@ function toApiError(error: AxiosError<FastApiErrorBody>): ApiError {
     )
   }
   const message = typeof detail === 'string' && detail.trim() ? detail : null
-  return new ApiError(message ? traduireMessage(message) : MESSAGE_SERVEUR, status)
+  return new ApiError(message ? traduireMessage(message, status) : MESSAGE_SERVEUR, status)
 }
 
 /**
@@ -53,6 +53,8 @@ export function createHttpClient(baseURL: string): AxiosInstance {
   http.interceptors.response.use(
     (response) => response,
     (error: AxiosError<FastApiErrorBody>) => {
+      // Requête abandonnée par l'interface : ce n'est pas une panne.
+      if (axios.isCancel(error)) return Promise.reject(error)
       const isAuthRoute = error.config?.url?.includes('/auth/') ?? false
       if (error.response?.status === 401 && !isAuthRoute) {
         clearToken()

@@ -3,7 +3,7 @@ import { Banknote, Bike, PackageCheck, RotateCw, ShoppingBag } from 'lucide-reac
 import { Button } from '@/components/ui/Button'
 import { Montant } from '@/components/ui/Montant'
 import { RetryError } from '@/components/ui/RetryError'
-import { Skeleton } from '@/components/ui/Skeleton'
+import { Skeleton, SkeletonGroup, SkeletonStat } from '@/components/ui/Skeleton'
 import { StatCard } from '@/components/ui/StatCard'
 import type { ObjectifsAgent } from '@/types'
 import { formatLongDate } from '@/utils/format'
@@ -40,18 +40,14 @@ export function AgentObjectifsCard({
   error,
   onRetry,
 }: AgentObjectifsCardProps) {
-  const progression = objectifs
-    ? Math.min(100, Math.max(0, objectifs.pourcentage_objectif))
-    : 0
+  const progression = objectifs ? Math.min(100, Math.max(0, objectifs.pourcentage_objectif)) : 0
 
   return (
     <section id="objectifs" aria-labelledby="titre-objectifs">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="surtitre mb-1">
-            {objectifs
-              ? formatLongDate(new Date(`${objectifs.date}T12:00:00`))
-              : 'Aujourd’hui'}
+            {objectifs ? formatLongDate(new Date(`${objectifs.date}T12:00:00`)) : 'Aujourd’hui'}
           </p>
           <h1 id="titre-objectifs" className="titre-page">
             Bonjour{nom ? `, ${nom}` : ''}
@@ -74,14 +70,21 @@ export function AgentObjectifsCard({
         {error && !objectifs ? (
           <RetryError message={error} onRetry={onRetry} />
         ) : !objectifs ? (
-          <div role="status" aria-label="Chargement des objectifs" className="space-y-4">
-            <Skeleton className="h-24 rounded-2xl" />
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <SkeletonGroup label="Chargement des objectifs" className="space-y-3 sm:space-y-4">
+            <div className="rounded-2xl border border-line bg-card p-5 shadow-card">
+              <Skeleton className="h-4 w-48" />
+              <div className="mt-2 flex justify-between">
+                <Skeleton className="h-9 w-24" />
+                <Skeleton className="h-9 w-16" />
+              </div>
+              <Skeleton className="mt-4 h-2" />
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {[0, 1, 2, 3].map((index) => (
-                <Skeleton key={index} className="h-28 rounded-2xl" />
+                <SkeletonStat key={index} />
               ))}
             </div>
-          </div>
+          </SkeletonGroup>
         ) : (
           <div className="space-y-3 sm:space-y-4">
             <div className="rounded-2xl border border-line bg-card p-5 shadow-card">
@@ -112,9 +115,7 @@ export function AgentObjectifsCard({
                 />
               </div>
               {objectifs.livraisons_faites_jour >= objectifs.objectif_livraisons ? (
-                <p className="mt-3 text-sm font-medium text-success">
-                  Objectif atteint, bravo !
-                </p>
+                <p className="mt-3 text-sm font-medium text-success">Objectif atteint, bravo !</p>
               ) : null}
             </div>
 

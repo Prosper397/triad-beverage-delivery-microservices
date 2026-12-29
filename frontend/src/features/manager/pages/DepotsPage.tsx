@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { ConfirmDialog } from '@/components/ui/Modal'
 import { NonRenseigne } from '@/components/ui/NonRenseigne'
 import { ResourceView } from '@/components/ui/ResourceView'
-import { Skeleton } from '@/components/ui/Skeleton'
+import { Skeleton, SkeletonTable } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/toastContext'
 import { useApiResource } from '@/hooks/useApiResource'
 import type { Depot } from '@/types'
@@ -131,9 +131,13 @@ export function DepotsPage() {
       <ResourceView
         resource={depots}
         skeleton={
-          <div role="status" aria-label="Chargement des dépôts" className="space-y-6">
-            <Skeleton className="h-80 rounded-2xl" />
-            <Skeleton className="h-72 rounded-2xl" />
+          <div className="space-y-6">
+            <Card>
+              <Skeleton className="h-80" />
+            </Card>
+            <Card>
+              <SkeletonTable rows={3} />
+            </Card>
           </div>
         }
       >

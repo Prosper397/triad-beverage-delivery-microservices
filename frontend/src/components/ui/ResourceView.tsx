@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { ApiResource } from '@/hooks/useApiResource'
 
 import { RetryError } from './RetryError'
-import { SkeletonList } from './Skeleton'
+import { SkeletonTable } from './Skeleton'
 
 const ATTENTE_LONGUE_MS = 5_000
 
@@ -25,7 +25,7 @@ function AttenteLongue() {
 
 interface ResourceViewProps<T> {
   resource: ApiResource<T>
-  /** Attente propre à la section ; une liste de lignes par défaut. */
+  /** Attente propre à la section ; un tableau par défaut. */
   skeleton?: ReactNode
   children: (data: T) => ReactNode
 }
@@ -45,7 +45,7 @@ export function ResourceView<T>({ resource, skeleton, children }: ResourceViewPr
   }
   return (
     <>
-      {skeleton ?? <SkeletonList rows={5} className="h-11" />}
+      {skeleton ?? <SkeletonTable />}
       <AttenteLongue />
     </>
   )

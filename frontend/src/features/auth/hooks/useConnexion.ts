@@ -13,21 +13,23 @@ import { useAuth } from '../useAuth'
 export function useConnexion(from: string | undefined) {
   const { signIn } = useAuth()
   const navigate = useNavigate()
-  const { enCours, erreur, executer, effacerErreur } = useAction('Connexion impossible. Réessayez.')
+  const { enCours, erreur, executer, annuler } = useAction('Connexion impossible. Réessayez.')
   const [mauvaisEspace, setMauvaisEspace] = useState<string | null>(null)
 
   function effacer(): void {
     setMauvaisEspace(null)
-    effacerErreur()
+    annuler()
   }
 
   function connecter(role: Role, telephone: string, motDePasse: string): Promise<void> {
     setMauvaisEspace(null)
-    return executer(async () => {
+    return executer(async (signal) => {
       const reponse = await login(role, {
         telephone: telephone.replace(/\s/g, ''),
         mot_de_passe: motDePasse,
       })
+      // Un autre espace a été choisi entre-temps : cette réponse ne compte plus.
+      if (signal.aborted) return
 
       if (isTwoFactorChallenge(reponse)) {
         saveTwoFactorChallenge({ tempToken: reponse.temp_token, role, redirectTo: from })

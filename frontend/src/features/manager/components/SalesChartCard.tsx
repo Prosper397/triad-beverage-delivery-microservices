@@ -13,7 +13,7 @@ import {
 import { Card, CardHeader } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ResourceView } from '@/components/ui/ResourceView'
-import { Skeleton } from '@/components/ui/Skeleton'
+import { SkeletonChart } from '@/components/ui/Skeleton'
 import type { ApiResource } from '@/hooks/useApiResource'
 import type { DailySales } from '@/types'
 import { formatCompactFcfa, formatFcfa } from '@/utils/format'
@@ -32,7 +32,7 @@ export function SalesChartCard({ sales }: { sales: ApiResource<DailySales[]> }) 
         subtitle="Chiffre d’affaires par jour, en FCFA"
       />
       <div className="mt-5">
-        <ResourceView resource={sales} skeleton={<Skeleton className="h-72 w-full" />}>
+        <ResourceView resource={sales} skeleton={<SkeletonChart />}>
           {(data) => {
             const series = septDerniersJours(data)
             const meilleur = meilleurJour(series)

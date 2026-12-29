@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Input, Select } from '@/components/ui/Field'
 import { FormAlert } from '@/components/ui/FormAlert'
 import { Montant } from '@/components/ui/Montant'
-import { RetryError } from '@/components/ui/RetryError'
+import { ResourceView } from '@/components/ui/ResourceView'
 import { SkeletonList } from '@/components/ui/Skeleton'
 import { Stepper } from '@/components/ui/Stepper'
 import type { ApiResource } from '@/hooks/useApiResource'
@@ -105,45 +105,36 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
             resultats={produitsFiltres.length}
           />
           <div className="mt-3 max-h-80 overflow-y-auto rounded-xl border border-line px-3">
-            {produits.error && !produits.data ? (
-              <div className="py-3">
-                <RetryError
-                  message={produits.error}
-                  onRetry={() => {
-                    void produits.reload()
-                  }}
-                />
-              </div>
-            ) : !produits.data ? (
-              <div className="py-3">
-                <SkeletonList rows={4} className="h-11" />
-              </div>
-            ) : produitsFiltres.length === 0 ? (
-              <EmptyState icon={SearchX} title="Aucune boisson trouvée" />
-            ) : (
-              <ul className="divide-y divide-line">
-                {produitsFiltres.map((produit) => (
-                  <li key={produit.id} className="flex items-center gap-3 py-3">
-                    <ProduitImage
-                      decorative
-                      nom={produit.nom}
-                      className="w-12 shrink-0 rounded-xl"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium leading-snug text-slate-900">
-                        {produit.nom}
-                      </p>
-                      <p className="text-sm text-slate-600">{formatFcfa(produit.prix)}</p>
-                    </div>
-                    <Stepper
-                      nom={produit.nom}
-                      quantite={panier.quantite(produit.id)}
-                      onChange={(delta) => panier.ajuster(produit.id, delta)}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ResourceView resource={produits} skeleton={<SkeletonList rows={5} />}>
+              {() =>
+                produitsFiltres.length === 0 ? (
+                  <EmptyState icon={SearchX} title="Aucune boisson trouvée" />
+                ) : (
+                  <ul className="divide-y divide-line">
+                    {produitsFiltres.map((produit) => (
+                      <li key={produit.id} className="flex items-center gap-3 py-3">
+                        <ProduitImage
+                          decorative
+                          nom={produit.nom}
+                          className="w-12 shrink-0 rounded-xl"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium leading-snug text-slate-900">
+                            {produit.nom}
+                          </p>
+                          <p className="text-sm text-slate-600">{formatFcfa(produit.prix)}</p>
+                        </div>
+                        <Stepper
+                          nom={produit.nom}
+                          quantite={panier.quantite(produit.id)}
+                          onChange={(delta) => panier.ajuster(produit.id, delta)}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )
+              }
+            </ResourceView>
           </div>
         </fieldset>
 
@@ -163,9 +154,7 @@ export function VenteForm({ produits, depots, onSaved }: VenteFormProps) {
                 : 'Ajouter ma position'}
           </Button>
           <p className="text-sm text-slate-600">
-            {coordonnees
-              ? 'Position ajoutée à la vente'
-              : 'Facultatif'}
+            {coordonnees ? 'Position ajoutée à la vente' : 'Facultatif'}
           </p>
         </div>
         {gpsErreur ? <FormAlert variant="error">{gpsErreur}</FormAlert> : null}

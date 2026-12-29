@@ -5,19 +5,22 @@ import type { Coordonnees, GeocodeResult, RoutePayload, RouteResult } from '@/ty
 import { useAction } from './useAction'
 
 /** Trajet vers un dépôt, depuis la position de l'utilisateur ou une adresse recherchée. */
-export function useItineraire(calculer: (payload: RoutePayload) => Promise<RouteResult>) {
-  const { enCours, erreur, executer, effacerErreur } = useAction('Impossible de calculer le trajet.')
+export function useItineraire(
+  calculer: (payload: RoutePayload, options: { signal: AbortSignal }) => Promise<RouteResult>,
+) {
+  const { enCours, erreur, executer, annuler } = useAction('Impossible de calculer le trajet.')
   const [adresse, setAdresse] = useState<GeocodeResult | null>(null)
   const [trajet, setTrajet] = useState<RouteResult | null>(null)
 
+  /** Le trajet affiché ou en cours de calcul ne correspond plus au choix. */
   const effacer = useCallback(() => {
     setTrajet(null)
-    effacerErreur()
-  }, [effacerErreur])
+    annuler()
+  }, [annuler])
 
   function choisirAdresse(resultat: GeocodeResult | null): void {
     setAdresse(resultat)
-    setTrajet(null)
+    effacer()
   }
 
   /** La position réelle est toujours préférée à l'adresse recherchée. */
@@ -25,12 +28,15 @@ export function useItineraire(calculer: (payload: RoutePayload) => Promise<Route
     const origin = position ? { lat: position.latitude, lon: position.longitude } : adresse
     if (!origin) return
     setTrajet(null)
-    await executer(async () => {
+    await executer(async (signal) => {
       setTrajet(
-        await calculer({
-          origin: { lat: origin.lat, lon: origin.lon },
-          destination: { lat: depot.latitude, lon: depot.longitude },
-        }),
+        await calculer(
+          {
+            origin: { lat: origin.lat, lon: origin.lon },
+            destination: { lat: depot.latitude, lon: depot.longitude },
+          },
+          { signal },
+        ),
       )
     })
   }

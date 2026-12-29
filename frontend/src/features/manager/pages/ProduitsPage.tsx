@@ -34,17 +34,13 @@ export function ProduitsPage() {
   const rechercheStable = useDebouncedValue(recherche)
   /** Produit en édition, « nouveau » pour une création, null si fermé. */
   const [edition, setEdition] = useState<Produit | 'nouveau' | null>(null)
-  const suppression = useSuppression<Produit>(
-    managerApiRoutes.supprimerProduit,
-    (produit) => {
-      toast(`« ${produit.nom} » supprimé`)
-      void produits.reload()
-    },
-  )
+  const suppression = useSuppression<Produit>(managerApiRoutes.supprimerProduit, (produit) => {
+    toast(`« ${produit.nom} » supprimé`)
+    void produits.reload()
+  })
 
   const types = useMemo(
-    () =>
-      [...new Set([...DEFAULT_TYPES, ...(produits.data ?? []).map((p) => p.type)])].sort(),
+    () => [...new Set([...DEFAULT_TYPES, ...(produits.data ?? []).map((p) => p.type)])].sort(),
     [produits.data],
   )
   const lignes = useMemo(
@@ -126,17 +122,22 @@ export function ProduitsPage() {
         }
       />
       <div className="mb-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
-        <StatCard label="Produits" teinte="neutre" value={liste ? String(liste.length) : '…'} icon={Wine} />
+        <StatCard
+          label="Produits"
+          teinte="neutre"
+          value={liste ? String(liste.length) : null}
+          icon={Wine}
+        />
         <StatCard
           label="Types de boissons"
           teinte="clients"
-          value={liste ? String(new Set(liste.map((p) => p.type)).size) : '…'}
+          value={liste ? String(new Set(liste.map((p) => p.type)).size) : null}
           icon={Tags}
         />
         <StatCard
           label="Prix moyen"
           teinte="agents"
-          value={liste ? <Montant valeur={prixMoyen} /> : '…'}
+          value={liste ? <Montant valeur={prixMoyen} /> : null}
           icon={Banknote}
         />
       </div>

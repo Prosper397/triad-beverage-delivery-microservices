@@ -13,8 +13,8 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Select } from '@/components/ui/Field'
 import { FormAlert } from '@/components/ui/FormAlert'
 import { Montant } from '@/components/ui/Montant'
-import { RetryError } from '@/components/ui/RetryError'
-import { Skeleton } from '@/components/ui/Skeleton'
+import { ResourceView } from '@/components/ui/ResourceView'
+import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton'
 import type { ApiResource } from '@/hooks/useApiResource'
 import { useItineraire } from '@/hooks/useItineraire'
 import type { Depot, LignePanier } from '@/types'
@@ -92,182 +92,187 @@ export function LivraisonPanel({
         subtitle="L’endroit où votre commande est préparée et remise"
       />
       <div className="mt-4">
-        {depots.error && !depots.data ? (
-          <RetryError
-            message={depots.error}
-            onRetry={() => {
-              void depots.reload()
-            }}
-          />
-        ) : !depots.data ? (
-          <div role="status" aria-label="Chargement des dépôts" className="space-y-3">
-            <Skeleton className="h-11 w-full" />
-            <Skeleton className="h-56 w-full" />
-          </div>
-        ) : !depot ? (
-          <EmptyState icon={MapPin} title="Aucun point de dépôt disponible" />
-        ) : (
-          <div className="space-y-4">
-            <div>
-              <Select
-                label="Choisissez votre point de dépôt"
-                value={depot.id}
-                onChange={(event) => choisirDepot(Number(event.target.value))}
-                hint={depot.adresse}
-              >
-                {listeDepots.map((point) => (
-                  <option key={point.id} value={point.id}>
-                    {point.nom}
-                    {position ? ` (${formatDistance(distanceKm(position, point))})` : ''}
-                  </option>
-                ))}
-              </Select>
-              <Button
-                variant="ghost"
-                size="sm"
-                icon={LocateFixed}
-                loading={verification === 'proche'}
-                disabled={verification !== null}
-                onClick={() => {
-                  void verifierPosition('proche')
-                }}
-                className="mt-1"
-              >
-                Trouver le plus proche
-              </Button>
-            </div>
+        <ResourceView
+          resource={depots}
+          skeleton={
+            <SkeletonGroup label="Chargement des points de dépôt" className="space-y-4">
+              <Skeleton className="h-4 w-48" />
+              <Skeleton className="h-11" />
+              <Skeleton className="h-11" />
+              <Skeleton className="h-60" />
+              <Skeleton className="h-11" />
+            </SkeletonGroup>
+          }
+        >
+          {() =>
+            !depot ? (
+              <EmptyState icon={MapPin} title="Aucun point de dépôt disponible" />
+            ) : (
+              <div className="space-y-4">
+                <div>
+                  <Select
+                    label="Choisissez votre point de dépôt"
+                    value={depot.id}
+                    onChange={(event) => choisirDepot(Number(event.target.value))}
+                    hint={depot.adresse}
+                  >
+                    {listeDepots.map((point) => (
+                      <option key={point.id} value={point.id}>
+                        {point.nom}
+                        {position ? ` (${formatDistance(distanceKm(position, point))})` : ''}
+                      </option>
+                    ))}
+                  </Select>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={LocateFixed}
+                    loading={verification === 'proche'}
+                    disabled={verification !== null}
+                    onClick={() => {
+                      void verifierPosition('proche')
+                    }}
+                    className="mt-1"
+                  >
+                    Trouver le plus proche
+                  </Button>
+                </div>
 
-            <RechercheAdresse
-              geocode={clientApiRoutes.geocode}
-              onResultat={itineraire.choisirAdresse}
-            />
+                <RechercheAdresse
+                  geocode={clientApiRoutes.geocode}
+                  onResultat={itineraire.choisirAdresse}
+                />
 
-            <div className="space-y-2">
-              <OsmMap
-                markers={reperes}
-                zoom={15}
-                heightClassName="h-60"
-                directionsUrl={lienItineraire(depot, positionCourante)}
-                directionsLabel="Ouvrir dans OpenStreetMap"
-                routeGeometry={itineraire.trajet?.geometry ?? null}
-              />
-              <LegendeCarte />
-            </div>
+                <div className="space-y-2">
+                  <OsmMap
+                    markers={reperes}
+                    zoom={15}
+                    heightClassName="h-60"
+                    directionsUrl={lienItineraire(depot, positionCourante)}
+                    directionsLabel="Ouvrir dans OpenStreetMap"
+                    routeGeometry={itineraire.trajet?.geometry ?? null}
+                  />
+                  <LegendeCarte />
+                </div>
 
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-              <Button
-                variant={positionValide ? 'secondary' : 'primary'}
-                icon={Navigation}
-                loading={verification === 'position'}
-                disabled={verification !== null}
-                onClick={() => {
-                  void verifierPosition('position')
-                }}
-              >
-                Vérifier ma position
-              </Button>
-              <Button
-                variant="secondary"
-                icon={Route}
-                loading={itineraire.enCours}
-                disabled={!positionCourante && !adresse}
-                onClick={() => {
-                  void itineraire.lancer(positionCourante, depot)
-                }}
-              >
-                Voir le trajet
-              </Button>
-            </div>
-            {!positionCourante && !adresse ? (
-              <p className="text-center text-sm text-slate-600">
-                Pour voir le trajet, vérifiez votre position ou recherchez une adresse.
-              </p>
-            ) : null}
-
-            {itineraire.erreur ? <FormAlert variant="error">{itineraire.erreur}</FormAlert> : null}
-            {itineraire.trajet ? <ResumeItineraire itineraire={itineraire.trajet} /> : null}
-            {positionErreur ? <FormAlert variant="error">{positionErreur}</FormAlert> : null}
-
-            {positionCourante ? (
-              positionValide ? (
-                <FormAlert variant="success">
-                  C’est bon ! Vous êtes à {formatDistance(positionCourante.distanceKm)} du point
-                  de dépôt. Vous pouvez valider votre commande.
-                </FormAlert>
-              ) : (
-                <FormAlert variant="error">
-                  <p>
-                    Vous êtes à {formatDistance(positionCourante.distanceKm)} du point de dépôt.
-                    Pour commander, il faut être à {formatDistance(positionCourante.distanceMaxKm)}{' '}
-                    au maximum.{' '}
-                    {alternative
-                      ? 'Rapprochez-vous ou choisissez un point plus proche :'
-                      : `Aucun point de dépôt n’est assez près de vous. Rapprochez-vous de ${(plusProche ?? depot).nom}, puis vérifiez à nouveau.`}
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                  <Button
+                    variant={positionValide ? 'secondary' : 'primary'}
+                    icon={Navigation}
+                    loading={verification === 'position'}
+                    disabled={verification !== null}
+                    onClick={() => {
+                      void verifierPosition('position')
+                    }}
+                  >
+                    Vérifier ma position
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    icon={Route}
+                    loading={itineraire.enCours}
+                    disabled={!positionCourante && !adresse}
+                    onClick={() => {
+                      void itineraire.lancer(positionCourante, depot)
+                    }}
+                  >
+                    Voir le trajet
+                  </Button>
+                </div>
+                {!positionCourante && !adresse ? (
+                  <p className="text-center text-sm text-slate-600">
+                    Pour voir le trajet, vérifiez votre position ou recherchez une adresse.
                   </p>
-                  {alternative ? (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      icon={MapPin}
-                      loading={verification === 'proche'}
-                      onClick={() => {
-                        void verifierPosition('proche')
-                      }}
-                      className="mt-2"
-                    >
-                      Choisir {alternative.nom} (
-                      {formatDistance(distanceKm(positionCourante, alternative))})
-                    </Button>
-                  ) : null}
-                </FormAlert>
-              )
-            ) : null}
+                ) : null}
 
-            <div className="border-t border-line pt-4">
-              {envoiErreur ? (
-                <div className="mb-3">
-                  <FormAlert variant="error">{envoiErreur}</FormAlert>
+                {itineraire.erreur ? (
+                  <FormAlert variant="error">{itineraire.erreur}</FormAlert>
+                ) : null}
+                {itineraire.trajet ? <ResumeItineraire itineraire={itineraire.trajet} /> : null}
+                {positionErreur ? <FormAlert variant="error">{positionErreur}</FormAlert> : null}
+
+                {positionCourante ? (
+                  positionValide ? (
+                    <FormAlert variant="success">
+                      C’est bon ! Vous êtes à {formatDistance(positionCourante.distanceKm)} du point
+                      de dépôt. Vous pouvez valider votre commande.
+                    </FormAlert>
+                  ) : (
+                    <FormAlert variant="error">
+                      <p>
+                        Vous êtes à {formatDistance(positionCourante.distanceKm)} du point de dépôt.
+                        Pour commander, il faut être à{' '}
+                        {formatDistance(positionCourante.distanceMaxKm)} au maximum.{' '}
+                        {alternative
+                          ? 'Rapprochez-vous ou choisissez un point plus proche :'
+                          : `Aucun point de dépôt n’est assez près de vous. Rapprochez-vous de ${(plusProche ?? depot).nom}, puis vérifiez à nouveau.`}
+                      </p>
+                      {alternative ? (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          icon={MapPin}
+                          loading={verification === 'proche'}
+                          onClick={() => {
+                            void verifierPosition('proche')
+                          }}
+                          className="mt-2"
+                        >
+                          Choisir {alternative.nom} (
+                          {formatDistance(distanceKm(positionCourante, alternative))})
+                        </Button>
+                      ) : null}
+                    </FormAlert>
+                  )
+                ) : null}
+
+                <div className="border-t border-line pt-4">
+                  {envoiErreur ? (
+                    <div className="mb-3">
+                      <FormAlert variant="error">{envoiErreur}</FormAlert>
+                    </div>
+                  ) : null}
+                  {derniereCommande ? (
+                    <div className="mb-3">
+                      <FormAlert variant="success">
+                        <strong>Commande #{derniereCommande.id} enregistrée</strong> —{' '}
+                        {formatFcfa(derniereCommande.montant_total)}. Suivez son statut dans « Mes
+                        commandes ».
+                      </FormAlert>
+                    </div>
+                  ) : null}
+                  {lignes.length > 0 ? (
+                    <p className="mb-3 flex items-center justify-between text-sm text-slate-700">
+                      Total à payer
+                      <strong>
+                        <Montant valeur={total} className="text-2xl text-slate-900" />
+                      </strong>
+                    </p>
+                  ) : null}
+                  <Button
+                    variant="accent"
+                    size="lg"
+                    icon={CircleCheck}
+                    loading={envoiEnCours}
+                    disabled={raisonBlocage !== null}
+                    aria-describedby={raisonBlocage ? raisonId : undefined}
+                    onClick={() => {
+                      void passerCommande()
+                    }}
+                    className="w-full"
+                  >
+                    {envoiEnCours ? 'Envoi en cours…' : 'Valider la commande'}
+                  </Button>
+                  {raisonBlocage ? (
+                    <p id={raisonId} className="mt-2 text-center text-sm text-slate-600">
+                      {raisonBlocage}
+                    </p>
+                  ) : null}
                 </div>
-              ) : null}
-              {derniereCommande ? (
-                <div className="mb-3">
-                  <FormAlert variant="success">
-                    <strong>Commande #{derniereCommande.id} enregistrée</strong> —{' '}
-                    {formatFcfa(derniereCommande.montant_total)}. Suivez son statut dans « Mes
-                    commandes ».
-                  </FormAlert>
-                </div>
-              ) : null}
-              {lignes.length > 0 ? (
-                <p className="mb-3 flex items-center justify-between text-sm text-slate-700">
-                  Total à payer
-                  <strong>
-                    <Montant valeur={total} className="text-2xl text-slate-900" />
-                  </strong>
-                </p>
-              ) : null}
-              <Button
-                variant="accent"
-                size="lg"
-                icon={CircleCheck}
-                loading={envoiEnCours}
-                disabled={raisonBlocage !== null}
-                aria-describedby={raisonBlocage ? raisonId : undefined}
-                onClick={() => {
-                  void passerCommande()
-                }}
-                className="w-full"
-              >
-                {envoiEnCours ? 'Envoi en cours…' : 'Valider la commande'}
-              </Button>
-              {raisonBlocage ? (
-                <p id={raisonId} className="mt-2 text-center text-sm text-slate-600">
-                  {raisonBlocage}
-                </p>
-              ) : null}
-            </div>
-          </div>
-        )}
+              </div>
+            )
+          }
+        </ResourceView>
       </div>
     </Card>
   )

@@ -77,11 +77,15 @@ export function ClientsPage() {
   }, [clients.data, rechercheStable])
 
   const somme = (valeur: (client: ClientGestion) => number) =>
-    clients.data ? String(clients.data.reduce((total, client) => total + valeur(client), 0)) : '…'
+    clients.data ? String(clients.data.reduce((total, client) => total + valeur(client), 0)) : null
 
   return (
     <>
-      <PageHeader surtitre="Clientèle" title="Clients" subtitle="Comptes clients et commandes, depuis l’ouverture" />
+      <PageHeader
+        surtitre="Clientèle"
+        title="Clients"
+        subtitle="Comptes clients et commandes, depuis l’ouverture"
+      />
       <div className="mb-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard label="Clients" teinte="clients" value={somme(() => 1)} icon={Users} />
         <StatCard

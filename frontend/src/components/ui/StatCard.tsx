@@ -1,6 +1,8 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { Skeleton } from './Skeleton'
+
 /** Une teinte par famille : argent, livraisons, agents, clients. */
 const TEINTES = {
   neutre: { fond: 'border-line bg-card', icone: 'text-brand-700' },
@@ -12,6 +14,7 @@ const TEINTES = {
 
 interface StatCardProps {
   label: string
+  /** `null` pendant le chargement. */
   value: ReactNode
   hint?: ReactNode
   icon: LucideIcon
@@ -46,11 +49,9 @@ export function StatCard({
           highlight ? 'text-3xl text-success sm:text-4xl' : 'text-2xl text-slate-900 sm:text-3xl'
         }`}
       >
-        {value}
+        {value ?? <Skeleton className="h-8 w-16 sm:h-9" />}
       </p>
-      {hint ? (
-        <p className="mt-1 text-xs text-slate-700">{hint}</p>
-      ) : null}
+      {hint ? <p className="mt-1 text-xs text-slate-700">{hint}</p> : null}
     </div>
   )
 }

@@ -11,26 +11,26 @@ import type {
 } from '@/types'
 
 import { agentApi } from './clients'
-import { createRequests } from './requests'
+import { createRequests, type OptionsLecture, type OptionsRequete } from './requests'
 
 const { get, post } = createRequests(agentApi)
 
 /** Endpoints exposés par microservice-agent. */
 export const agentApiRoutes = {
-  me: () => get<Profil>('/me'),
-  objectifs: () => get<ObjectifsAgent>('/objectifs'),
-  tournee: () => get<Livraison[]>('/tournee'),
-  disponibles: () => get<Livraison[]>('/livraisons/disponibles'),
-  terminees: () => get<Livraison[]>('/livraisons/terminees'),
+  me: (options?: OptionsLecture) => get<Profil>('/me', options),
+  objectifs: (options?: OptionsLecture) => get<ObjectifsAgent>('/objectifs', options),
+  tournee: (options?: OptionsLecture) => get<Livraison[]>('/tournee', options),
+  disponibles: (options?: OptionsLecture) => get<Livraison[]>('/livraisons/disponibles', options),
+  terminees: (options?: OptionsLecture) => get<Livraison[]>('/livraisons/terminees', options),
   prendre: (id: number) => post<Livraison>(`/livraisons/${id}/prendre`),
   livrer: (id: number, latitude: number, longitude: number) =>
     post<Livraison>(`/livraisons/${id}/livrer?latitude=${latitude}&longitude=${longitude}`),
   creerVente: (payload: SaisieVentePayload) => post<Livraison>('/ventes', payload),
-  mesVentes: () => get<Livraison[]>('/mes-ventes'),
-  produits: () => get<ProduitBase[]>('/produits'),
-  pointsDepot: () => get<Depot[]>('/points-depot'),
-  geocode: (q: string) =>
-    get<GeocodeResult>(`/api/v1/geocode?q=${encodeURIComponent(q)}`),
-  route: (payload: RoutePayload) =>
-    post<RouteResult>('/api/v1/route', payload),
+  mesVentes: (options?: OptionsLecture) => get<Livraison[]>('/mes-ventes', options),
+  produits: (options?: OptionsLecture) => get<ProduitBase[]>('/produits', options),
+  pointsDepot: (options?: OptionsLecture) => get<Depot[]>('/points-depot', options),
+  geocode: (q: string, options?: OptionsLecture) =>
+    get<GeocodeResult>(`/api/v1/geocode?q=${encodeURIComponent(q)}`, options),
+  route: (payload: RoutePayload, options?: OptionsRequete) =>
+    post<RouteResult>('/api/v1/route', payload, options),
 }

@@ -8,7 +8,7 @@ import { Card, CardHeader } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Field'
 import { FormAlert } from '@/components/ui/FormAlert'
 import { ResourceView } from '@/components/ui/ResourceView'
-import { SkeletonList } from '@/components/ui/Skeleton'
+import { Skeleton, SkeletonGroup, SkeletonList } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/toastContext'
 import { useAction } from '@/hooks/useAction'
 import { useApiResource } from '@/hooks/useApiResource'
@@ -87,8 +87,12 @@ function ReglesForm({ initiales }: { initiales: ParametresGestion }) {
               progression vers cet objectif sur son écran.
             </p>
             <p className="rounded-xl bg-surface px-3 py-2 text-sm text-slate-700">
-              Actuellement : <strong>{actuels.objectif_livraisons_jour} livraison
-              {actuels.objectif_livraisons_jour > 1 ? 's' : ''} par jour</strong>.
+              Actuellement :{' '}
+              <strong>
+                {actuels.objectif_livraisons_jour} livraison
+                {actuels.objectif_livraisons_jour > 1 ? 's' : ''} par jour
+              </strong>
+              .
             </p>
           </div>
         </Card>
@@ -98,7 +102,9 @@ function ReglesForm({ initiales }: { initiales: ParametresGestion }) {
         <Button type="submit" loading={enCours}>
           Enregistrer les règles
         </Button>
-        <p className="text-sm text-slate-600">Le changement s’applique tout de suite pour tout le monde.</p>
+        <p className="text-sm text-slate-600">
+          Le changement s’applique tout de suite pour tout le monde.
+        </p>
       </div>
     </form>
   )
@@ -110,11 +116,26 @@ export function ParametresPage() {
 
   return (
     <>
-      <PageHeader surtitre="Règles" title="Paramètres" subtitle="Les règles appliquées aux clients et aux agents" />
+      <PageHeader
+        surtitre="Règles"
+        title="Paramètres"
+        subtitle="Les règles appliquées aux clients et aux agents"
+      />
       <div className="space-y-6">
         <ResourceView
           resource={parametres}
-          skeleton={<SkeletonList rows={2} className="h-44 rounded-2xl" />}
+          skeleton={
+            <SkeletonGroup className="grid gap-6 lg:grid-cols-2">
+              {[0, 1].map((index) => (
+                <Card key={index}>
+                  <Skeleton className="h-10 w-48" />
+                  <Skeleton className="mt-6 h-11" />
+                  <Skeleton className="mt-4 h-16" />
+                  <Skeleton className="mt-4 h-10" />
+                </Card>
+              ))}
+            </SkeletonGroup>
+          }
         >
           {(initiales) => <ReglesForm initiales={initiales} />}
         </ResourceView>
@@ -122,7 +143,7 @@ export function ParametresPage() {
         <Card>
           <CardHeader icon={CircleUserRound} title="Mon profil" />
           <div className="mt-4">
-            <ResourceView resource={profil}>
+            <ResourceView resource={profil} skeleton={<SkeletonList rows={1} />}>
               {(data) => (
                 <dl className="grid gap-4 text-sm sm:grid-cols-3">
                   <div>

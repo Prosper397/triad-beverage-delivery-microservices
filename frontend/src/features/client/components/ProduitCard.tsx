@@ -1,6 +1,7 @@
 import { ProduitImage } from '@/components/produits/ProduitImage'
 import { TypeBadge } from '@/components/produits/TypeBoisson'
 import { Montant } from '@/components/ui/Montant'
+import { Skeleton } from '@/components/ui/Skeleton'
 import { Stepper } from '@/components/ui/Stepper'
 import type { Produit } from '@/types'
 
@@ -40,5 +41,24 @@ export function ProduitCard({ produit, quantite, onChange }: ProduitCardProps) {
         </div>
       </div>
     </article>
+  )
+}
+
+/** Mêmes dimensions que la carte : rien ne bouge à l'arrivée du catalogue. */
+export function ProduitCardSkeleton() {
+  return (
+    <div className="flex overflow-hidden rounded-2xl border border-line bg-card shadow-card sm:flex-col">
+      <Skeleton className="my-2 ml-2 w-20 shrink-0 sm:mx-3 sm:mb-0 sm:mt-3 sm:aspect-[4/3] sm:w-auto" />
+      <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
+        <Skeleton className="h-6 w-16 rounded-full" />
+        <div className="mt-2 sm:min-h-11">
+          <Skeleton className="h-5 w-3/4" />
+        </div>
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+          <Skeleton className="h-7 w-20" />
+          <Skeleton className="h-11 w-28 sm:h-9" />
+        </div>
+      </div>
+    </div>
   )
 }
