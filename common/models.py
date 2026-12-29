@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from sqlalchemy import (
     BigInteger, Boolean, CheckConstraint, DateTime, Float, ForeignKey,
-    Identity, Index, Integer, Numeric, Text, func, text,
+    Identity, Index, Integer, Numeric, Text, UniqueConstraint, func, text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -64,6 +64,31 @@ class Produit(Base):
     image_url: Mapped[str | None] = mapped_column(Text)
 
 
+class StockDepot(Base):
+    """Quantité vendable d'un produit dans un dépôt. Sans ligne, le produit est en rupture."""
+
+    __tablename__ = "stock_depot"
+    __table_args__ = (
+        UniqueConstraint("point_depot_id", "produit_id", name="uq_stock_depot_produit"),
+        CheckConstraint("quantite >= 0", name="ck_stock_quantite"),
+        CheckConstraint("seuil_alerte >= 0", name="ck_stock_seuil"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    point_depot_id: Mapped[int] = mapped_column(
+        ForeignKey("point_depot.id", ondelete="CASCADE"), nullable=False
+    )
+    produit_id: Mapped[int] = mapped_column(
+        ForeignKey("produit.id", ondelete="CASCADE"), nullable=False
+    )
+    quantite: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    seuil_alerte: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=5, server_default=text("5")
+    )
+
+
 class Parametre(Base):
     """Paramètres métier modifiables par le gestionnaire (clé / valeur)."""
 
@@ -77,7 +102,7 @@ class Livraison(Base):
     __tablename__ = "livraison"
     __table_args__ = (
         CheckConstraint(
-            "statut in ('en_attente', 'en_cours', 'livree')", name="ck_statut"
+            "statut in ('en_attente', 'en_cours', 'livree', 'annulee')", name="ck_statut"
         ),
         CheckConstraint("montant_percu >= 0", name="ck_livraison_montant"),
         Index("idx_livraison_agent", "agent_id"),

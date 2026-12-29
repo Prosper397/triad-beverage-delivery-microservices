@@ -16,7 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from common.database import SessionLocal
-from common.models import PointDepot, Produit, Utilisateur
+from common.models import PointDepot, Produit, StockDepot, Utilisateur
 from common.security import hash_password
 
 if os.getenv("ENV", "").strip().lower() == "production":
@@ -238,6 +238,30 @@ def seed_produits(db: Session) -> None:
         print(f"[+] Produit créé : {produit.nom} (id={produit.id})")
 
 
+def seed_stocks(db: Session) -> None:
+    """Stock de départ (20 à 50 unités) ; un stock existant n'est jamais modifié."""
+    existants = {
+        (depot_id, produit_id)
+        for depot_id, produit_id in db.execute(
+            select(StockDepot.point_depot_id, StockDepot.produit_id)
+        )
+    }
+    produits = db.scalars(select(Produit.id)).all()
+    crees = 0
+    for depot_id in db.scalars(select(PointDepot.id)).all():
+        for produit_id in produits:
+            if (depot_id, produit_id) in existants:
+                continue
+            # Même formule que database/sql/stock_initial.sql.
+            quantite = 20 + (depot_id * 7 + produit_id * 11) % 31
+            db.add(
+                StockDepot(point_depot_id=depot_id, produit_id=produit_id, quantite=quantite)
+            )
+            crees += 1
+    db.flush()
+    print(f"[+] Stocks créés : {crees} (déjà présents : {len(existants)})")
+
+
 def seed_utilisateurs(db: Session) -> None:
     for data in UTILISATEURS:
         user = db.scalar(
@@ -262,6 +286,7 @@ def main() -> None:
     try:
         seed_depots(db)
         seed_produits(db)
+        seed_stocks(db)
         seed_utilisateurs(db)
         db.commit()
     except Exception:
