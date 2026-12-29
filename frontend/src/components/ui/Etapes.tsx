@@ -12,7 +12,7 @@ interface EtapesProps {
 /** Progression d'un parcours. Les étapes guident sans rien bloquer. */
 export function Etapes({ label, etapes, courante, consigne }: EtapesProps) {
   return (
-    <nav aria-label={label} className="rounded-2xl border border-line bg-white p-4 shadow-card">
+    <nav aria-label={label} className="rounded-2xl border border-line bg-card p-4 shadow-card">
       <ol className="grid grid-cols-4 gap-1 sm:gap-2">
         {etapes.map(({ titre, href }, index) => {
           const faite = index < courante

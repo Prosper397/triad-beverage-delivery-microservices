@@ -9,7 +9,7 @@
   --font-display: "Poppins", "Inter Variable", ui-sans-serif, sans-serif;
 
   /* Vert Triad : couleur principale (600). */
-  --color-brand-50: #eef7f3;
+  --color-brand-50: #eaf5ee;
   --color-brand-100: #d6ece2;
   --color-brand-200: #aed9c6;
   --color-brand-300: #7cbfa3;
@@ -28,25 +28,42 @@
   --color-accent-600: #de7a15;
   --color-accent-800: #92400e;
 
-  /* Fonds et traits. */
-  --color-surface: #f7f5ef;
-  --color-surface-sunken: #efece3;
-  --color-line: #e5e1d6;
+  /* Fonds et traits : crème et blanc cassé, jamais de gris froid. */
+  --color-surface: #faf7f2;
+  --color-surface-sunken: #f3ede2;
+  --color-card: #fffdf9;
+  --color-line: #ebe3d5;
   --color-line-strong: #8a8778;
 
   /* Couleurs sémantiques : texte AA sur leur fond « soft ». */
-  --color-success: #047857;
-  --color-success-soft: #ecfdf5;
-  --color-danger: #b91c1c;
-  --color-danger-soft: #fef2f2;
-  --color-warning: #92400e;
-  --color-warning-soft: #fffbeb;
-  --color-info: #1d4ed8;
-  --color-info-soft: #eff6ff;
+  --color-success: #05603f;
+  --color-success-soft: #e8f5ee;
+  --color-danger: #b01c1c;
+  --color-danger-soft: #fdecec;
+  --color-warning: #8a3f0c;
+  --color-warning-soft: #fff4e0;
+  --color-info: #234a8f;
+  --color-info-soft: #e8f0fb;
 
-  --shadow-card: 0 1px 2px rgb(10 42 32 / 0.05), 0 1px 3px rgb(10 42 32 / 0.04);
-  --shadow-raised: 0 4px 10px -2px rgb(10 42 32 / 0.1), 0 2px 4px -2px rgb(10 42 32 / 0.06);
-  --shadow-overlay: 0 20px 40px -12px rgb(10 42 32 / 0.28), 0 4px 12px rgb(10 42 32 / 0.08);
+  /* Pastels décoratifs : familles d'indicateurs et types de boisson. */
+  --color-peach: #fdeee2;
+  --color-lilac: #f1ecfa;
+  --color-rose: #fcebf0;
+
+  /* Neutres de Tailwind réchauffés : textes et états désactivés. */
+  --color-slate-100: #f3ede2;
+  --color-slate-200: #e8e0d2;
+  --color-slate-500: #69716b;
+  --color-slate-600: #56605a;
+  --color-slate-700: #434d47;
+  --color-slate-800: #2e3833;
+  --color-slate-900: #1c2621;
+
+  --shadow-card: 0 1px 2px rgb(92 64 24 / 0.05), 0 4px 14px -6px rgb(92 64 24 / 0.1);
+  --shadow-raised: 0 10px 24px -8px rgb(92 64 24 / 0.18), 0 2px 6px -2px rgb(92 64 24 / 0.08);
+  --shadow-overlay: 0 24px 48px -16px rgb(60 44 20 / 0.28), 0 4px 14px rgb(60 44 20 / 0.08);
+  /* Léger relief : reflet en haut du bouton, ombre teintée dessous. */
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 2px 6px -1px rgb(10 42 32 / 0.25);
 
   --animate-fade: fade 0.25s ease-out both;
   --animate-rise: rise 0.3s ease-out both;

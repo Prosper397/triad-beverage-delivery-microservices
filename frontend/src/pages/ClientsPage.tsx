@@ -74,14 +74,16 @@ export function ClientsPage() {
     <>
       <PageHeader title="Clients" subtitle="Comptes clients et commandes, depuis l’ouverture" />
       <div className="mb-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
-        <StatCard label="Clients" value={somme(() => 1)} icon={Users} />
+        <StatCard label="Clients" teinte="clients" value={somme(() => 1)} icon={Users} />
         <StatCard
           label="Clients ayant commandé"
+          teinte="clients"
           value={somme((client) => (client.nb_commandes > 0 ? 1 : 0))}
           icon={UserCheck}
         />
         <StatCard
           label="Commandes"
+          teinte="livraisons"
           value={somme((client) => client.nb_commandes)}
           icon={ReceiptText}
         />

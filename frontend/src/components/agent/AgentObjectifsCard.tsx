@@ -83,7 +83,7 @@ export function AgentObjectifsCard({
           </div>
         ) : (
           <div className="space-y-3 sm:space-y-4">
-            <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-card">
+            <div className="rounded-2xl bg-linear-to-br from-brand-600 to-brand-700 p-5 text-white shadow-card">
               <div className="flex items-end justify-between gap-3">
                 <div>
                   <p className="text-sm font-medium text-brand-100">
@@ -119,21 +119,25 @@ export function AgentObjectifsCard({
 
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               <StatCard
+                teinte="argent"
                 label="Chiffre d’affaires du jour"
                 value={formatFcfa(objectifs.chiffre_affaires_jour)}
                 icon={Banknote}
               />
               <StatCard
+                teinte="clients"
                 label="Ventes du jour"
                 value={String(objectifs.ventes_jour)}
                 icon={ShoppingBag}
               />
               <StatCard
+                teinte="livraisons"
                 label="Livraisons faites"
                 value={String(objectifs.livraisons_faites_jour)}
                 icon={PackageCheck}
               />
               <StatCard
+                teinte="livraisons"
                 label="En cours"
                 value={String(objectifs.livraisons_en_cours)}
                 icon={Bike}

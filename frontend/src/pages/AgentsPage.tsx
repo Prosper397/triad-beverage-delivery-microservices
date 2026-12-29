@@ -69,14 +69,16 @@ export function AgentsPage() {
     <>
       <PageHeader title="Agents" subtitle="Performance de l’équipe, depuis l’ouverture" />
       <div className="mb-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
-        <StatCard label="Agents" value={somme(() => 1)} icon={Bike} />
+        <StatCard label="Agents" teinte="agents" value={somme(() => 1)} icon={Bike} />
         <StatCard
           label="Livraisons terminées"
+          teinte="livraisons"
           value={somme((agent) => agent.ventes_livrees)}
           icon={PackageCheck}
         />
         <StatCard
           label="Livraisons en cours"
+          teinte="livraisons"
           value={somme((agent) => agent.livraisons_en_cours)}
           icon={Truck}
         />

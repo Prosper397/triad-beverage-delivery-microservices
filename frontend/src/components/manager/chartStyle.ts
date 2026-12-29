@@ -1,14 +1,17 @@
-/** Réglages communs aux graphiques : une seule série, une seule teinte. */
-export const COULEUR_SERIE = '#1d7a5c'
-export const COULEUR_GRILLE = '#e5e1d6'
-export const TICK = { fill: '#475569', fontSize: 12 } as const
+/** Réglages communs aux graphiques : vert doux, et orange pour la barre à retenir. */
+export const COULEUR_SERIE = '#2b9a72'
+export const COULEUR_REPERE = '#d9741a'
+export const COULEUR_PISTE = '#e8f5ee'
+export const COULEUR_GRILLE = '#ebe3d5'
+export const TICK = { fill: '#56605a', fontSize: 12 } as const
 export const INFOBULLE = {
-  cursor: { fill: '#efece3' },
+  cursor: { fill: '#f3ede2', opacity: 0.6 },
   contentStyle: {
     borderRadius: 12,
     borderColor: COULEUR_GRILLE,
+    backgroundColor: '#fffdf9',
     fontSize: 13,
-    color: '#0f172a',
+    color: '#1c2621',
   },
-  itemStyle: { color: '#0f172a' },
+  itemStyle: { color: '#1c2621' },
 } as const

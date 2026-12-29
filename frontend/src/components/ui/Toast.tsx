@@ -32,7 +32,7 @@ function Toast({ toast, onClose }: { toast: ToastItem; onClose: (id: number) => 
     <li
       onMouseEnter={() => setPause(true)}
       onMouseLeave={() => setPause(false)}
-      className="pointer-events-auto flex animate-rise items-center gap-3 rounded-xl border border-line bg-white py-2 pl-4 pr-1 shadow-overlay"
+      className="pointer-events-auto flex animate-rise items-center gap-3 rounded-xl border border-line bg-card py-2 pl-4 pr-1 shadow-overlay"
     >
       <Icon aria-hidden="true" className={`size-5 shrink-0 ${classes}`} />
       <p className="min-w-0 flex-1 text-sm font-medium text-slate-900">{toast.message}</p>

@@ -3,6 +3,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -16,7 +17,7 @@ import { ResourceView } from '../ResourceView'
 import { Card, CardHeader } from '../ui/Card'
 import { EmptyState } from '../ui/EmptyState'
 import { Skeleton } from '../ui/Skeleton'
-import { COULEUR_GRILLE, COULEUR_SERIE, INFOBULLE, TICK } from './chartStyle'
+import { COULEUR_GRILLE, COULEUR_REPERE, COULEUR_SERIE, INFOBULLE, TICK } from './chartStyle'
 
 interface ChartPoint {
   key: string
@@ -48,11 +49,10 @@ function buildSevenDaySeries(data: DailySales[]): ChartPoint[] {
   return points
 }
 
-function meilleurJour(series: ChartPoint[]): string {
-  const meilleur = series.reduce((max, point) =>
+function meilleurJour(series: ChartPoint[]): ChartPoint {
+  return series.reduce((max, point) =>
     point.chiffre_affaires > max.chiffre_affaires ? point : max,
   )
-  return `${meilleur.label} (${formatFcfa(meilleur.chiffre_affaires)})`
 }
 
 export function SalesChartCard({ sales }: { sales: ApiResource<DailySales[]> }) {
@@ -74,6 +74,7 @@ export function SalesChartCard({ sales }: { sales: ApiResource<DailySales[]> }) 
                 </EmptyState>
               )
             }
+            const meilleur = meilleurJour(series)
             return (
               <>
                 <div aria-hidden="true" className="h-72 w-full">
@@ -98,15 +99,25 @@ export function SalesChartCard({ sales }: { sales: ApiResource<DailySales[]> }) 
                         name="Chiffre d’affaires"
                         isAnimationActive={false}
                         fill={COULEUR_SERIE}
-                        radius={[4, 4, 0, 0]}
+                        radius={[6, 6, 0, 0]}
                         maxBarSize={40}
-                      />
+                      >
+                        {series.map((point) => (
+                          <Cell
+                            key={point.key}
+                            fill={point === meilleur ? COULEUR_REPERE : COULEUR_SERIE}
+                          />
+                        ))}
+                      </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
                 <p className="mt-3 text-sm text-slate-600">
-                  Chaque barre montre l’argent encaissé dans la journée. Meilleur jour :{' '}
-                  <strong className="text-slate-900">{meilleurJour(series)}</strong>.
+                  Chaque barre montre l’argent encaissé dans la journée. Meilleur jour, en orange :{' '}
+                  <strong className="text-slate-900">
+                    {meilleur.label} ({formatFcfa(meilleur.chiffre_affaires)})
+                  </strong>
+                  .
                 </p>
                 <ul className="sr-only">
                   {series.map((point) => (

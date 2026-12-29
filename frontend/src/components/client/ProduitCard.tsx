@@ -14,11 +14,11 @@ interface ProduitCardProps {
 export function ProduitCard({ produit, quantite, onChange }: ProduitCardProps) {
   return (
     <article
-      className={`group flex overflow-hidden rounded-2xl border bg-white shadow-card transition duration-200 hover:shadow-raised motion-safe:sm:hover:-translate-y-0.5 sm:flex-col ${
-        quantite > 0 ? 'border-brand-500' : 'border-line'
+      className={`group flex overflow-hidden rounded-2xl border bg-card shadow-card transition duration-200 hover:border-brand-200 hover:shadow-raised motion-safe:sm:hover:-translate-y-0.5 sm:flex-col ${
+        quantite > 0 ? 'border-brand-500 ring-3 ring-brand-50' : 'border-line'
       }`}
     >
-      <div className="relative w-20 shrink-0 overflow-hidden sm:w-full">
+      <div className="relative my-2 ml-2 w-20 shrink-0 overflow-hidden rounded-xl sm:mx-2.5 sm:mb-0 sm:mt-2.5 sm:w-auto">
         <ProduitImage
           nom={produit.nom}
           imageUrl={produit.image_url}
@@ -33,7 +33,7 @@ export function ProduitCard({ produit, quantite, onChange }: ProduitCardProps) {
           {produit.nom}
         </h2>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-2 pt-2">
-          <p className="text-base font-bold text-slate-900">{formatFcfa(produit.prix)}</p>
+          <p className="text-base font-bold text-brand-700">{formatFcfa(produit.prix)}</p>
           <Stepper nom={produit.nom} quantite={quantite} onChange={onChange} />
         </div>
       </div>

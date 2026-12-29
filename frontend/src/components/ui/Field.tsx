@@ -7,9 +7,9 @@ import {
 } from 'react'
 
 const CONTROL =
-  'w-full min-h-11 rounded-xl border bg-white px-3 text-sm text-slate-900 transition placeholder:text-slate-500 focus:outline-none focus:ring-3 disabled:bg-slate-100'
+  'w-full min-h-11 rounded-xl border bg-card px-3 text-sm text-slate-900 transition placeholder:text-slate-500 focus:outline-none focus:ring-3 disabled:bg-slate-100'
 const ETAT_NORMAL = 'border-line-strong focus:border-brand-500 focus:ring-brand-100'
-const ETAT_ERREUR = 'border-danger focus:border-danger focus:ring-red-100'
+const ETAT_ERREUR = 'border-danger focus:border-danger focus:ring-danger-soft'
 
 interface FieldShellProps {
   id: string

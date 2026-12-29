@@ -122,14 +122,16 @@ export function ProduitsPage() {
         }
       />
       <div className="mb-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
-        <StatCard label="Produits" value={liste ? String(liste.length) : '…'} icon={Wine} />
+        <StatCard label="Produits" teinte="argent" value={liste ? String(liste.length) : '…'} icon={Wine} />
         <StatCard
           label="Types de boissons"
+          teinte="clients"
           value={liste ? String(new Set(liste.map((p) => p.type)).size) : '…'}
           icon={Tags}
         />
         <StatCard
           label="Prix moyen"
+          teinte="agents"
           value={liste ? formatFcfa(prixMoyen) : '…'}
           icon={Banknote}
         />

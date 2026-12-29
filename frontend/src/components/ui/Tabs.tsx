@@ -55,7 +55,7 @@ export function Tabs<T extends string>({
               onClick={() => onChange(tab.value)}
               className={`flex min-h-11 sm:min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-semibold sm:px-3 sm:text-sm transition ${
                 actif
-                  ? 'bg-white text-brand-700 shadow-card'
+                  ? 'bg-card text-brand-700 shadow-card'
                   : 'text-slate-700 hover:text-brand-700'
               }`}
             >
@@ -63,7 +63,7 @@ export function Tabs<T extends string>({
               {tab.count !== undefined ? (
                 <span
                   className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-xs ${
-                    actif ? 'bg-brand-600 text-white' : 'bg-white text-slate-700'
+                    actif ? 'bg-brand-600 text-white' : 'bg-card text-slate-700'
                   }`}
                 >
                   {tab.count}

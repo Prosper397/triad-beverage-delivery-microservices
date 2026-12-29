@@ -54,7 +54,7 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
   return (
     <>
       <SkipLink />
-      <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-linear-to-r from-brand-50/95 via-card/95 to-card/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <Logo />
           <span className="hidden sm:block">
@@ -102,7 +102,7 @@ export function AppHeader({ role, profil, sections }: AppHeaderProps) {
             {ouvert ? (
               <div
                 id={menuId}
-                className="absolute right-0 top-full mt-2 w-72 animate-rise rounded-2xl border border-line bg-white p-2 shadow-overlay"
+                className="absolute right-0 top-full mt-2 w-72 animate-rise rounded-2xl border border-line bg-card p-2 shadow-overlay"
               >
                 <div className="flex items-center gap-3 p-3">
                   <Avatar nom={nom} className="size-11" />

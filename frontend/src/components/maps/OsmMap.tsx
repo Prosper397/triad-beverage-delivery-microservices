@@ -216,7 +216,7 @@ export function OsmMap({
           className={`${heightClassName} w-full bg-surface-sunken`}
         />
         {tuilesIndisponibles ? (
-          <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-white/90 px-2 py-1 text-center text-xs text-warning">
+          <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-card/90 px-2 py-1 text-center text-xs text-warning">
             Fond de carte indisponible hors ligne : les repères restent affichés.
           </p>
         ) : null}

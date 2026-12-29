@@ -1,44 +1,55 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+/** Une teinte par famille : argent, livraisons, agents, clients. */
+const TEINTES = {
+  neutre: { fond: 'border-line bg-card', icone: 'text-brand-600' },
+  argent: { fond: 'border-brand-100 bg-success-soft', icone: 'text-brand-600' },
+  livraisons: { fond: 'border-[#d8e4f6] bg-info-soft', icone: 'text-info' },
+  agents: { fond: 'border-[#f8e4bf] bg-warning-soft', icone: 'text-warning' },
+  clients: { fond: 'border-[#f8dcc6] bg-peach', icone: 'text-[#9a3f12]' },
+} as const
+
 interface StatCardProps {
   label: string
   value: string
   hint?: ReactNode
   icon: LucideIcon
+  teinte: keyof typeof TEINTES
   highlight?: boolean
 }
 
 /** Indicateur chiffré. `highlight` distingue l'indicateur principal d'un écran. */
-export function StatCard({ label, value, hint, icon: Icon, highlight = false }: StatCardProps) {
+export function StatCard({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  teinte,
+  highlight = false,
+}: StatCardProps) {
+  const { fond, icone } = TEINTES[teinte]
   return (
     <div
-      className={`rounded-2xl border p-4 shadow-card sm:p-5 ${
-        highlight ? 'border-brand-700 bg-brand-700 text-white' : 'border-line bg-white'
-      }`}
+      className={`rounded-2xl border p-4 shadow-card transition-shadow duration-200 hover:shadow-raised sm:p-5 ${fond}`}
     >
       <div className="flex items-start justify-between gap-2">
-        <p
-          className={`text-sm font-medium ${highlight ? 'text-brand-100' : 'text-slate-600'}`}
+        <p className="text-sm font-medium text-slate-700">{label}</p>
+        <span
+          className={`grid size-9 shrink-0 place-items-center rounded-xl bg-card shadow-card ${icone}`}
         >
-          {label}
-        </p>
-        <Icon
-          aria-hidden="true"
-          className={`size-5 shrink-0 ${highlight ? 'text-accent-400' : 'text-brand-500'}`}
-        />
+          <Icon aria-hidden="true" className="size-5" />
+        </span>
       </div>
       <p
-        className={`mt-2 break-words font-display text-xl font-bold sm:text-2xl ${
-          highlight ? '' : 'text-slate-900'
+        className={`mt-2 break-words font-display font-bold ${
+          highlight ? 'text-2xl text-brand-700 sm:text-3xl' : 'text-xl text-slate-900 sm:text-2xl'
         }`}
       >
         {value}
       </p>
       {hint ? (
-        <p className={`mt-1 text-xs ${highlight ? 'text-brand-100' : 'text-slate-600'}`}>
-          {hint}
-        </p>
+        <p className="mt-1 text-xs text-slate-700">{hint}</p>
       ) : null}
     </div>
   )

@@ -12,15 +12,15 @@ const ATOUTS = [
 /** Cadre commun à la connexion et à la vérification en deux étapes. */
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-8 sm:px-6">
-      <div className="grid w-full max-w-md animate-rise overflow-hidden rounded-3xl border border-line bg-white shadow-overlay lg:max-w-5xl lg:grid-cols-2">
+    <main className="grid min-h-dvh place-items-center bg-linear-to-br from-success-soft via-surface to-warning-soft px-4 py-8 sm:px-6">
+      <div className="grid w-full max-w-md animate-rise overflow-hidden rounded-3xl border border-line bg-card shadow-overlay lg:max-w-5xl lg:grid-cols-2">
         <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-800 p-10 text-white lg:flex">
           <img
             src="/images/produits/jus-bissap.webp"
             alt=""
-            className="absolute inset-0 size-full object-cover opacity-25"
+            className="absolute inset-0 size-full object-cover opacity-80"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-800/80 to-brand-800/60" />
+          <div className="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/75 to-brand-900/40" />
           <div className="relative">
             <Logo inverse />
           </div>

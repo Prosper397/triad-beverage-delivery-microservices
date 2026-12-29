@@ -55,10 +55,10 @@ export function LivraisonsPage() {
         actions={<ExportCsvButton ventes={ventes.data ? lignes : null} />}
       />
       <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard label="Livraisons" value={nombre(compte.tous)} icon={Truck} />
-        <StatCard label="En attente" value={nombre(compte.en_attente)} icon={Clock} />
-        <StatCard label="En cours" value={nombre(compte.en_cours)} icon={Bike} />
-        <StatCard label="Livrées" value={nombre(compte.livree)} icon={CircleCheck} />
+        <StatCard label="Livraisons" teinte="neutre" value={nombre(compte.tous)} icon={Truck} />
+        <StatCard label="En attente" teinte="agents" value={nombre(compte.en_attente)} icon={Clock} />
+        <StatCard label="En cours" teinte="livraisons" value={nombre(compte.en_cours)} icon={Bike} />
+        <StatCard label="Livrées" teinte="argent" value={nombre(compte.livree)} icon={CircleCheck} />
       </div>
       <Card>
         <SearchInput

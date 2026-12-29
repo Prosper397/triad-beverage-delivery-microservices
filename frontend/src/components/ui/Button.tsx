@@ -4,12 +4,12 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Spinner } from './Spinner'
 
 const VARIANTS = {
-  primary: 'bg-brand-600 text-white shadow-card hover:bg-brand-700',
-  accent: 'bg-accent-500 text-brand-900 shadow-card hover:bg-accent-400',
+  primary: 'bg-brand-600 text-white shadow-button hover:bg-brand-700',
+  accent: 'bg-accent-500 text-brand-900 shadow-button hover:bg-accent-400',
   secondary:
-    'border border-line bg-white text-slate-800 shadow-card hover:border-brand-300 hover:bg-brand-50',
+    'border border-line bg-surface text-slate-800 shadow-card hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700',
   ghost: 'text-brand-700 hover:bg-brand-50',
-  danger: 'bg-danger text-white shadow-card hover:bg-red-800',
+  danger: 'bg-danger text-white shadow-button hover:bg-red-800',
 } as const
 
 const SIZES = {
@@ -44,7 +44,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100 ${
+      className={`inline-flex items-center justify-center font-semibold transition duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100 ${
         loading
           ? 'disabled:opacity-80'
           : 'disabled:border-transparent disabled:bg-slate-200 disabled:text-slate-600 disabled:shadow-none'

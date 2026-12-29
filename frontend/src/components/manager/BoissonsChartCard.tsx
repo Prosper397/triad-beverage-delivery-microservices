@@ -1,5 +1,5 @@
 import { Wine } from 'lucide-react'
-import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import type { BeverageSplit } from '../../api/manager'
 import type { ApiResource } from '../../hooks/useApiResource'
@@ -7,7 +7,7 @@ import { ResourceView } from '../ResourceView'
 import { Card, CardHeader } from '../ui/Card'
 import { EmptyState } from '../ui/EmptyState'
 import { Skeleton } from '../ui/Skeleton'
-import { COULEUR_SERIE, INFOBULLE, TICK } from './chartStyle'
+import { COULEUR_PISTE, COULEUR_REPERE, COULEUR_SERIE, INFOBULLE, TICK } from './chartStyle'
 
 const MAX_BARRES = 7
 
@@ -67,13 +67,20 @@ export function BoissonsChartCard({ drinks }: { drinks: ApiResource<BeverageSpli
                         name="Quantité"
                         isAnimationActive={false}
                         fill={COULEUR_SERIE}
-                        radius={[0, 4, 4, 0]}
+                        background={{ fill: COULEUR_PISTE, radius: 4 }}
+                        radius={[0, 6, 6, 0]}
                         maxBarSize={18}
                       >
+                        {barres.map((item, index) => (
+                          <Cell
+                            key={item.produit}
+                            fill={index === 0 ? COULEUR_REPERE : COULEUR_SERIE}
+                          />
+                        ))}
                         <LabelList
                           dataKey="quantite"
                           position="right"
-                          fill="#0f172a"
+                          fill="#1c2621"
                           fontSize={12}
                           fontWeight={600}
                         />
@@ -82,7 +89,7 @@ export function BoissonsChartCard({ drinks }: { drinks: ApiResource<BeverageSpli
                   </ResponsiveContainer>
                 </div>
                 <p className="mt-3 text-sm text-slate-600">
-                  La préférée des clients :{' '}
+                  La préférée des clients, en orange :{' '}
                   <strong className="text-slate-900">{barres[0].produit}</strong>.
                 </p>
                 <ul className="sr-only">

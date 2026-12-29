@@ -34,6 +34,7 @@ export function KpiCards({ summary }: { summary: ApiResource<DashboardSummary> }
             <StatCard
               highlight
               label="Chiffre d’affaires sur 7 jours"
+              teinte="argent"
               value={formatFcfa(data.chiffre_affaires_7j)}
               hint={`${formatEvolution(data.evolution_7j_pct)} · ${formatFcfa(data.chiffre_affaires_jour)} aujourd’hui`}
               icon={Banknote}
@@ -41,12 +42,14 @@ export function KpiCards({ summary }: { summary: ApiResource<DashboardSummary> }
           </div>
           <StatCard
             label="Livraisons sur 7 jours"
+            teinte="livraisons"
             value={String(data.livraisons_7j)}
             hint={`${data.livraisons_jour} aujourd’hui`}
             icon={Truck}
           />
           <StatCard
             label="En cours"
+            teinte="livraisons"
             value={String(data.livraisons_en_cours)}
             hint="Livraisons prises en charge"
             icon={Bike}
@@ -54,6 +57,7 @@ export function KpiCards({ summary }: { summary: ApiResource<DashboardSummary> }
           <div className="col-span-2 *:h-full">
             <StatCard
               label="Meilleur agent"
+              teinte="agents"
               value={data.meilleur_agent?.nom ?? '—'}
               hint={
                 data.meilleur_agent
@@ -63,9 +67,16 @@ export function KpiCards({ summary }: { summary: ApiResource<DashboardSummary> }
               icon={Trophy}
             />
           </div>
-          <StatCard label="Agents" value={String(data.nombre_agents)} hint="Comptes enregistrés" icon={Bike} />
+          <StatCard
+            label="Agents"
+            teinte="agents"
+            value={String(data.nombre_agents)}
+            hint="Comptes enregistrés"
+            icon={Bike}
+          />
           <StatCard
             label="Clients"
+            teinte="clients"
             value={String(data.nombre_clients)}
             hint="Comptes enregistrés"
             icon={Users}

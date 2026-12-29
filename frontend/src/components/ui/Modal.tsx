@@ -37,7 +37,7 @@ export function Modal({ title, onClose, children, size = 'lg' }: ModalProps) {
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
-      className={`m-auto max-h-[90dvh] w-[calc(100%-2rem)] animate-rise overflow-y-auto rounded-2xl bg-white shadow-overlay ${
+      className={`m-auto max-h-[90dvh] w-[calc(100%-2rem)] animate-rise overflow-y-auto rounded-2xl bg-card shadow-overlay ${
         size === 'sm' ? 'max-w-md' : 'max-w-2xl'
       }`}
     >
