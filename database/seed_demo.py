@@ -9,11 +9,16 @@ non assignées, visibles dans « Livraisons disponibles » de l'agent.
 Idempotent : repéré par le préfixe ``DEMO-`` sur ``client_telephone``,
 le script ne crée que les livraisons manquantes. ``--reset`` supprime
 uniquement ces livraisons (et leurs lignes), jamais les autres données.
+
+Stock : les 3 livraisons en attente réservent leurs boissons dans le dépôt, comme
+une vraie commande, et ``--reset`` les rend. Les 20 livraisons terminées sont un
+historique antérieur au stock de départ : elles ne le modifient pas.
 Refusé si ENV=production.
 """
 import os
 import sys
 from argparse import ArgumentParser
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -21,11 +26,13 @@ if os.getenv("ENV", "").strip().lower() == "production":
     print("ERREUR : le seed est interdit en production (ENV=production).", file=sys.stderr)
     sys.exit(1)
 
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from common.database import SessionLocal
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
+from common.stock import ligne_verrouillee, quantites_par_produit, reserver_stock
 
 # Marqueur reconnaissable : aucune livraison hors démo ne porte ce préfixe.
 DEMO_PREFIX = "DEMO-"
@@ -71,10 +78,47 @@ def find_or_fail(db: Session, model, condition, label: str):
     return row
 
 
+def quantites_attente(index: int) -> tuple[int, ...]:
+    """Quantités de la livraison en attente n° ``index``, une par produit."""
+    return QUANTITES[(index + 3) % len(QUANTITES)]
+
+
+def reserver_attente(db: Session, depot: PointDepot, produits: list[Produit], existants) -> None:
+    """Retire du dépôt les boissons des livraisons en attente à créer, ou arrête le script."""
+    besoins: Counter[int] = Counter()
+    for index in range(DEMO_ATTENTE_COUNT):
+        if f"{DEMO_ATTENTE_PREFIX}{index + 1:04d}" not in existants:
+            for produit, quantite in zip(produits, quantites_attente(index)):
+                besoins[produit.id] += quantite
+    if not besoins:
+        return
+    try:
+        reserver_stock(db, depot.id, besoins)
+    except HTTPException as refus:
+        raise RuntimeError(
+            f"{refus.detail}. Aucune livraison créée : réapprovisionnez « {depot.nom} » "
+            "ou lancez database/seed.py"
+        ) from refus
+
+
+def rendre_stock(db: Session, livraisons: list[Livraison]) -> None:
+    """Rend le stock réservé ; une livraison annulée a déjà rendu le sien."""
+    besoins: Counter[tuple[int, int]] = Counter()
+    for livraison in livraisons:
+        reservee = livraison.client_telephone.startswith(DEMO_ATTENTE_PREFIX)
+        if reservee and livraison.statut != "annulee" and livraison.point_depot_id:
+            for produit_id, quantite in quantites_par_produit(livraison.lignes).items():
+                besoins[livraison.point_depot_id, produit_id] += quantite
+    for (depot_id, produit_id), quantite in sorted(besoins.items()):
+        ligne_verrouillee(db, depot_id, produit_id).quantite += quantite
+
+
 def reset_demo(db: Session) -> None:
     livraisons = list(
         db.scalars(
-            select(Livraison).where(Livraison.client_telephone.startswith(DEMO_PREFIX))
+            select(Livraison)
+            .where(Livraison.client_telephone.startswith(DEMO_PREFIX))
+            .with_for_update()
         ).all()
     )
     lignes = sum(len(livraison.lignes) for livraison in livraisons)
@@ -83,6 +127,7 @@ def reset_demo(db: Session) -> None:
         print("[=] Aucune livraison DEMO- à supprimer.")
         return
 
+    rendre_stock(db, livraisons)
     for livraison in livraisons:
         db.delete(livraison)  # cascade ORM : supprime aussi ses LigneLivraison
     db.commit()
@@ -112,6 +157,9 @@ def seed_demo(db: Session) -> None:
             )
         ).all()
     )
+
+    # En premier : si le stock manque, rien n'est créé.
+    reserver_attente(db, depot, produits, existants)
 
     maintenant = datetime.now(timezone.utc)
     creees = 0
@@ -176,7 +224,7 @@ def seed_demo(db: Session) -> None:
             second=0,
             microsecond=0,
         )
-        quantites = QUANTITES[(index + 3) % len(QUANTITES)]
+        quantites = quantites_attente(index)
         lignes = [
             (produit, quantite)
             for produit, quantite in zip(produits, quantites)

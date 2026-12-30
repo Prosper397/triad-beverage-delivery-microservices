@@ -201,7 +201,7 @@ PYTHONPATH=. python database/seed.py
 PYTHONPATH=. python database/seed_demo.py
 ```
 
-`seed_demo.py` ajoute 20 livraisons terminées pour le dashboard et 3 livraisons en attente, visibles dans l'espace agent.
+`seed_demo.py` ajoute 20 livraisons terminées pour le dashboard et 3 livraisons en attente, visibles dans l'espace agent. Ces 3 livraisons réservent leur stock dans le dépôt de Lomé Centre ; `--reset` supprime les livraisons de démo et rend ce stock.
 
 #### Revenir sur Supabase
 
