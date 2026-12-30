@@ -27,8 +27,26 @@ const longDateFormatter = new Intl.DateTimeFormat('fr-FR', {
 
 const weekdayFormatter = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' })
 
+/** Nombre seul. Espace insécable normale : Fraunces n'a pas l'espace fine de Intl. */
+export function formatNombre(value: number): string {
+  return fcfFormatter.format(value).replace(/\u202f/g, '\u00a0')
+}
+
 export function formatFcfa(value: number): string {
   return `${fcfFormatter.format(value)} FCFA`
+}
+
+/** « 850 m » en dessous d'un kilomètre, « 1,04 km » ou « 16,5 km » au-delà. */
+export function formatDistance(km: number): string {
+  if (km < 1) return `${Math.round(km * 1_000)} m`
+  return `${km.toLocaleString('fr-FR', { maximumFractionDigits: km < 10 ? 2 : 1 })} km`
+}
+
+export function formatDuree(secondes: number): string {
+  const minutes = Math.max(1, Math.round(secondes / 60))
+  if (minutes < 60) return `${minutes} min`
+  const reste = minutes % 60
+  return `${Math.floor(minutes / 60)} h${reste ? ` ${String(reste).padStart(2, '0')}` : ''}`
 }
 
 export function formatCompactFcfa(value: number): string {
@@ -42,16 +60,16 @@ export function formatCompactFcfa(value: number): string {
 }
 
 export function formatDateTime(iso: string | null): string {
-  if (!iso) return '—'
+  if (!iso) return 'Date inconnue'
   const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return '—'
+  if (Number.isNaN(date.getTime())) return 'Date inconnue'
   return dateTimeFormatter.format(date)
 }
 
 export function formatDate(iso: string | null): string {
-  if (!iso) return '—'
+  if (!iso) return 'Date inconnue'
   const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return '—'
+  if (Number.isNaN(date.getTime())) return 'Date inconnue'
   return dateFormatter.format(date)
 }
 
@@ -69,10 +87,5 @@ export const SALE_STATUS_LABELS: Record<string, string> = {
   en_attente: 'En attente',
   en_cours: 'En cours',
   livree: 'Livrée',
-}
-
-export const SALE_STATUS_CLASSES: Record<string, string> = {
-  en_attente: 'bg-amber-50 text-amber-700',
-  en_cours: 'bg-sky-50 text-sky-700',
-  livree: 'bg-emerald-50 text-emerald-700',
+  annulee: 'Annulée',
 }

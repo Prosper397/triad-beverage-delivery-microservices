@@ -1,0 +1,82 @@
+@startuml
+title Diagramme de séquence — Passer une commande et la prendre en charge
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName DejaVu Sans
+skinparam roundCorner 8
+skinparam ArrowColor #222222
+skinparam BackgroundColor white
+autonumber
+actor "Client" as C
+participant ":Service Client" as SC
+participant "Service de\ngéolocalisation" as G
+database ":PostgreSQL" as DB
+participant ":Service Agent" as SA
+participant ":Service Manager\n(canal interne + WebSocket)" as SM
+actor "Dashboard manager" as WM
+actor "Agent livreur" as A
+
+C -> SC : passerCommande(pointDepotId, lignes[produitId, quantite], position)
+activate SC
+SC -> G : vérifierDistance(position, dépôt)
+activate G
+G --> SC : distanceKm
+deactivate G
+alt distance <= zone_livraison_km (10 km)
+  SC -> DB : lireProduits(produitIds)
+  activate DB
+  DB --> SC : produits (prix)
+  deactivate DB
+  SC -> DB : verrouillerStock(pointDepotId, produitIds)
+  activate DB
+  DB --> SC : quantités disponibles
+  deactivate DB
+  alt stock suffisant pour toutes les lignes
+    SC -> DB : decrementerStock(pointDepotId,\nproduitId, quantite)
+    activate DB
+    DB --> SC : ok
+    deactivate DB
+    SC -> DB : creerLivraison(clientId, clientTelephone,\npointDepotId, position, statut = en_attente)
+    activate DB
+    DB --> SC : livraisonId
+    deactivate DB
+    SC -> DB : creerLignes(livraisonId, produitId,\nquantite, prixUnitaire)
+    activate DB
+    DB --> SC : ok
+    deactivate DB
+    SC -> SM : publierEvenement(commande_creee,\nlivraisonId, montantTotal)
+    activate SM
+    SM -> WM : diffuser(commande_creee)
+    deactivate SM
+    SC --> C : confirmation(livraisonId)
+  else stock insuffisant
+    SC --> C : erreur 409(produits manquants,\nquantités disponibles)
+  end
+else distance > zone_livraison_km (10 km)
+  SC --> C : refus(hors de la zone de livraison)
+end
+deactivate SC
+
+A -> SA : consulterCommandesEnAttente(position)
+activate SA
+SA -> DB : lireLivraisons(statut = en_attente)
+activate DB
+DB --> SA : livraisons
+deactivate DB
+SA --> A : commandes triées par distance agent → dépôt
+A -> SA : prendreEnCharge(livraisonId)
+alt commande en attente et agent sous le plafond (3 en cours)
+  SA -> DB : maj(agentId, statut = en_cours)
+  activate DB
+  DB --> SA : ok
+  deactivate DB
+  SA -> SM : publierEvenement(livraison_statut,\nen_cours, agentId)
+  activate SM
+  SM -> WM : diffuser(livraison_statut, en_cours)
+  deactivate SM
+  SA --> A : prise en charge confirmée
+else commande déjà prise ou plafond atteint
+  SA --> A : erreur 409(commande déjà prise ou plafond atteint)
+end
+deactivate SA
+@enduml

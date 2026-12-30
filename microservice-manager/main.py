@@ -1,21 +1,34 @@
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Literal
+from urllib.parse import urlparse
 
 from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import func, select, text
+from pydantic import BaseModel, Field, field_validator, model_validator
+from sqlalchemy import and_, func, select, text, true
 from sqlalchemy.orm import Session
 
+from common.attribution import attribuer_livraison
 from common.database import get_db
+from common.geocoding import register_geocoding_routes
 from common.internal import verify_internal_request
-from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
+from common.models import (
+    LigneLivraison,
+    Livraison,
+    PointDepot,
+    Produit,
+    StockDepot,
+    Utilisateur,
+)
 from common.parametres import (
     DISTANCE_MAX_KM_KEY,
+    MAX_LIVRAISONS_EN_COURS_KEY,
     OBJECTIF_LIVRAISONS_JOUR_KEY,
+    ZONE_LIVRAISON_KM_KEY,
     enregistrer_parametres,
     lire_parametres,
+    max_livraisons_en_cours,
 )
 from common.security import (
     create_access_token,
@@ -27,6 +40,7 @@ from common.security import (
     verify_password,
     verify_totp,
 )
+from common.stock import annuler_livraison, ligne_verrouillee
 
 app = FastAPI(title="microservice-manager")
 
@@ -37,6 +51,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+register_geocoding_routes(app)
 
 
 class DashboardWSManager:
@@ -84,6 +100,7 @@ class ProduitPayload(BaseModel):
     nom: str = Field(min_length=1, max_length=120)
     type: str = Field(min_length=1, max_length=60)
     prix: float = Field(ge=0, le=1_000_000)
+    image_url: str | None = Field(default=None, max_length=500)
 
     @field_validator("nom", "type")
     @classmethod
@@ -92,6 +109,30 @@ class ProduitPayload(BaseModel):
         if not valeur:
             raise ValueError("Le champ ne peut pas être vide.")
         return valeur
+
+    @field_validator("image_url")
+    @classmethod
+    def _valider_image_url(cls, valeur: str | None) -> str | None:
+        if valeur is None:
+            return None
+        valeur = valeur.strip()
+        if not valeur:
+            return None
+        if len(valeur) > 500:
+            raise ValueError("L'URL de l'image ne peut pas dépasser 500 caractères.")
+        minuscule = valeur.lower()
+        if minuscule.startswith(("javascript:", "data:", "vbscript:")):
+            raise ValueError("Ce schéma d'URL n'est pas autorisé.")
+        if valeur.startswith("/images/produits/"):
+            if ".." in valeur:
+                raise ValueError("Le chemin de l'image ne doit pas contenir '..'.")
+            return valeur
+        analyse = urlparse(valeur)
+        if analyse.scheme == "https" and analyse.netloc:
+            return valeur
+        raise ValueError(
+            "L'image doit être un chemin /images/produits/... ou une URL https."
+        )
 
 
 class DepotPayload(BaseModel):
@@ -120,6 +161,30 @@ class DepotPayload(BaseModel):
 class ParametresPayload(BaseModel):
     distance_max_km: float = Field(gt=0, le=1000)
     objectif_livraisons_jour: int = Field(gt=0, le=1000)
+    # Absents : les valeurs enregistrées sont conservées.
+    zone_livraison_km: float | None = Field(default=None, gt=0, le=1000)
+    max_livraisons_en_cours: int | None = Field(default=None, gt=0, le=100)
+
+
+class AssignationPayload(BaseModel):
+    agent_id: int
+
+
+class StockPayload(BaseModel):
+    """Correction après inventaire ; un champ absent garde sa valeur."""
+
+    quantite: int | None = Field(default=None, ge=0, le=1_000_000)
+    seuil_alerte: int | None = Field(default=None, ge=0, le=1_000_000)
+
+    @model_validator(mode="after")
+    def _au_moins_un_champ(self):
+        if self.quantite is None and self.seuil_alerte is None:
+            raise ValueError("Indiquez une quantité ou un seuil d'alerte.")
+        return self
+
+
+class ReapprovisionnementPayload(BaseModel):
+    quantite: int = Field(gt=0, le=10_000)
 
 
 class InternalEvent(BaseModel):
@@ -214,6 +279,7 @@ def _produit_out(produit: Produit) -> dict:
         "nom": produit.nom,
         "type": produit.type,
         "prix": float(produit.prix),
+        "image_url": produit.image_url,
     }
 
 
@@ -231,7 +297,9 @@ def _parametres_out(db: Session) -> dict:
     valeurs = lire_parametres(db)
     return {
         DISTANCE_MAX_KM_KEY: valeurs[DISTANCE_MAX_KM_KEY],
+        ZONE_LIVRAISON_KM_KEY: valeurs[ZONE_LIVRAISON_KM_KEY],
         OBJECTIF_LIVRAISONS_JOUR_KEY: int(valeurs[OBJECTIF_LIVRAISONS_JOUR_KEY]),
+        MAX_LIVRAISONS_EN_COURS_KEY: int(valeurs[MAX_LIVRAISONS_EN_COURS_KEY]),
     }
 
 
@@ -243,7 +311,9 @@ def list_clients(user: Utilisateur = Depends(require_role("manager")), db: Sessi
     out = []
     for c in clients:
         nb_commandes = db.scalar(
-            select(func.count(Livraison.id)).where(Livraison.client_id == c.id)
+            select(func.count(Livraison.id)).where(
+                Livraison.client_id == c.id, Livraison.statut != "annulee"
+            )
         )
         chiffre_affaires = db.scalar(
             select(func.coalesce(func.sum(Livraison.montant_percu), 0)).where(
@@ -251,14 +321,15 @@ def list_clients(user: Utilisateur = Depends(require_role("manager")), db: Sessi
             )
         )
         derniere = db.scalar(
-            select(func.max(Livraison.date_heure)).where(Livraison.client_id == c.id)
+            select(func.max(Livraison.date_heure)).where(
+                Livraison.client_id == c.id, Livraison.statut != "annulee"
+            )
         )
         out.append(
             {
                 "id": c.id,
                 "nom": c.nom,
                 "telephone": c.telephone,
-                "visite_3d_debloquee": bool(c.visite_3d_debloquee),
                 "cree_le": _iso(c.cree_le),
                 "nb_commandes": int(nb_commandes or 0),
                 "chiffre_affaires": float(chiffre_affaires or 0),
@@ -284,6 +355,7 @@ def creer_produit(
         nom=payload.nom,
         type=payload.type,
         prix=Decimal(str(payload.prix)),
+        image_url=payload.image_url,
     )
     db.add(produit)
     db.commit()
@@ -304,6 +376,7 @@ def modifier_produit(
     produit.nom = payload.nom
     produit.type = payload.type
     produit.prix = Decimal(str(payload.prix))
+    produit.image_url = payload.image_url
     db.commit()
     db.refresh(produit)
     return _produit_out(produit)
@@ -398,6 +471,88 @@ def supprimer_point_depot(
     return None
 
 
+# -------- Stocks par dépôt --------
+SEUIL_ALERTE_DEFAUT = 5
+
+
+def _stock_out(depot: PointDepot, produit: Produit, stock: StockDepot | None) -> dict:
+    quantite = stock.quantite if stock else 0
+    seuil = stock.seuil_alerte if stock else SEUIL_ALERTE_DEFAUT
+    return {
+        "point_depot_id": depot.id,
+        "point_depot": depot.nom,
+        "produit_id": produit.id,
+        "produit": produit.nom,
+        "type": produit.type,
+        "image_url": produit.image_url,
+        "quantite": quantite,
+        "seuil_alerte": seuil,
+        "niveau": "rupture" if quantite == 0 else "bas" if quantite <= seuil else "ok",
+    }
+
+
+def _depot_et_produit(db: Session, depot_id: int, produit_id: int) -> tuple[PointDepot, Produit]:
+    depot, produit = db.get(PointDepot, depot_id), db.get(Produit, produit_id)
+    if not depot:
+        raise HTTPException(status_code=404, detail="Point de dépôt introuvable")
+    if not produit:
+        raise HTTPException(status_code=404, detail="Produit introuvable")
+    return depot, produit
+
+
+@app.get("/stocks")
+def list_stocks(user: Utilisateur = Depends(require_role("manager")), db: Session = Depends(get_db)):
+    """Tous les couples dépôt / produit, y compris ceux qui n'ont jamais été approvisionnés."""
+    lignes = db.execute(
+        select(PointDepot, Produit, StockDepot)
+        .select_from(PointDepot)
+        .join(Produit, true())
+        .outerjoin(
+            StockDepot,
+            and_(
+                StockDepot.point_depot_id == PointDepot.id,
+                StockDepot.produit_id == Produit.id,
+            ),
+        )
+        .order_by(PointDepot.nom, Produit.nom)
+    )
+    return [_stock_out(depot, produit, stock) for depot, produit, stock in lignes]
+
+
+@app.put("/stocks/{depot_id}/{produit_id}")
+def fixer_stock(
+    depot_id: int,
+    produit_id: int,
+    payload: StockPayload,
+    user: Utilisateur = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
+    depot, produit = _depot_et_produit(db, depot_id, produit_id)
+    stock = ligne_verrouillee(db, depot_id, produit_id)
+    if payload.quantite is not None:
+        stock.quantite = payload.quantite
+    if payload.seuil_alerte is not None:
+        stock.seuil_alerte = payload.seuil_alerte
+    db.commit()
+    return _stock_out(depot, produit, stock)
+
+
+@app.post("/stocks/{depot_id}/{produit_id}/reapprovisionner")
+def reapprovisionner(
+    depot_id: int,
+    produit_id: int,
+    payload: ReapprovisionnementPayload,
+    user: Utilisateur = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
+    """Ajoute à la quantité actuelle : une commande passée au même moment n'est pas effacée."""
+    depot, produit = _depot_et_produit(db, depot_id, produit_id)
+    stock = ligne_verrouillee(db, depot_id, produit_id)
+    stock.quantite += payload.quantite
+    db.commit()
+    return _stock_out(depot, produit, stock)
+
+
 # -------- Paramètres métier --------
 @app.get("/parametres")
 def get_parametres(
@@ -413,13 +568,8 @@ def update_parametres(
     user: Utilisateur = Depends(require_role("manager")),
     db: Session = Depends(get_db),
 ):
-    enregistrer_parametres(
-        db,
-        {
-            DISTANCE_MAX_KM_KEY: payload.distance_max_km,
-            OBJECTIF_LIVRAISONS_JOUR_KEY: float(payload.objectif_livraisons_jour),
-        },
-    )
+    recus = payload.model_dump(exclude_none=True)
+    enregistrer_parametres(db, {cle: float(valeur) for cle, valeur in recus.items()})
     return _parametres_out(db)
 
 
@@ -450,12 +600,16 @@ def dashboard_summary(user: Utilisateur = Depends(require_role("manager")), db: 
 
     livraisons_jour = db.scalar(
         select(func.count(Livraison.id)).where(
-            Livraison.date_heure >= start_day, Livraison.date_heure < end_day
+            Livraison.statut != "annulee",
+            Livraison.date_heure >= start_day,
+            Livraison.date_heure < end_day,
         )
     )
     livraisons_7j = db.scalar(
         select(func.count(Livraison.id)).where(
-            Livraison.date_heure >= start_7j, Livraison.date_heure < end_day
+            Livraison.statut != "annulee",
+            Livraison.date_heure >= start_7j,
+            Livraison.date_heure < end_day,
         )
     )
     livraisons_en_cours = db.scalar(
@@ -538,6 +692,72 @@ def list_ventes(user: Utilisateur = Depends(require_role("manager")), db: Sessio
     return result
 
 
+@app.post("/livraisons/{livraison_id}/assigner")
+async def assigner_livraison(
+    livraison_id: int,
+    payload: AssignationPayload,
+    user: Utilisateur = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
+    """Confie une livraison en attente à un agent.
+
+    Le plafond de l'agent n'est pas bloquant ici : le gestionnaire est averti
+    mais garde la décision.
+    """
+    agent = db.get(Utilisateur, payload.agent_id)
+    if not agent or agent.role != "agent":
+        raise HTTPException(status_code=404, detail="Agent introuvable")
+    livraison, en_cours = attribuer_livraison(db, livraison_id, agent.id)
+
+    plafond = max_livraisons_en_cours(db)
+    message = f"Livraison #{livraison.id} assignée à {agent.nom}"
+    # Le dashboard est servi par ce service : diffusion directe, sans canal HTTP.
+    await ws_manager.broadcast(
+        {
+            "type": "livraison_statut",
+            "livraison_id": livraison.id,
+            "message": message,
+            "data": {"statut": livraison.statut, "agent_id": agent.id},
+        }
+    )
+    return {
+        "id": livraison.id,
+        "statut": livraison.statut,
+        "agent_id": agent.id,
+        "message": message,
+        "avertissement": (
+            f"{agent.nom} a maintenant {en_cours} livraisons en cours (maximum conseillé : {plafond})."
+            if en_cours > plafond
+            else None
+        ),
+    }
+
+
+@app.post("/livraisons/{livraison_id}/annuler")
+async def annuler_livraison_en_cours(
+    livraison_id: int,
+    user: Utilisateur = Depends(require_role("manager")),
+    db: Session = Depends(get_db),
+):
+    """Annule une livraison prise en charge ; le stock est rendu au dépôt."""
+    livraison = annuler_livraison(
+        db,
+        livraison_id,
+        statut_requis="en_cours",
+        refus="Seule une livraison en cours peut être annulée",
+    )
+    message = f"Livraison #{livraison.id} annulée"
+    await ws_manager.broadcast(
+        {
+            "type": "livraison_statut",
+            "livraison_id": livraison.id,
+            "message": message,
+            "data": {"statut": "annulee", "agent_id": livraison.agent_id},
+        }
+    )
+    return {"id": livraison.id, "statut": livraison.statut, "message": message}
+
+
 @app.get("/agents")
 def list_agents(user: Utilisateur = Depends(require_role("manager")), db: Session = Depends(get_db)):
     agents = db.scalars(select(Utilisateur).where(Utilisateur.role == "agent")).all()
@@ -559,7 +779,9 @@ def list_agents(user: Utilisateur = Depends(require_role("manager")), db: Sessio
             )
         )
         derniere = db.scalar(
-            select(func.max(Livraison.date_heure)).where(Livraison.agent_id == a.id)
+            select(func.max(Livraison.date_heure)).where(
+                Livraison.agent_id == a.id, Livraison.statut != "annulee"
+            )
         )
         out.append(
             {

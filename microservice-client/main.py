@@ -2,15 +2,16 @@ from decimal import Decimal
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from common.database import get_db
+from common.geocoding import register_geocoding_routes
 from common.haversine import distance_km
 from common.internal_client import publish_event
 from common.models import LigneLivraison, Livraison, PointDepot, Produit, Utilisateur
-from common.parametres import distance_max_km
+from common.parametres import zone_livraison_km
 from common.security import (
     create_access_token,
     decode_token,
@@ -20,6 +21,12 @@ from common.security import (
     require_role,
     verify_password,
     verify_totp,
+)
+from common.stock import (
+    annuler_livraison,
+    quantites_par_produit,
+    reserver_stock,
+    stocks_du_depot,
 )
 
 app = FastAPI(title="microservice-client")
@@ -31,6 +38,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+register_geocoding_routes(app)
 
 # -------- Schemas --------
 class RegisterRequest(BaseModel):
@@ -60,8 +69,9 @@ class LigneCommande(BaseModel):
 
 class CommandeRequest(BaseModel):
     point_depot_id: int
-    latitude: float | None = None
-    longitude: float | None = None
+    # Position du client : c'est la destination de la livraison.
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
     lignes: list[LigneCommande]
 
 
@@ -155,7 +165,6 @@ def mon_profil(user: Utilisateur = Depends(require_role("client"))):
         "telephone": user.telephone,
         "role": user.role,
         "deux_fa_actif": bool(user.deux_fa_actif),
-        "visite_3d_debloquee": bool(user.visite_3d_debloquee),
     }
 
 
@@ -163,13 +172,27 @@ def mon_profil(user: Utilisateur = Depends(require_role("client"))):
 @app.get("/produits")
 def list_produits(db: Session = Depends(get_db)):
     produits = db.scalars(select(Produit).order_by(Produit.nom)).all()
-    return [{"id": p.id, "nom": p.nom, "type": p.type, "prix": float(p.prix)} for p in produits]
+    return [
+        {
+            "id": p.id,
+            "nom": p.nom,
+            "type": p.type,
+            "prix": float(p.prix),
+            "image_url": p.image_url,
+        }
+        for p in produits
+    ]
 
 
 @app.get("/points-depot")
 def list_points_depot(db: Session = Depends(get_db)):
     depots = db.scalars(select(PointDepot).order_by(PointDepot.nom)).all()
     return [{"id": d.id, "nom": d.nom, "adresse": d.adresse, "latitude": d.latitude, "longitude": d.longitude} for d in depots]
+
+
+@app.get("/points-depot/{depot_id}/stocks")
+def stocks_depot(depot_id: int, db: Session = Depends(get_db)):
+    return stocks_du_depot(db, depot_id)
 
 
 # -------- Distance --------
@@ -179,7 +202,7 @@ def check_distance(payload: DistanceCheckRequest, db: Session = Depends(get_db))
     if not depot:
         raise HTTPException(status_code=404, detail="Point de dépôt introuvable")
     dist = distance_km(payload.latitude, payload.longitude, depot.latitude, depot.longitude)
-    limite = distance_max_km(db)
+    limite = zone_livraison_km(db)
     return {
         "distance_km": round(dist, 3),
         "distance_max_km": limite,
@@ -193,14 +216,13 @@ async def creer_commande(payload: CommandeRequest, user: Utilisateur = Depends(r
     depot = db.get(PointDepot, payload.point_depot_id)
     if not depot:
         raise HTTPException(status_code=404, detail="Point de dépôt introuvable")
-    if payload.latitude is not None and payload.longitude is not None:
-        dist = distance_km(payload.latitude, payload.longitude, depot.latitude, depot.longitude)
-        limite = distance_max_km(db)
-        if dist > limite:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Trop éloigné du point de dépôt ({dist:.2f} km > {limite:g} km)",
-            )
+    dist = distance_km(payload.latitude, payload.longitude, depot.latitude, depot.longitude)
+    limite = zone_livraison_km(db)
+    if dist > limite:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Hors de la zone de livraison ({dist:.2f} km > {limite:g} km)",
+        )
     if not payload.lignes:
         raise HTTPException(status_code=400, detail="Panier vide")
 
@@ -215,6 +237,7 @@ async def creer_commande(payload: CommandeRequest, user: Utilisateur = Depends(r
         prix_u = Decimal(str(produit.prix))
         total += prix_u * l.quantite
         lignes_data.append((produit.id, l.quantite, prix_u))
+    reserver_stock(db, depot.id, quantites_par_produit(payload.lignes))
 
     livraison = Livraison(
         client_id=user.id,
@@ -246,6 +269,27 @@ async def creer_commande(payload: CommandeRequest, user: Utilisateur = Depends(r
     return {"id": livraison.id, "statut": livraison.statut, "montant_total": float(total)}
 
 
+@app.post("/commandes/{livraison_id}/annuler")
+async def annuler_commande(livraison_id: int, user: Utilisateur = Depends(require_role("client")), db: Session = Depends(get_db)):
+    """Annule une commande que personne n'a encore prise en charge ; le stock est rendu."""
+    livraison = annuler_livraison(
+        db,
+        livraison_id,
+        statut_requis="en_attente",
+        refus="Commande déjà prise en charge : annulation impossible",
+        client_id=user.id,
+    )
+    await publish_event(
+        {
+            "type": "livraison_statut",
+            "livraison_id": livraison.id,
+            "message": f"Commande #{livraison.id} annulée par le client",
+            "data": {"statut": "annulee"},
+        }
+    )
+    return {"id": livraison.id, "statut": livraison.statut}
+
+
 @app.get("/mes-commandes")
 def mes_commandes(user: Utilisateur = Depends(require_role("client")), db: Session = Depends(get_db)):
     commandes = db.scalars(
@@ -264,17 +308,3 @@ def mes_commandes(user: Utilisateur = Depends(require_role("client")), db: Sessi
             }
         )
     return out
-
-
-# -------- Visite 3D (simulée) --------
-@app.post("/visite-3d/debloquer")
-def debloquer_visite_3d(user: Utilisateur = Depends(require_role("client")), db: Session = Depends(get_db)):
-    # Paiement simulé : 200 FCFA
-    user.visite_3d_debloquee = True
-    db.commit()
-    return {"visite_3d_debloquee": True, "montant_fcfa": 200, "message": "Visite 360° débloquée (paiement simulé)"}
-
-
-@app.get("/visite-3d/statut")
-def statut_visite_3d(user: Utilisateur = Depends(require_role("client"))):
-    return {"visite_3d_debloquee": bool(user.visite_3d_debloquee)}

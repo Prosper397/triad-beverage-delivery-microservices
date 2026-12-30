@@ -14,6 +14,10 @@ export function usePeriodicRefresh(onTick: () => void, intervalMs: number): void
 
   useEffect(() => {
     let timer: number | undefined
+    // Hors ligne, un essai voué à l'échec n'apporterait rien.
+    const rafraichir = () => {
+      if (navigator.onLine) onTickRef.current()
+    }
 
     const stop = () => {
       if (timer !== undefined) {
@@ -24,12 +28,12 @@ export function usePeriodicRefresh(onTick: () => void, intervalMs: number): void
 
     const start = () => {
       stop()
-      timer = window.setInterval(() => onTickRef.current(), intervalMs)
+      timer = window.setInterval(rafraichir, intervalMs)
     }
 
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
-        onTickRef.current()
+        rafraichir()
         start()
       } else {
         stop()

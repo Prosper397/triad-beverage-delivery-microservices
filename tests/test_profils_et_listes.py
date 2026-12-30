@@ -74,3 +74,18 @@ def test_listes_manager_refusent_un_client(make_client):
     for path in ("/clients", "/produits", "/points-depot"):
         response = client.get(path, headers=headers)
         assert response.status_code == 403, path
+
+
+def test_agent_liste_tous_les_points_depot(make_client):
+    client, _module, Session = make_client("agent")
+    with Session() as db:
+        agent = create_user(db, "agent")
+        create_depot(db, nom="Dépôt B")
+        create_depot(db, nom="Dépôt A")
+        headers = auth_headers_for(agent.id, agent.role)
+
+    assert client.get("/points-depot").status_code in (401, 403)
+    reponse = client.get("/points-depot", headers=headers)
+    assert reponse.status_code == 200
+    assert [d["nom"] for d in reponse.json()] == ["Dépôt A", "Dépôt B"]
+    assert {"latitude", "longitude", "adresse"} <= reponse.json()[0].keys()

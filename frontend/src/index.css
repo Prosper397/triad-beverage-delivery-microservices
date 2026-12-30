@@ -1,23 +1,483 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+/* Polices servies par l'application : aucun appel à un CDN. */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
 
-@theme {
-  --color-brand-50: #eef7f3;
+/*
+ * Thème « Forêt », par défaut. Les autres ambiances redéfinissent ces mêmes
+ * variables plus bas : un écran ne doit jamais contenir de couleur en dur.
+ */
+@theme static {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, ui-serif, serif;
+
+  /* Vert Triad : accent identitaire (600), jamais en grande surface. */
+  --color-brand-50: #eaf5ee;
   --color-brand-100: #d6ece2;
   --color-brand-200: #aed9c6;
+  --color-brand-300: #7cbfa3;
+  --color-brand-400: #459c7c;
   --color-brand-500: #1d7a5c;
   --color-brand-600: #145c45;
   --color-brand-700: #0f4735;
+  --color-brand-800: #0c3629;
+  --color-brand-900: #0a2a20;
+  /* Bouton principal : fond au survol, et texte posé sur la couleur pleine. */
+  --color-brand-hover: #0f4735;
+  --color-on-brand: #ffffff;
+
+  /* Orange : accent. Toujours avec on-accent (le blanc est illisible). */
+  --color-accent-50: #fff6eb;
+  --color-accent-100: #fee8cc;
   --color-accent-400: #f7a64b;
   --color-accent-500: #f28c28;
-  --color-accent-600: #d97706;
+  --color-accent-600: #de7a15;
+  --color-accent-800: #92400e;
+  --color-on-accent: #0a2a20;
+
+  /* Fonds et traits : crème et blanc cassé, jamais de gris froid. */
+  --color-surface: #faf7f2;
+  --color-surface-sunken: #f3ede2;
+  --color-card: #fffdf9;
+  --color-line: #ebe3d5;
+  --color-line-strong: #8a8778;
+
+  /* Couleurs sémantiques : texte AA sur leur fond « soft ». */
+  --color-success: #05603f;
+  --color-success-soft: #e8f5ee;
+  --color-danger: #b01c1c;
+  --color-danger-soft: #fdecec;
+  --color-on-danger: #ffffff;
+  --color-warning: #8a3f0c;
+  --color-warning-soft: #fff4e0;
+  --color-info: #234a8f;
+  --color-info-soft: #e8f0fb;
+
+  /* Pastels décoratifs : familles d'indicateurs et types de boisson. */
+  --color-peach: #fdeee2;
+  --color-peach-ink: #8f3a10;
+  --color-lilac: #f1ecfa;
+  --color-lilac-ink: #553a94;
+  --color-rose: #fcebf0;
+  --color-rose-ink: #96284c;
+
+  /* Brun bissap : voile des photos et fond des fenêtres modales. */
+  --color-nuit: #2b1a17;
+  /* Texte posé sur ce voile : crème, jamais de blanc pur. */
+  --color-creme: #fff8ee;
+
+  /* Neutres de Tailwind réchauffés : textes et états désactivés. */
+  --color-slate-100: #f3ede2;
+  --color-slate-200: #e8e0d2;
+  --color-slate-500: #69716b;
+  --color-slate-600: #56605a;
+  --color-slate-700: #434d47;
+  --color-slate-800: #2e3833;
+  --color-slate-900: #1c2621;
+
+  --shadow-card: 0 1px 2px rgb(92 64 24 / 0.05), 0 4px 14px -6px rgb(92 64 24 / 0.1);
+  --shadow-raised: 0 10px 24px -8px rgb(92 64 24 / 0.18), 0 2px 6px -2px rgb(92 64 24 / 0.08);
+  --shadow-overlay: 0 24px 48px -16px rgb(60 44 20 / 0.28), 0 4px 14px rgb(60 44 20 / 0.08);
+
+  /* Interligne du corps de texte : plus aéré que la valeur de Tailwind. */
+  --text-sm--line-height: 1.55;
+  --text-base--line-height: 1.6;
+
+  --default-transition-duration: 180ms;
+  --default-transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+
+  /*
+   * Mouvements : courts, une seule fois. `backwards` évite de laisser un
+   * contexte d'empilement derrière une animation terminée.
+   */
+  --animate-fade: fade 0.2s ease-out backwards;
+  --animate-page: monter 0.28s cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-rise: monter 0.28s cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-modal: grossir 0.18s cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-menu: grossir 0.16s cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-toast: glisser 0.24s cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-toast-sortie: sortir 0.18s ease-in forwards;
+  --animate-drawer: tiroir 0.22s cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-pop: pop 0.18s ease-out;
+  --animate-grow: grow 0.7s cubic-bezier(0.2, 0, 0, 1) backwards;
+  --animate-halo: halo 2s ease-out 3;
+  --animate-direct: direct 2.4s ease-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes monter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes grossir {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes glisser {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  @keyframes sortir {
+    to {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  @keyframes tiroir {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes pop {
+    50% {
+      transform: scale(1.25);
+    }
+  }
+  /* Barres de progression : la largeur est portée par le style. */
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  /* Étape à faire : trois pulsations, puis repos. */
+  @keyframes halo {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-500) 45%, transparent);
+    }
+    70%,
+    to {
+      box-shadow: 0 0 0 12px transparent;
+    }
+  }
+  /* Point « en direct ». */
+  @keyframes direct {
+    60%,
+    to {
+      opacity: 0;
+      transform: scale(2.4);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* Couleurs des graphiques et des cartes, communes aux thèmes clairs. */
+:root {
+  color-scheme: light;
+
+  --graph-serie: #2b9a72;
+  --graph-repere: #d9741a;
+  --graph-soda: #cf5f1e;
+  --graph-jus: #dba11a;
+  --graph-eau: #3570b8;
+  --graph-biere: #2b9a72;
+  --graph-energisant: #a07fdc;
+  --graph-laitier: #b03d80;
+
+  --carte-depot: var(--color-brand-600);
+  --carte-adresse: var(--color-accent-500);
+  --carte-client: #b03d80;
+}
+
+/* Tropique : orange mangue et vert menthe. */
+[data-theme='tropique'] {
+  --color-brand-50: #fdeedd;
+  --color-brand-100: #fbdfc0;
+  --color-brand-200: #f3c08f;
+  --color-brand-300: #eaa35f;
+  --color-brand-400: #e58d3c;
+  --color-brand-500: #b9590c;
+  --color-brand-600: #e07a1f;
+  --color-brand-700: #8f430a;
+  --color-brand-800: #6f3407;
+  --color-brand-900: #4a2204;
+  --color-brand-hover: #e88d3a;
+  --color-on-brand: #2a1405;
+
+  --color-accent-50: #ecf7f1;
+  --color-accent-100: #cdeadd;
+  --color-accent-400: #45b088;
+  --color-accent-500: #2b9a72;
+  --color-accent-600: #228060;
+  --color-accent-800: #0b5138;
+  --color-on-accent: #04150e;
+
+  --color-surface: #fdf6ec;
+  --color-surface-sunken: #f7ead8;
+  --color-card: #fffaf2;
+  --color-line: #eeddc6;
+  --color-line-strong: #8c7c66;
+  --color-slate-100: #f7ead8;
+  --color-slate-200: #ecdcc4;
+
+  --graph-serie: #d9741a;
+  --graph-repere: #2b9a72;
+}
+
+/* Bissap : hibiscus et or doux. */
+[data-theme='bissap'] {
+  --color-brand-50: #fbe8ec;
+  --color-brand-100: #f6d3db;
+  --color-brand-200: #e9abba;
+  --color-brand-300: #d97f95;
+  --color-brand-400: #c45873;
+  --color-brand-500: #b03a5b;
+  --color-brand-600: #9b2c4a;
+  --color-brand-700: #7f2039;
+  --color-brand-800: #64182c;
+  --color-brand-900: #430f1d;
+  --color-brand-hover: #7f2039;
+  --color-on-brand: #ffffff;
+
+  --color-accent-50: #fdf6e4;
+  --color-accent-100: #f8ebc9;
+  --color-accent-400: #dab04c;
+  --color-accent-500: #c99a2e;
+  --color-accent-600: #a97f1f;
+  --color-accent-800: #704f08;
+  --color-on-accent: #2b1a05;
+
+  --color-surface: #fdf3f4;
+  --color-surface-sunken: #f8e6e9;
+  --color-card: #fffafa;
+  --color-line: #f0d8dc;
+  --color-line-strong: #8f7a7e;
+  --color-slate-100: #f8e6e9;
+  --color-slate-200: #eed7db;
+
+  --graph-serie: #b8506c;
+  --graph-repere: #c08f1f;
+}
+
+/*
+ * Nuit douce : brun chaud, jamais de noir pur. Les échelles s'inversent : un
+ * numéro élevé reste un texte lisible, un numéro faible reste un fond discret.
+ */
+[data-theme='nuit'] {
+  color-scheme: dark;
+
+  --color-brand-50: #3a2f1c;
+  --color-brand-100: #4a3b20;
+  --color-brand-200: #6b5427;
+  --color-brand-300: #8f6f30;
+  --color-brand-400: #b98838;
+  --color-brand-500: #d9983a;
+  --color-brand-600: #e6a23c;
+  --color-brand-700: #f0b95f;
+  --color-brand-800: #f5cc88;
+  --color-brand-900: #fae0b4;
+  --color-brand-hover: #f0b95f;
+  --color-on-brand: #231705;
+
+  --color-accent-50: #1f2e27;
+  --color-accent-100: #1f3d31;
+  --color-accent-400: #55a888;
+  --color-accent-500: #3f9072;
+  --color-accent-600: #67b797;
+  --color-accent-800: #92d6bb;
+  --color-on-accent: #06110c;
+
+  --color-surface: #1c1917;
+  --color-surface-sunken: #332d29;
+  --color-card: #262220;
+  --color-line: #3d3631;
+  --color-line-strong: #8a8175;
+
+  --color-success: #84d3ab;
+  --color-success-soft: #1d3329;
+  --color-danger: #f5a5a1;
+  --color-danger-soft: #43211f;
+  --color-on-danger: #2b0d0b;
+  --color-warning: #f1bd80;
+  --color-warning-soft: #3d2c17;
+  --color-info: #a5c4f3;
+  --color-info-soft: #1f2d43;
+  --color-peach: #3d291f;
+  --color-peach-ink: #f2b08c;
+  --color-lilac: #2f2841;
+  --color-lilac-ink: #cbb8f3;
+  --color-rose: #3d2331;
+  --color-rose-ink: #f2acc6;
+
+  --color-slate-100: #332d29;
+  --color-slate-200: #3d3631;
+  --color-slate-500: #a39a8d;
+  --color-slate-600: #b8b0a3;
+  --color-slate-700: #d3ccc0;
+  --color-slate-800: #e6dfd4;
+  --color-slate-900: #f5f1ea;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.25), 0 4px 14px -6px rgb(0 0 0 / 0.35);
+  --shadow-raised: 0 10px 24px -8px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.3);
+  --shadow-overlay: 0 24px 48px -16px rgb(0 0 0 / 0.65), 0 4px 14px rgb(0 0 0 / 0.35);
+
+  --graph-serie: #45a884;
+  --graph-repere: #e6a23c;
+  --graph-soda: #d26222;
+  --graph-jus: #dba11a;
+  --graph-eau: #3a76c0;
+  --graph-biere: #2f9f77;
+  --graph-energisant: #a688e2;
+  --graph-laitier: #b64487;
+
+  --carte-adresse: #67b797;
+}
+
+/* Échelle typographique : un style par rôle, commun à tous les écrans. */
+@utility titre-page {
+  @apply font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl;
+}
+@utility titre-section {
+  @apply font-display text-lg font-semibold tracking-tight text-slate-900;
+}
+/* Apparition en cascade des blocs d'un écran : 0, 60, puis 120 ms. */
+@utility cascade {
+  > * {
+    animation: var(--animate-rise);
+    animation-delay: 120ms;
+  }
+  > :nth-child(1) {
+    animation-delay: 0ms;
+  }
+  > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+}
+/* Longue liste : le navigateur ne met en page que ce qui approche de l'écran. */
+@utility rendu-differe {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 8rem;
+  @variant sm {
+    contain-intrinsic-size: auto 21rem;
+  }
+}
+/* Petites capitales au-dessus d'un titre : un ou deux mots, jamais une phrase. */
+@utility surtitre {
+  @apply text-xs font-semibold uppercase tracking-widest text-slate-600;
+}
+/*
+ * Montants, totaux et indicateurs mis en valeur. Fraunces n'a pas de chiffres à
+ * largeur fixe : dans les colonnes de tableau, garder Inter.
+ */
+@utility chiffre {
+  @apply font-display font-semibold tracking-tight tabular-nums;
 }
 
 @layer base {
-  body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+  html {
+    scroll-padding-top: 5.5rem;
   }
 
-  button {
+  body {
+    @apply bg-surface font-sans text-slate-900 tabular-nums antialiased;
+  }
+
+  h1,
+  h2 {
+    @apply font-display tracking-tight text-balance;
+    font-feature-settings:
+      'kern' 1,
+      'liga' 1;
+  }
+
+  p {
+    @apply text-pretty;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
     @apply cursor-pointer;
   }
+
+  /* Réponse au toucher, identique pour tout ce qui se presse. */
+  :is(button:not(:disabled), summary, nav a, label:has(input[type='radio'])):active {
+    scale: 0.98;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+
+  /* Épaisseur unique pour toutes les icônes. */
+  .lucide {
+    stroke-width: 1.75;
+  }
+
+  /* Focus programmatique : pas de contour autour de toute la page. */
+  main:focus {
+    @apply outline-none;
+  }
+
+  dialog::backdrop {
+    background: rgb(43 26 23 / 0.45);
+    animation: fade 0.18s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Zoom de la carte : cible tactile de 44 px sur mobile. */
+@media (max-width: 40rem) {
+  .leaflet-container.leaflet-container .leaflet-bar a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+  }
+}
+
+/* Carte : commandes, attribution et infobulles aux couleurs du thème. */
+.leaflet-container.leaflet-container {
+  .leaflet-bar a,
+  .leaflet-tooltip,
+  .leaflet-control-attribution {
+    border-color: var(--color-line);
+    background-color: var(--color-card);
+    color: var(--color-slate-900);
+  }
+
+  .leaflet-control-attribution a {
+    color: var(--color-brand-700);
+  }
+
+  .leaflet-tooltip-top::before {
+    border-top-color: var(--color-card);
+  }
+}
+
+/* De nuit, le fond de carte s'assombrit ; les repères gardent leurs couleurs. */
+[data-theme='nuit'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) sepia(0.15);
 }

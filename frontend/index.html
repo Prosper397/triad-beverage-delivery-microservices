@@ -4,11 +4,31 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#145c45" />
+    <meta name="theme-color" content="#fffdf9" />
     <meta
       name="description"
       content="Triad — livraison de boissons : espaces client, agent et gestionnaire."
     />
+    <script>
+      // Avant le premier rendu, pour éviter un flash de couleur (voir utils/theme.ts).
+      ;(function () {
+        var theme = null
+        try {
+          theme = localStorage.getItem('triad-theme')
+        } catch (e) {}
+        if (['foret', 'tropique', 'nuit', 'bissap'].indexOf(theme) < 0) {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'nuit' : 'foret'
+        }
+        document.documentElement.dataset.theme = theme
+        // Barre du navigateur mobile : couleur « card » du thème.
+        document.querySelector('meta[name=theme-color]').content = {
+          foret: '#fffdf9',
+          tropique: '#fffaf2',
+          nuit: '#262220',
+          bissap: '#fffafa',
+        }[theme]
+      })()
+    </script>
     <title>Triad — Livraison de boissons</title>
   </head>
   <body>

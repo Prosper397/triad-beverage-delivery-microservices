@@ -1,128 +1,90 @@
-import { Suspense, lazy } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
-import { RequireRole } from '../auth/RequireRole'
-import { ROLE_HOME } from '../auth/roles'
-import { useAuth } from '../auth/useAuth'
-import { PageLoader } from '../components/PageLoader'
-import { AgentHomePage } from '../pages/AgentHomePage'
-import { ClientHomePage } from '../pages/ClientHomePage'
-import { LoginPage } from '../pages/LoginPage'
-import { NotFoundPage } from '../pages/NotFoundPage'
-import { TwoFactorPage } from '../pages/TwoFactorPage'
-import { UnauthorizedPage } from '../pages/UnauthorizedPage'
+import { ErreurPage } from '@/components/erreurs/ErreurPage'
+import { PageSkeleton } from '@/components/ui/Skeleton'
+import { LoginPage } from '@/features/auth/pages/LoginPage'
+import { TwoFactorPage } from '@/features/auth/pages/TwoFactorPage'
+import { UnauthorizedPage } from '@/features/auth/pages/UnauthorizedPage'
+import { RequireRole } from '@/features/auth/RequireRole'
+import { ROLE_HOME } from '@/features/auth/roles'
+import { useAuth } from '@/features/auth/useAuth'
 
-// recharts est lourd : le dashboard gestionnaire est chargé à la demande
-// pour ne pas alourdir /login et les autres espaces.
-const ManagerHomePage = lazy(() =>
-  import('../pages/ManagerHomePage').then((module) => ({
-    default: module.ManagerHomePage,
-  })),
-)
-const LivraisonsPage = lazy(() =>
-  import('../pages/LivraisonsPage').then((module) => ({
-    default: module.LivraisonsPage,
-  })),
-)
-const AgentsPage = lazy(() =>
-  import('../pages/AgentsPage').then((module) => ({
-    default: module.AgentsPage,
-  })),
-)
-const ClientsPage = lazy(() =>
-  import('../pages/ClientsPage').then((module) => ({
-    default: module.ClientsPage,
-  })),
-)
-const ProduitsPage = lazy(() =>
-  import('../pages/ProduitsPage').then((module) => ({
-    default: module.ProduitsPage,
-  })),
-)
-const ParametresPage = lazy(() =>
-  import('../pages/ParametresPage').then((module) => ({
-    default: module.ParametresPage,
-  })),
-)
+import { NotFoundPage } from './NotFoundPage'
+import { chargerCadreGestionnaire, PAGES } from './pages'
+
+const ClientHomePage = lazy(async () => ({
+  default: (await PAGES['/client']()).ClientHomePage,
+}))
+const AgentHomePage = lazy(async () => ({ default: (await PAGES['/agent']()).AgentHomePage }))
+const ManagerLayout = lazy(async () => ({
+  default: (await chargerCadreGestionnaire()).ManagerLayout,
+}))
+const ManagerHomePage = lazy(async () => ({
+  default: (await PAGES['/manager']()).ManagerHomePage,
+}))
+const LivraisonsPage = lazy(async () => ({
+  default: (await PAGES['/manager/livraisons']()).LivraisonsPage,
+}))
+const AgentsPage = lazy(async () => ({
+  default: (await PAGES['/manager/agents']()).AgentsPage,
+}))
+const ClientsPage = lazy(async () => ({
+  default: (await PAGES['/manager/clients']()).ClientsPage,
+}))
+const ProduitsPage = lazy(async () => ({
+  default: (await PAGES['/manager/produits']()).ProduitsPage,
+}))
+const DepotsPage = lazy(async () => ({
+  default: (await PAGES['/manager/depots']()).DepotsPage,
+}))
+const StocksPage = lazy(async () => ({
+  default: (await PAGES['/manager/stocks']()).StocksPage,
+}))
+const ParametresPage = lazy(async () => ({
+  default: (await PAGES['/manager/parametres']()).ParametresPage,
+}))
 
 function HomeRedirect() {
-  const { status, user } = useAuth()
-
-  if (status === 'anonymous' || !user) {
-    return <Navigate to="/login" replace />
-  }
-
-  return <Navigate to={ROLE_HOME[user.role]} replace />
+  const { user } = useAuth()
+  return <Navigate to={user ? ROLE_HOME[user.role] : '/login'} replace />
 }
 
 export function AppRoutes() {
+  const { pathname } = useLocation()
   return (
-    <Routes>
-      <Route path="/" element={<HomeRedirect />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/2fa" element={<TwoFactorPage />} />
+    <ErreurPage cle={pathname}>
+      <Suspense fallback={<PageSkeleton entete />}>
+        <Routes>
+          <Route path="/" element={<HomeRedirect />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/2fa" element={<TwoFactorPage />} />
 
-      <Route element={<RequireRole roles={['client']} />}>
-        <Route path="/client" element={<ClientHomePage />} />
-      </Route>
+          <Route element={<RequireRole roles={['client']} />}>
+            <Route path="/client" element={<ClientHomePage />} />
+          </Route>
 
-      <Route element={<RequireRole roles={['agent']} />}>
-        <Route path="/agent" element={<AgentHomePage />} />
-      </Route>
+          <Route element={<RequireRole roles={['agent']} />}>
+            <Route path="/agent" element={<AgentHomePage />} />
+          </Route>
 
-      <Route element={<RequireRole roles={['manager']} />}>
-        <Route
-          path="/manager"
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <ManagerHomePage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/manager/livraisons"
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <LivraisonsPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/manager/agents"
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <AgentsPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/manager/clients"
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <ClientsPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/manager/produits"
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <ProduitsPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/manager/parametres"
-          element={
-            <Suspense fallback={<PageLoader />}>
-              <ParametresPage />
-            </Suspense>
-          }
-        />
-      </Route>
+          <Route element={<RequireRole roles={['manager']} />}>
+            <Route path="/manager" element={<ManagerLayout />}>
+              <Route index element={<ManagerHomePage />} />
+              <Route path="livraisons" element={<LivraisonsPage />} />
+              <Route path="agents" element={<AgentsPage />} />
+              <Route path="clients" element={<ClientsPage />} />
+              <Route path="produits" element={<ProduitsPage />} />
+              <Route path="depots" element={<DepotsPage />} />
+              <Route path="stocks" element={<StocksPage />} />
+              <Route path="parametres" element={<ParametresPage />} />
+            </Route>
+          </Route>
 
-      <Route path="/unauthorized" element={<UnauthorizedPage />} />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+          <Route path="/unauthorized" element={<UnauthorizedPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+    </ErreurPage>
   )
 }

@@ -1,0 +1,54 @@
+@startuml
+title Diagramme d’activités — Cycle de vie d’une commande
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName DejaVu Sans
+skinparam roundCorner 8
+skinparam ArrowColor #222222
+skinparam BackgroundColor white
+|Client|
+start
+:S’authentifier;
+if (2FA activée ?) then (oui)
+  :Saisir le code à 6 chiffres;
+else (non)
+endif
+:Choisir un point de dépôt;
+:Choisir les produits et les quantités;
+:Vérifier la zone de livraison;
+if (distance au dépôt <= 10 km ?) then (non)
+  :Afficher le refus\n(hors de la zone de livraison);
+  stop
+else (oui)
+endif
+:Valider la commande;
+|Système|
+:Enregistrer la livraison\n(statut en_attente);
+:Publier l’événement commande_creee\nvers le dashboard manager;
+|Agent livreur|
+if (assignée par le manager ?) then (oui)
+  :Recevoir la commande dans sa tournée;
+else (non)
+  :Consulter les commandes en attente\n(dépôts les plus proches d’abord);
+  :Prendre la commande en charge\n(3 en cours au maximum);
+endif
+|Système|
+:Mettre le statut à en_cours;
+:Publier l’événement livraison_statut\nvers le dashboard manager;
+|Agent livreur|
+:Se rendre chez le client;
+:Livrer la commande;
+:Encaisser le montant;
+repeat
+  :Envoyer la position GPS;
+  |Système|
+  :Vérifier la distance au client;
+  |Agent livreur|
+repeat while (distance au client <= 1 km ?) is (non) not (oui)
+|Système|
+:Mettre le statut à livree;
+:Publier l’événement livraison_statut\nvers le dashboard manager;
+|Client|
+:Recevoir la commande;
+stop
+@enduml

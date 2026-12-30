@@ -1,30 +1,20 @@
-import type { AxiosInstance } from 'axios'
+import type {
+  AuthSuccessResponse,
+  LoginPayload,
+  LoginResponse,
+  Role,
+  TwoFactorChallengeResponse,
+  TwoFactorPayload,
+} from '@/types'
 
-import type { Role } from '../auth/types'
+import { agentApi, clientApi, managerApi } from './clients'
 
-export interface AuthSuccessResponse {
-  access_token: string
-  token_type: string
-  role: Role
-  user_id: number
-}
-
-export interface TwoFactorChallengeResponse {
-  requires_2fa: true
-  temp_token: string
-}
-
-export type LoginResponse = AuthSuccessResponse | TwoFactorChallengeResponse
-
-export interface LoginPayload {
-  telephone: string
-  mot_de_passe: string
-}
-
-export interface TwoFactorPayload {
-  temp_token: string
-  code: string
-}
+/** Service d'authentification à interroger selon l'espace choisi sur /login. */
+const AUTH_APIS = {
+  client: clientApi,
+  manager: managerApi,
+  agent: agentApi,
+} as const satisfies Record<Role, unknown>
 
 export function isTwoFactorChallenge(
   response: LoginResponse,
@@ -32,20 +22,16 @@ export function isTwoFactorChallenge(
   return 'requires_2fa' in response && response.requires_2fa === true
 }
 
-/** POST /auth/login sur le microservice correspondant au rôle sélectionné. */
-export async function login(
-  api: AxiosInstance,
-  payload: LoginPayload,
-): Promise<LoginResponse> {
-  const { data } = await api.post<LoginResponse>('/auth/login', payload)
+export async function login(role: Role, payload: LoginPayload): Promise<LoginResponse> {
+  const { data } = await AUTH_APIS[role].post<LoginResponse>('/auth/login', payload)
   return data
 }
 
-/** POST /auth/2fa/verify : échange le jeton temporaire contre un JWT complet. */
+/** Échange le jeton temporaire contre un JWT complet. */
 export async function verifyTwoFactor(
-  api: AxiosInstance,
+  role: Role,
   payload: TwoFactorPayload,
 ): Promise<AuthSuccessResponse> {
-  const { data } = await api.post<AuthSuccessResponse>('/auth/2fa/verify', payload)
+  const { data } = await AUTH_APIS[role].post<AuthSuccessResponse>('/auth/2fa/verify', payload)
   return data
 }

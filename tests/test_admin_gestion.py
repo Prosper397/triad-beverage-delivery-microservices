@@ -49,6 +49,88 @@ def test_crud_produits(make_client):
     assert all(row["id"] != produit["id"] for row in client.get("/produits", headers=headers).json())
 
 
+def test_produit_image_url_creation_et_modification(make_client):
+    client, module, Session = make_client("manager")
+
+    with Session() as db:
+        manager = create_user(db, "manager")
+        headers = auth_headers_for(manager.id, manager.role)
+
+    sans_image = client.post(
+        "/produits",
+        json={"nom": "Eau minérale", "type": "eau", "prix": 300},
+        headers=headers,
+    )
+    assert sans_image.status_code == 201, sans_image.text
+    assert sans_image.json()["image_url"] is None
+
+    avec_image = client.post(
+        "/produits",
+        json={
+            "nom": "Limonade",
+            "type": "soda",
+            "prix": 500,
+            "image_url": "/images/produits/soda-citron.webp",
+        },
+        headers=headers,
+    )
+    assert avec_image.status_code == 201, avec_image.text
+    produit = avec_image.json()
+    assert produit["image_url"] == "/images/produits/soda-citron.webp"
+
+    modifie = client.put(
+        f"/produits/{produit['id']}",
+        json={
+            "nom": "Limonade",
+            "type": "soda",
+            "prix": 550,
+            "image_url": "https://exemple.test/images/limonade.webp",
+        },
+        headers=headers,
+    )
+    assert modifie.status_code == 200, modifie.text
+    assert modifie.json()["image_url"] == "https://exemple.test/images/limonade.webp"
+
+    retire = client.put(
+        f"/produits/{produit['id']}",
+        json={"nom": "Limonade", "type": "soda", "prix": 550},
+        headers=headers,
+    )
+    assert retire.status_code == 200, retire.text
+    assert retire.json()["image_url"] is None
+
+
+@pytest.mark.parametrize(
+    "image_url",
+    [
+        "javascript:alert(1)",
+        "data:image/png;base64,AAAA",
+        "http://exemple.test/image.webp",
+        "images/produits/soda-cola.webp",
+        "/images/produits/../secret.webp",
+        "https://" + "a" * 500,
+    ],
+)
+def test_produit_image_url_invalide_refusee(make_client, image_url):
+    client, module, Session = make_client("manager")
+
+    with Session() as db:
+        manager = create_user(db, "manager")
+        headers = auth_headers_for(manager.id, manager.role)
+
+    response = client.post(
+        "/produits",
+        json={
+            "nom": "Produit invalide",
+            "type": "soda",
+            "prix": 100,
+            "image_url": image_url,
+        },
+        headers=headers,
+    )
+    assert response.status_code == 422
+
+
 def test_suppression_produit_utilisee_est_refusee(make_client):
     client, module, Session = make_client("manager")
 
@@ -128,18 +210,18 @@ def test_parametres_modifiables_par_le_manager(make_client):
         assert db.get(Parametre, "objectif_livraisons_jour").valeur == "7.0"
 
 
-def test_le_client_utilise_la_distance_enregistree(make_client):
+def test_le_client_utilise_la_zone_enregistree(make_client):
     client, module, Session = make_client("client")
 
     with Session() as db:
         user = create_user(db, "client")
         depot = create_depot(db)
-        db.add(Parametre(cle="distance_max_km", valeur="2"))
+        db.add(Parametre(cle="zone_livraison_km", valeur="2"))
         db.commit()
         headers = auth_headers_for(user.id, user.role)
         depot_id = depot.id
 
-    # 0,0135° de latitude ≈ 1,5 km : au-delà de 1 km, mais sous la limite de 2 km.
+    # 0,0135° de latitude ≈ 1,5 km : dans la zone réduite à 2 km.
     response = client.post(
         "/distance/check",
         json={
@@ -153,6 +235,26 @@ def test_le_client_utilise_la_distance_enregistree(make_client):
     body = response.json()
     assert body["distance_max_km"] == pytest.approx(2)
     assert body["autorise"] is True
+
+
+def test_zone_de_livraison_modifiable_par_le_manager(make_client):
+    client, module, Session = make_client("manager")
+    with Session() as db:
+        manager = create_user(db, "manager")
+        headers = auth_headers_for(manager.id, manager.role)
+
+    assert client.get("/parametres", headers=headers).json()["zone_livraison_km"] == 10
+
+    regles = {"distance_max_km": 1, "objectif_livraisons_jour": 12}
+    modifie = client.put("/parametres", json={**regles, "zone_livraison_km": 8}, headers=headers)
+    assert modifie.json()["zone_livraison_km"] == 8
+    assert modifie.json()["distance_max_km"] == 1
+
+    # Champ absent : la zone enregistrée est conservée.
+    assert client.put("/parametres", json=regles, headers=headers).json()["zone_livraison_km"] == 8
+
+    invalide = client.put("/parametres", json={**regles, "zone_livraison_km": 0}, headers=headers)
+    assert invalide.status_code == 422
 
 
 def test_l_agent_utilise_l_objectif_enregistre(make_client):

@@ -1,0 +1,62 @@
+{
+  "coca-cola-33cl": {
+    "fichier": "cola-33cl.webp",
+    "alt": "Haut d’une bouteille en verre de soda cola avec une paille"
+  },
+  "sprite-33cl": {
+    "fichier": "soda-citron.webp",
+    "alt": "Soda citron-citron vert servi dans un verre"
+  },
+  "jus-d-orange-1l": {
+    "fichier": "jus-orange.webp",
+    "alt": "Jus d'orange servi dans un verre"
+  },
+  "fanta-orange-33cl": {
+    "fichier": "soda-orange.webp",
+    "alt": "Boissons gazeuses à l'orange servies dans des gobelets"
+  },
+  "coca-cola-1-5l": {
+    "fichier": "soda-cola.webp",
+    "alt": "Soda cola servi dans un verre"
+  },
+  "youki-cocktail-30cl": {
+    "fichier": "soda-cocktail.webp",
+    "alt": "Soda cocktail de fruits servi dans un verre"
+  },
+  "eau-vitale-1-5l": {
+    "fichier": "eau-vitale.webp",
+    "alt": "Eau versée d'une bouteille dans un verre"
+  },
+  "eau-voltic-1-5l": {
+    "fichier": "eau-voltic.webp",
+    "alt": "Haut d'une bouteille d'eau fermée par un bouchon orange"
+  },
+  "bissap-50cl": {
+    "fichier": "jus-bissap.webp",
+    "alt": "Jus de bissap servi dans un bocal à anse"
+  },
+  "gnamankoudji-gingembre-50cl": {
+    "fichier": "jus-gingembre.webp",
+    "alt": "Bouteille de jus avec du gingembre frais et des agrumes"
+  },
+  "jus-d-ananas-50cl": {
+    "fichier": "jus-ananas.webp",
+    "alt": "Jus d'ananas servi dans un verre"
+  },
+  "awooyo-33cl": {
+    "fichier": "biere.webp",
+    "alt": "Bière servie dans un verre"
+  },
+  "flag-33cl": {
+    "fichier": "biere-flag.webp",
+    "alt": "Verre de bière couvert de mousse, avec des amuse-bouches"
+  },
+  "red-bull-25cl": {
+    "fichier": "energisant.webp",
+    "alt": "Boisson pétillante servie dans un verre"
+  },
+  "yogo-33cl": {
+    "fichier": "laitier.webp",
+    "alt": "Boisson lactée à la fraise servie dans un gobelet"
+  }
+}

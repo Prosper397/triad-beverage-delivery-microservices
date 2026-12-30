@@ -1,21 +1,24 @@
-/** Lecture de la position du navigateur, partagée par les espaces client et agent. */
-export interface Coordonnees {
-  latitude: number
-  longitude: number
-}
+import type { Coordonnees } from '@/types'
+
+/** Erreur dont le message est destiné à l'utilisateur. */
+export class PositionError extends Error {}
 
 function messagePosition(code: number): string {
   if (code === 1) {
-    return 'Autorisation de géolocalisation refusée : autorisez l’accès dans votre navigateur.'
+    return 'Nous n’avons pas accès à votre position. Autorisez-la dans les réglages de votre navigateur, puis réessayez.'
   }
-  if (code === 2) return 'Position indisponible pour le moment.'
-  if (code === 3) return 'La géolocalisation a mis trop de temps à répondre.'
+  if (code === 2) return 'Position indisponible pour le moment. Réessayez dans un instant.'
+  if (code === 3)
+    return 'Votre position met du temps à arriver. Activez la localisation du téléphone, puis réessayez.'
   return 'Impossible de lire votre position.'
 }
 
+/** Lecture de la position du navigateur, partagée par les espaces client et agent. */
 export async function lirePosition(): Promise<Coordonnees> {
   if (!navigator.geolocation) {
-    throw new Error('Géolocalisation indisponible sur ce navigateur.')
+    throw new PositionError(
+      'Ce navigateur ne peut pas indiquer votre position. Essayez avec un autre.',
+    )
   }
   return new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
@@ -24,8 +27,9 @@ export async function lirePosition(): Promise<Coordonnees> {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         }),
-      (error) => reject(new Error(messagePosition(error.code))),
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
+      (error) => reject(new PositionError(messagePosition(error.code))),
+      // Toujours une position fraîche : l'utilisateur vient peut-être de se rapprocher.
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 },
     )
   })
 }

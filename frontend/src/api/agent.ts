@@ -1,78 +1,44 @@
-import { agentApi } from './index'
+import type {
+  Coordonnees,
+  Depot,
+  GeocodeResult,
+  Livraison,
+  ObjectifsAgent,
+  ProduitBase,
+  Profil,
+  RoutePayload,
+  RouteResult,
+  SaisieVentePayload,
+} from '@/types'
 
-export interface ProduitAgent {
-  id: number
-  nom: string
-  type: string
-  prix: number
-}
+import { agentApi } from './clients'
+import { createRequests, type OptionsLecture, type OptionsRequete } from './requests'
 
-export interface LigneLivraison {
-  produit_id: number
-  quantite: number
-  prix_unitaire: number
-}
-
-export interface Livraison {
-  id: number
-  statut: string
-  client_telephone: string
-  point_depot: string | null
-  point_depot_id: number | null
-  latitude: number | null
-  longitude: number | null
-  montant_percu: number
-  date_heure: string | null
-  lignes: LigneLivraison[]
-}
-
-export interface ObjectifsAgent {
-  date: string
-  ventes_jour: number
-  chiffre_affaires_jour: number
-  livraisons_faites_jour: number
-  livraisons_en_cours: number
-  objectif_livraisons: number
-  pourcentage_objectif: number
-}
-
-export interface ProfilAgent {
-  id: number
-  nom: string
-  telephone: string
-  role: 'agent'
-  deux_fa_actif: boolean
-}
-
-export interface SaisieVentePayload {
-  client_telephone: string
-  point_depot_id?: number | null
-  latitude?: number | null
-  longitude?: number | null
-  montant_percu: number
-  lignes: Array<{ produit_id: number; quantite: number }>
-}
-
-async function get<T>(path: string): Promise<T> {
-  const { data } = await agentApi.get<T>(path)
-  return data
-}
-
-async function post<T>(path: string, payload?: unknown): Promise<T> {
-  const { data } = await agentApi.post<T>(path, payload)
-  return data
-}
+const { get, post } = createRequests(agentApi)
 
 /** Endpoints exposés par microservice-agent. */
 export const agentApiRoutes = {
-  me: () => get<ProfilAgent>('/me'),
-  objectifs: () => get<ObjectifsAgent>('/objectifs'),
-  tournee: () => get<Livraison[]>('/tournee'),
-  disponibles: () => get<Livraison[]>('/livraisons/disponibles'),
+  me: (options?: OptionsLecture) => get<Profil>('/me', options),
+  objectifs: (options?: OptionsLecture) => get<ObjectifsAgent>('/objectifs', options),
+  tournee: (options?: OptionsLecture) => get<Livraison[]>('/tournee', options),
+  /** Triées par proximité du dépôt quand la position de l'agent est connue. */
+  disponibles: (position: Coordonnees | null, options?: OptionsLecture) =>
+    get<Livraison[]>(
+      position
+        ? `/livraisons/disponibles?latitude=${position.latitude}&longitude=${position.longitude}`
+        : '/livraisons/disponibles',
+      options,
+    ),
+  terminees: (options?: OptionsLecture) => get<Livraison[]>('/livraisons/terminees', options),
   prendre: (id: number) => post<Livraison>(`/livraisons/${id}/prendre`),
   livrer: (id: number, latitude: number, longitude: number) =>
     post<Livraison>(`/livraisons/${id}/livrer?latitude=${latitude}&longitude=${longitude}`),
   creerVente: (payload: SaisieVentePayload) => post<Livraison>('/ventes', payload),
-  mesVentes: () => get<Livraison[]>('/mes-ventes'),
-  produits: () => get<ProduitAgent[]>('/produits'),
+  mesVentes: (options?: OptionsLecture) => get<Livraison[]>('/mes-ventes', options),
+  produits: (options?: OptionsLecture) => get<ProduitBase[]>('/produits', options),
+  pointsDepot: (options?: OptionsLecture) => get<Depot[]>('/points-depot', options),
+  geocode: (q: string, options?: OptionsLecture) =>
+    get<GeocodeResult>(`/api/v1/geocode?q=${encodeURIComponent(q)}`, options),
+  route: (payload: RoutePayload, options?: OptionsRequete) =>
+    post<RouteResult>('/api/v1/route', payload, options),
 }
