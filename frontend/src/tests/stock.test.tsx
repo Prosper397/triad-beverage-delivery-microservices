@@ -59,7 +59,9 @@ test('le gestionnaire réapprovisionne un produit en rupture', async () => {
     niveau: 'rupture',
   }
   const route = `POST /manager/stocks/1/${COCA.id}/reapprovisionner`
-  quand('GET /manager/stocks', { corps: [stock] })
+  // « Awooyo » passerait devant si la ligne réapprovisionnée changeait de place.
+  const autre = { ...stock, produit_id: 9, produit: 'Awooyo 33cl', quantite: 30, niveau: 'ok' }
+  quand('GET /manager/stocks', { corps: [autre, stock] })
   quand(route, { corps: { ...stock, quantite: 10, niveau: 'ok' } })
   writeToken(jeton('manager'))
   window.history.pushState({}, '', '/manager/stocks')
@@ -72,6 +74,7 @@ test('le gestionnaire réapprovisionne un produit en rupture', async () => {
     within(tableau).getByRole('button', { name: `Ajouter 10 : ${COCA.nom}, Dépôt A` }),
   )
 
-  await waitFor(() => within(tableau).getByText('Suffisant'))
+  await waitFor(() => expect(within(tableau).getAllByText('Suffisant')).toHaveLength(2))
+  expect(within(tableau).getAllByRole('row')[1]?.textContent).toContain(COCA.nom)
   expect(recues.find(({ cle }) => cle === route)?.corps).toEqual({ quantite: 10 })
 })

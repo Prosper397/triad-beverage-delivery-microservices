@@ -40,6 +40,11 @@ export function StocksPage() {
   const [recherche, setRecherche] = useState('')
   const rechercheStable = useDebouncedValue(recherche)
   const [ajoutEnCours, setAjoutEnCours] = useState<string | null>(null)
+  /**
+   * Niveaux d'avant réapprovisionnement, pour le tri et le filtre : la ligne reste
+   * sous le doigt, sinon un second appui sur « +10 » toucherait un autre produit.
+   */
+  const [niveauxFiges, setNiveauxFiges] = useState<ReadonlyMap<string, NiveauStock>>(new Map())
   const [edition, setEdition] = useState<{ stock: StockGestion; mode: ModeStock } | null>(null)
 
   // Une commande ou une annulation change les quantités.
@@ -59,15 +64,23 @@ export function StocksPage() {
     const terme = rechercheStable.trim().toLowerCase()
     return duDepot.filter(
       (stock) =>
-        (niveau === 'tous' || stock.niveau === niveau) &&
+        (niveau === 'tous' || (niveauxFiges.get(cle(stock)) ?? stock.niveau) === niveau) &&
         stock.produit.toLowerCase().includes(terme),
     )
-  }, [duDepot, niveau, rechercheStable])
+  }, [duDepot, niveau, niveauxFiges, rechercheStable])
 
   const compter = (cible: NiveauStock) => duDepot.filter((s) => s.niveau === cible).length
   const nombre = (valeur: number) => (stocks.data ? formatNombre(valeur) : null)
 
-  function remplacer(maj: StockGestion): void {
+  function changerNiveau(choix: Filtre): void {
+    setNiveauxFiges(new Map())
+    setNiveau(choix)
+  }
+
+  function remplacer(avant: StockGestion, maj: StockGestion): void {
+    setNiveauxFiges((figes) =>
+      figes.has(cle(avant)) ? figes : new Map(figes).set(cle(avant), avant.niveau),
+    )
     stocks.modifier((liste) => liste.map((stock) => (cle(stock) === cle(maj) ? maj : stock)))
   }
 
@@ -75,6 +88,7 @@ export function StocksPage() {
     setAjoutEnCours(cle(stock))
     try {
       remplacer(
+        stock,
         await managerApiRoutes.reapprovisionner(stock.point_depot_id, stock.produit_id, quantite),
       )
     } catch (erreur) {
@@ -105,7 +119,7 @@ export function StocksPage() {
     {
       key: 'niveau',
       header: 'Niveau',
-      sortValue: (stock) => NIVEAUX[stock.niveau].urgence,
+      sortValue: (stock) => NIVEAUX[niveauxFiges.get(cle(stock)) ?? stock.niveau].urgence,
       render: (stock) => (
         <Badge tone={NIVEAUX[stock.niveau].tone}>{NIVEAUX[stock.niveau].libelle}</Badge>
       ),
@@ -206,7 +220,7 @@ export function StocksPage() {
         <Tabs<Filtre>
           label="Filtrer par niveau"
           value={niveau}
-          onChange={setNiveau}
+          onChange={changerNiveau}
           tabs={[
             { value: 'tous', label: 'Tous' },
             { value: 'bas', label: 'Stock bas' },
@@ -221,7 +235,7 @@ export function StocksPage() {
                 columns={colonnes}
                 rowKey={cle}
                 initialSort={{ key: 'niveau', descending: false }}
-                minWidth="min-w-[60rem]"
+                minWidth="min-w-[48rem]"
                 empty={
                   <EmptyState
                     icon={SearchX}
@@ -231,7 +245,7 @@ export function StocksPage() {
                         variant="secondary"
                         onClick={() => {
                           setDepot('')
-                          setNiveau('tous')
+                          changerNiveau('tous')
                           setRecherche('')
                         }}
                       >
@@ -254,7 +268,7 @@ export function StocksPage() {
           onClose={() => setEdition(null)}
           onSaved={(maj) => {
             setEdition(null)
-            remplacer(maj)
+            remplacer(edition.stock, maj)
             toast(`${maj.produit} : ${maj.quantite} en stock (${maj.point_depot})`)
           }}
         />
